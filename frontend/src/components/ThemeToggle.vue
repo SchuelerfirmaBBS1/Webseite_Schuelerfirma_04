@@ -15,7 +15,7 @@ const isDark = ref(false)
 <template>
   <button
     type="button"
-    class="theme-toggle"
+    class="theme-toggle tap-target"
     :aria-label="isDark ? 'Hellen Modus aktivieren' : 'Dunklen Modus aktivieren'"
     :aria-pressed="isDark"
     @click="isDark = !isDark"
@@ -46,8 +46,10 @@ const isDark = ref(false)
     color var(--duration-normal) var(--ease-out);
 }
 
-.theme-toggle:hover {
-  background: var(--color-fg);
-  color: var(--color-bg);
+@media (hover: hover) {
+  .theme-toggle:hover {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
 }
 </style>

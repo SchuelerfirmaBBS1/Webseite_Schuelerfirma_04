@@ -59,7 +59,7 @@ function onClick(event: MouseEvent) {
           <p v-if="eyebrow" class="base-modal__eyebrow">{{ eyebrow }}</p>
           <h2 :id="titleId" class="base-modal__title">{{ title }}</h2>
         </div>
-        <button type="button" class="base-modal__close" aria-label="Schließen" @click="open = false">
+        <button type="button" class="base-modal__close tap-target" aria-label="Schließen" @click="open = false">
           <BaseIcon :icon="X" />
         </button>
       </header>
@@ -139,8 +139,10 @@ function onClick(event: MouseEvent) {
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.base-modal__close:hover {
-  background: var(--color-cream);
+@media (hover: hover) {
+  .base-modal__close:hover {
+    background: var(--color-cream);
+  }
 }
 
 .base-modal__body {
@@ -158,12 +160,6 @@ function onClick(event: MouseEvent) {
   from {
     opacity: 0;
     transform: translateY(12px) scale(0.98);
-  }
-}
-
-@media (max-width: 480px) {
-  .base-modal__panel {
-    padding: var(--space-md);
   }
 }
 </style>

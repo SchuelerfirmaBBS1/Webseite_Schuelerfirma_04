@@ -161,6 +161,13 @@ const logoVariants = [
   },
 ]
 
+// Mobile first: no query is the phone, each breakpoint only adds (min-width)
+const breakpoints = [
+  { value: '–', px: '0–767 px', name: 'Basis (Handy)', use: 'Eine Spalte, alles gestapelt. Ohne Media Query.' },
+  { value: '48rem', px: 'ab 768 px', name: 'Tablet', use: 'Zwei Spalten (Media + Text, Footer), größeres Logo.' },
+  { value: '64rem', px: 'ab 1024 px', name: 'Desktop', use: 'Header in einer Zeile, breite Raster, Footer in einer Zeile.' },
+]
+
 const radii = [
   { token: '--radius-sm', label: 'Felder, Sticker' },
   { token: '--radius-md', label: 'Bilder' },
@@ -534,6 +541,80 @@ function fakeSubmit() {
       </div>
     </BaseSection>
 
+    <!-- Responsive -->
+    <BaseSection tone="cream" spacing="md">
+      <BaseHeading eyebrow="Grundlage" title="Mobile First" :level="2">
+        <p>
+          Jede Komponente und Seite wird zuerst für das Handy gebaut. Größere Bildschirme ergänzen nur
+          etwas, sie bauen nichts zurück.
+        </p>
+      </BaseHeading>
+
+      <h3 class="sub-title">Breakpoints</h3>
+      <table class="contrast-table">
+        <thead>
+          <tr>
+            <th scope="col">Wert</th>
+            <th scope="col">Breite</th>
+            <th scope="col">Stufe</th>
+            <th scope="col">Was dazukommt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="point in breakpoints" :key="point.name">
+            <td><code>{{ point.value }}</code></td>
+            <td>{{ point.px }}</td>
+            <td>{{ point.name }}</td>
+            <td>{{ point.use }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub-title">Regeln</h3>
+      <ul class="rule-list">
+        <li>
+          <strong>Nur <code>min-width</code>:</strong> Basis-CSS ohne Query ist die Handy-Ansicht, darüber
+          <code>@media (min-width: 48rem)</code> und <code>(min-width: 64rem)</code>. Keine
+          <code>max-width</code>-Queries und keine anderen Werte. CSS-Variablen gehen in Queries nicht, die
+          Werte stehen deshalb als Konvention in <code>tokens.css</code>.
+        </li>
+        <li>
+          <strong>Komponenten fragen ihren Platz ab, nicht den Bildschirm:</strong>
+          <code>@container (min-width: 48rem)</code>, wie bei <code>BaseMediaText</code>. So funktioniert
+          eine Komponente auch in einer schmalen Spalte. <code>@media</code> nur für das Seitenlayout
+          (Header, Footer).
+        </li>
+        <li>
+          <strong>Raster ohne Query, wo es geht:</strong>
+          <code>repeat(auto-fill, minmax(min(16rem, 100%), 1fr))</code> bricht von selbst um und wird nie
+          breiter als der Platz.
+        </li>
+        <li>
+          <strong>Fließende Größen:</strong> Titel (<code>--text-xl</code>, <code>--text-2xl</code>), große
+          Abstände (<code>--space-lg</code>, <code>--space-xl</code>) und der Seitenrand wachsen per
+          <code>clamp()</code> mit. Dafür braucht es keine Breakpoints.
+        </li>
+        <li>
+          <strong>Tippflächen mindestens 44 px</strong> (<code>--tap-min</code>). Kleine Bedienelemente
+          (sm-Buttons, Text-Links, Sprach- und Theme-Button, Schließen) behalten ihr Aussehen und bekommen
+          die Klasse <code>tap-target</code>: ein unsichtbarer Rand vergrößert die Fläche.
+        </li>
+        <li>
+          <strong>Hover nur mit Maus:</strong> Jede <code>:hover</code>-Regel steht in
+          <code>@media (hover: hover)</code>, sonst bleibt der Zustand auf dem Handy nach dem Tippen hängen.
+          Als Rückmeldung beim Tippen dient <code>:active</code> (Primary und Accent drücken sich ein).
+        </li>
+        <li>
+          <strong>Formularfelder mit 16 px Schrift</strong> (<code>--text-md</code>), sonst zoomt iOS beim
+          Antippen hinein.
+        </li>
+        <li>
+          <strong>Prüfen bei</strong> 360, 390, 768, 1024 und 1440 px. Bei 320 px darf nichts seitlich
+          scrollen (WCAG 1.4.10 Reflow).
+        </li>
+      </ul>
+    </BaseSection>
+
     <!-- Buttons -->
     <BaseSection tone="cream" spacing="md">
       <BaseHeading eyebrow="Komponente" title="Buttons" :level="2">
@@ -832,7 +913,7 @@ code {
 /* Intro */
 .intro {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: 1fr;
   align-items: center;
   gap: var(--space-xl);
 }
@@ -841,7 +922,7 @@ code {
   position: relative;
   width: 100%;
   max-width: 22rem;
-  margin-left: auto;
+  margin: 0 auto;
 }
 
 .intro__blob {
@@ -877,7 +958,7 @@ code {
 /* Logo */
 .logo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   gap: var(--space-lg);
   margin-top: var(--space-lg);
 }
@@ -941,7 +1022,7 @@ code {
 
 .logo-donts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
   gap: var(--space-md);
 }
 
@@ -996,7 +1077,7 @@ code {
 /* Icons */
 .icon-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
   gap: var(--space-sm);
   margin: 0;
   padding: 0;
@@ -1043,14 +1124,16 @@ code {
   margin-top: var(--space-sm);
 }
 
-.icon-button:hover {
-  background: var(--color-cream);
+@media (hover: hover) {
+  .icon-button:hover {
+    background: var(--color-cream);
+  }
 }
 
 /* Colours */
 .swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
   gap: var(--space-md);
   margin: var(--space-lg) 0 0;
   padding: 0;
@@ -1139,7 +1222,7 @@ code {
 /* Tokens */
 .tokens-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: var(--space-xl);
 }
 
@@ -1260,9 +1343,10 @@ code {
   background: var(--color-cream);
 }
 
+/* Intrinsic: two fields side by side only where both get 14rem, no query needed */
 .demo-form__row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: var(--space-md);
 }
 
@@ -1272,13 +1356,13 @@ code {
 
 .image-frames {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
   gap: var(--space-xl);
 }
 
 .frame-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
   align-items: center;
   gap: var(--space-xl);
   padding: var(--space-md);
@@ -1318,13 +1402,13 @@ code {
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
   gap: var(--space-lg);
 }
 
 .accent-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
   gap: var(--space-lg);
 }
 
@@ -1356,15 +1440,21 @@ code {
   right: 0;
 }
 
-@media (max-width: 800px) {
-  .intro,
-  .tokens-grid,
-  .demo-form__row {
-    grid-template-columns: 1fr;
+/* Mobile first: one column by default. Token lists side by side from 48rem; the intro
+   only from 64rem, below that its sticker would overlap the text */
+@media (min-width: 48rem) {
+  .tokens-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  .intro {
+    grid-template-columns: 1.2fr 1fr;
   }
 
   .intro__art {
-    margin: 0 auto;
+    margin-right: 0;
   }
 }
 </style>

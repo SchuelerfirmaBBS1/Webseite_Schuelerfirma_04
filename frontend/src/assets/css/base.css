@@ -49,8 +49,12 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:hover {
-  color: var(--color-ink);
+/* Hover effects only for devices with a real pointer: on touch screens a tapped element
+   would keep its hover state. Every component wraps its :hover rules the same way */
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-ink);
+  }
 }
 
 button,
@@ -68,6 +72,19 @@ textarea {
   outline: 2px solid transparent;
   outline-offset: 2px;
   box-shadow: var(--focus-ring);
+}
+
+/* Enlarges the tap area of a small control to --tap-min without changing its look:
+   an invisible ::after reaches out where the control is smaller than 44px.
+   Do not use it on elements that need their own ::after */
+.tap-target {
+  position: relative;
+}
+
+.tap-target::after {
+  position: absolute;
+  inset: min(0px, calc((100% - var(--tap-min)) / 2));
+  content: '';
 }
 
 /* Visually hidden but available to screen readers */

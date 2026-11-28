@@ -121,11 +121,15 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   padding: 0 var(--container-padding);
 }
 
-/* One row: brand | link groups | location (text + map) */
+/* Mobile first: brand, then both link groups side by side, then location.
+   48rem: brand and links in one row, location below. 64rem: everything in one row */
 .footer-top {
   display: grid;
-  grid-template-areas: 'brand discover legal location';
-  grid-template-columns: minmax(14rem, 1.2fr) auto auto minmax(0, 2fr);
+  grid-template-areas:
+    'brand brand'
+    'discover legal'
+    'location location';
+  grid-template-columns: 1fr 1fr;
   align-items: start;
   gap: var(--space-lg);
   padding-bottom: var(--space-lg);
@@ -153,7 +157,7 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
 
 .footer-logo {
   display: block;
-  width: 220px;
+  width: 180px;
 }
 
 .footer-logo img {
@@ -181,7 +185,7 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
 .footer-location {
   display: grid;
   grid-area: location;
-  grid-template-columns: 0.8fr 1.2fr;
+  grid-template-columns: 1fr;
   align-items: start;
   gap: var(--space-lg);
 }
@@ -198,7 +202,7 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
 .footer-map {
   position: relative;
   display: block;
-  height: 165px;
+  height: 150px;
   overflow: hidden;
   border: 2px solid var(--color-white);
   border-radius: var(--radius-md);
@@ -227,35 +231,31 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
-.footer-map:hover .map-overlay,
 .footer-map:focus-visible .map-overlay {
   opacity: 1;
 }
 
-/* Link groups: label with the links stacked below */
+/* Link groups: label with the links stacked below, each link a full 44px tap area */
 .footer-nav {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-xs);
 }
 
 .footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
   color: var(--color-white);
   text-decoration: none;
   text-underline-offset: 0.3em;
 }
 
-.footer-nav a:hover {
-  color: var(--color-white);
-  text-decoration: underline;
-  text-decoration-color: var(--color-terracotta);
-}
-
-/* Copyright */
+/* Copyright: stacked on phones, one row from 48rem */
 .footer-bottom {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-sm);
   padding-top: var(--space-md);
@@ -263,9 +263,20 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   font-size: var(--text-xs);
 }
 
-/* Responsive */
-@media (max-width: 1100px) {
-  /* Brand and links on top, location below */
+@media (hover: hover) {
+  .footer-map:hover .map-overlay {
+    opacity: 1;
+  }
+
+  .footer-nav a:hover {
+    color: var(--color-white);
+    text-decoration: underline;
+    text-decoration-color: var(--color-terracotta);
+  }
+}
+
+/* Tablet: brand and links in one row, location below with text beside the map */
+@media (min-width: 48rem) {
   .footer-top {
     grid-template-areas:
       'brand discover legal'
@@ -277,33 +288,29 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
     width: 200px;
   }
 
-  .footer-map {
-    height: 150px;
-  }
-}
-
-@media (max-width: 700px) {
-  .footer-top {
-    grid-template-areas:
-      'brand brand'
-      'discover legal'
-      'location location';
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  .footer-logo {
-    width: 180px;
-  }
-
   .footer-location {
-    grid-template-columns: 1fr;
+    grid-template-columns: 0.8fr 1.2fr;
   }
 
   .footer-bottom {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* Desktop: brand | link groups | location in one row */
+@media (min-width: 64rem) {
+  .footer-top {
+    grid-template-areas: 'brand discover legal location';
+    grid-template-columns: minmax(12rem, 1.2fr) auto auto minmax(0, 2fr);
+  }
+
+  .footer-logo {
+    width: 220px;
+  }
+
+  .footer-map {
+    height: 165px;
   }
 }
 </style>

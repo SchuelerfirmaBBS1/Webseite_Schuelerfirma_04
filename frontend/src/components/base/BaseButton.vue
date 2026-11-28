@@ -61,6 +61,7 @@ const element = computed(() => {
       'base-button--md': size === 'md',
       'base-button--sm': size === 'sm',
       'is-inactive': inactive,
+      'tap-target': size === 'sm' || variant === 'text',
     }"
   >
     <span v-if="loading" class="base-button__spinner" aria-hidden="true"></span>
@@ -101,16 +102,25 @@ const element = computed(() => {
   font-size: var(--text-sm);
 }
 
-/* Primary and accent carry the hard offset shadow and "press in" on hover */
+/* Primary and accent carry the hard offset shadow and "press in" on hover (pointer
+   devices) and while pressed (also touch, as tap feedback) */
 .base-button--primary,
 .base-button--accent {
   box-shadow: var(--shadow-offset) var(--button-shadow);
 }
 
-.base-button--primary:hover,
-.base-button--accent:hover {
+.base-button--primary:active,
+.base-button--accent:active {
   transform: translate(4px, 4px);
   box-shadow: var(--shadow-offset-pressed) var(--button-shadow);
+}
+
+@media (hover: hover) {
+  .base-button--primary:hover,
+  .base-button--accent:hover {
+    transform: translate(4px, 4px);
+    box-shadow: var(--shadow-offset-pressed) var(--button-shadow);
+  }
 }
 
 /* Blue surface, so the shadow switches to terracotta */
@@ -121,8 +131,10 @@ const element = computed(() => {
   color: var(--color-white);
 }
 
-.base-button--primary:hover {
-  color: var(--color-white);
+@media (hover: hover) {
+  .base-button--primary:hover {
+    color: var(--color-white);
+  }
 }
 
 /* Terracotta surface, so the shadow is always blue (also on dark sections) */
@@ -133,8 +145,10 @@ const element = computed(() => {
   color: var(--color-ink);
 }
 
-.base-button--accent:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .base-button--accent:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* Secondary: outlined in the surface text colour, fills on hover.
@@ -145,9 +159,11 @@ const element = computed(() => {
   color: var(--color-fg);
 }
 
-.base-button--secondary:hover {
-  background: var(--color-fg);
-  color: var(--color-bg);
+@media (hover: hover) {
+  .base-button--secondary:hover {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
 }
 
 /* Text: inline link with an underline that grows; takes the surrounding text colour,
@@ -163,17 +179,21 @@ const element = computed(() => {
   transition: background-size var(--duration-normal) var(--ease-out);
 }
 
-.base-button--text:hover {
-  background-size: 100% 2px;
-  color: inherit;
+@media (hover: hover) {
+  .base-button--text:hover {
+    background-size: 100% 2px;
+    color: inherit;
+  }
 }
 
 .base-button__arrow {
   transition: transform var(--duration-normal) var(--ease-out);
 }
 
-.base-button:hover .base-button__arrow {
-  transform: translateX(4px);
+@media (hover: hover) {
+  .base-button:hover .base-button__arrow {
+    transform: translateX(4px);
+  }
 }
 
 .base-button.is-inactive {

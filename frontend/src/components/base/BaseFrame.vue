@@ -82,8 +82,10 @@ withDefaults(
   transition: transform var(--duration-normal) var(--ease-out);
 }
 
-.base-frame:hover .base-frame__img {
-  transform: rotate(calc(var(--frame-tilt) * -0.5)) scale(1.03);
+@media (hover: hover) {
+  .base-frame:hover .base-frame__img {
+    transform: rotate(calc(var(--frame-tilt) * -0.5)) scale(1.03);
+  }
 }
 
 /* Shapes */

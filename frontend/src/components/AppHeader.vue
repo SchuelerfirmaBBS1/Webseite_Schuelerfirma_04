@@ -52,7 +52,7 @@ function toggleLanguage() {
 
         <!-- Language Switch -->
         <button
-          class="language-button"
+          class="language-button tap-target"
           type="button"
           :aria-label="locale === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln'"
           @click="toggleLanguage"
@@ -84,15 +84,16 @@ function toggleLanguage() {
   color: var(--color-white);
 }
 
-/* Same container as BaseSection, so logo and content line up */
+/* Same container as BaseSection, so logo and content line up.
+   Mobile first: logo above a centred, wrapping navigation; one row from 64rem */
 .header-inner {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-lg);
+  gap: var(--space-xs);
   max-width: var(--container-width);
   margin: 0 auto;
-  padding: var(--space-sm) var(--container-padding);
+  padding: var(--space-sm) var(--container-padding) var(--space-xs);
 }
 
 .brand {
@@ -101,23 +102,28 @@ function toggleLanguage() {
 
 .brand-wordmark {
   display: block;
-  width: 240px;
+  width: 180px;
   height: auto;
 }
 
 /* Navigation */
 .navigation {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-md);
+  justify-content: center;
+  gap: 0 var(--space-sm);
 }
 
+/* Each link is a full 44px tap area; the underline sits right below the text */
 .nav-link {
   position: relative;
-  padding: var(--space-xs) 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
   color: var(--color-white);
   font-family: var(--font-body), sans-serif;
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: var(--weight-bold);
   text-decoration: none;
 }
@@ -126,7 +132,7 @@ function toggleLanguage() {
 .nav-link::after {
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: var(--space-xs);
   left: 0;
   height: 2px;
   background: var(--color-terracotta);
@@ -137,17 +143,11 @@ function toggleLanguage() {
 }
 
 /* RouterLink sets aria-current="page" on the link of the current page */
-.nav-link:hover,
-.nav-link[aria-current='page'] {
-  color: var(--color-white);
-}
-
-.nav-link:hover::after,
 .nav-link[aria-current='page']::after {
   transform: scaleX(1);
 }
 
-/* Language switch: small outlined pill */
+/* Language switch: small outlined pill (tap area via .tap-target) */
 .language-button {
   min-height: 36px;
   padding: 0 var(--space-xs);
@@ -165,15 +165,39 @@ function toggleLanguage() {
     color var(--duration-normal) var(--ease-out);
 }
 
-.language-button:hover {
-  background: var(--color-white);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--color-white);
+  }
+
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .language-button:hover {
+    background: var(--color-white);
+    color: var(--color-ink);
+  }
 }
 
-/* Responsive */
-@media (max-width: 1150px) {
+/* Tablet: larger logo, more air between the links */
+@media (min-width: 48rem) {
+  .brand-wordmark {
+    width: 220px;
+  }
+
+  .navigation {
+    gap: 0 var(--space-md);
+  }
+}
+
+/* Desktop: logo and navigation in one row */
+@media (min-width: 64rem) {
   .header-inner {
+    flex-direction: row;
+    justify-content: space-between;
     gap: var(--space-md);
+    padding-bottom: var(--space-sm);
   }
 
   .brand-wordmark {
@@ -181,38 +205,8 @@ function toggleLanguage() {
   }
 
   .navigation {
+    flex-wrap: nowrap;
     gap: var(--space-sm);
-  }
-
-  .nav-link {
-    font-size: var(--text-sm);
-  }
-}
-
-@media (max-width: 850px) {
-  .header-inner {
-    flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  .brand-wordmark {
-    width: 220px;
-  }
-
-  .navigation {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-xs) var(--space-md);
-  }
-}
-
-@media (max-width: 420px) {
-  .brand-wordmark {
-    width: 180px;
-  }
-
-  .navigation {
-    gap: var(--space-xs) var(--space-sm);
   }
 }
 </style>

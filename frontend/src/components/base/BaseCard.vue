@@ -50,9 +50,11 @@ withDefaults(
     box-shadow var(--duration-normal) var(--ease-out);
 }
 
-.base-card--interactive:hover {
-  transform: translate(-4px, -4px);
-  box-shadow: var(--shadow-offset) var(--shadow-color);
+@media (hover: hover) {
+  .base-card--interactive:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: var(--shadow-offset) var(--shadow-color);
+  }
 }
 
 .base-card__media {

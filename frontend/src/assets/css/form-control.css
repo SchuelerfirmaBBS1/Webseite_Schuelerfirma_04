@@ -17,8 +17,10 @@
   color: var(--color-placeholder);
 }
 
-.form-control:hover {
-  border-color: var(--color-ink);
+@media (hover: hover) {
+  .form-control:hover {
+    border-color: var(--color-ink);
+  }
 }
 
 .form-control:focus-visible {

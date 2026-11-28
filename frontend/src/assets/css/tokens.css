@@ -40,16 +40,28 @@
   --leading-body: 1.7;
   --tracking-label: 0.16em;
 
-  /* Spacing: five steps, nothing in between */
+  /* Spacing: five steps, nothing in between. The two large steps grow with the screen
+     (mobile first): lg 1.5 -> 2.5rem, xl 2.5 -> 4rem, so sections stay compact on phones */
   --space-xs: 0.5rem;
   --space-sm: 1rem;
   --space-md: 1.5rem;
-  --space-lg: 2.5rem;
-  --space-xl: 4rem;
+  --space-lg: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  --space-xl: clamp(2.5rem, 1.5rem + 4vw, 4rem);
 
   /* Layout */
   --container-width: 72rem;
   --container-padding: clamp(var(--space-sm), 5vw, var(--space-lg));
+
+  /* Breakpoints (mobile first). CSS variables do not work inside @media or @container,
+     so these are a convention: write the values literally and only use min-width.
+     - base: phones, no query
+     - 48rem (768px): tablet, two columns
+     - 64rem (1024px): desktop, full header row and wide grids
+     Components use @container with the same values, page layout (header, footer) @media */
+
+  /* Touch: smallest tap area of any control (WCAG 2.5.5, Apple/Google guidelines).
+     Small controls keep their look and get the class .tap-target from base.css */
+  --tap-min: 44px;
 
   /* Shapes */
   --radius-sm: 6px; /* fields, stickers */

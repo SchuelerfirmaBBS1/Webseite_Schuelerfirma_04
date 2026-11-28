@@ -51,8 +51,10 @@ withDefaults(
   transform: rotate(3deg);
 }
 
-.base-sticker:hover {
-  transform: rotate(0deg) scale(1.03);
+@media (hover: hover) {
+  .base-sticker:hover {
+    transform: rotate(0deg) scale(1.03);
+  }
 }
 
 .base-sticker--terracotta {
