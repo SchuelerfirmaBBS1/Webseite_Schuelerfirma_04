@@ -68,7 +68,7 @@ provide(fieldContextKey, {
 
 .base-field__hint {
   color: var(--color-ink);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .base-field__error {

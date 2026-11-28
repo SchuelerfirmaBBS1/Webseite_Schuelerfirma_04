@@ -61,9 +61,12 @@ textarea {
   color: inherit;
 }
 
-/* One consistent focus indicator for keyboard users */
+/* One consistent focus indicator for keyboard users. The transparent outline is invisible
+   normally, but forced-colors mode (Windows high contrast) removes box shadows and paints
+   the outline in a system colour, so the focus stays visible there */
 :focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
 }
 

@@ -115,7 +115,7 @@ function onClick(event: MouseEvent) {
 
 .base-modal__eyebrow {
   margin-bottom: var(--space-xs);
-  color: var(--color-sage);
+  color: var(--color-ink);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-label);

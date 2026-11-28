@@ -58,12 +58,38 @@ import logoFullLight from '@/assets/brand/logo-full-light.svg'
 const colors = [
   { name: 'Blau (Primär)', token: '--color-blue', use: 'Buttons, Hervorhebungen, Schatten' },
   { name: 'Dunkelblau (Kontrast)', token: '--color-ink', use: 'Alle Texte, Header, Footer, Rahmen' },
-  { name: 'Grau (Sekundär)', token: '--color-grey', use: 'Linien, Platzhalter, nie für Fließtext' },
-  { name: 'Salbei (Akzent)', token: '--color-sage', use: 'Labels, kleine Akzente' },
+  { name: 'Grau (Sekundär)', token: '--color-grey', use: 'Linien, Feldränder, nie für Text' },
+  { name: 'Salbei (Akzent)', token: '--color-sage', use: 'Deko: Blobs, Platten, Tag-Fläche, nie für Text' },
   { name: 'Terrakotta (Signal)', token: '--color-terracotta', use: 'Call-to-Actions, Sterne, Sticker' },
   { name: 'Creme', token: '--color-cream', use: 'Seitenhintergrund' },
   { name: 'Weiß', token: '--color-white', use: 'Karten, Felder, helle Abschnitte' },
   { name: 'Fehler', token: '--color-error', use: 'Nur Formularfehler' },
+  { name: 'Platzhalter', token: '--color-placeholder', use: 'Nur Platzhaltertext in Feldern und Bildern' },
+]
+
+// WCAG 2.2 contrast of every text/background pair we use. AA: 4.5:1 for normal text,
+// 3:1 for large text (from 24px, or 18.5px bold) and for borders of controls
+const contrastPairs = [
+  { fg: '--color-ink', bg: '--color-cream', ratio: '14,1', use: 'Fließtext, Überschriften, Eyebrows' },
+  { fg: '--color-ink', bg: '--color-white', ratio: '15,9', use: 'Text auf Karten, Feldern, Modals' },
+  { fg: '--color-white', bg: '--color-ink', ratio: '15,9', use: 'Text auf Header, Footer, dunklen Abschnitten' },
+  { fg: '--color-blue', bg: '--color-cream', ratio: '5,3', use: 'Links, Hervorhebung in Überschriften' },
+  { fg: '--color-blue', bg: '--color-white', ratio: '6,0', use: 'Links auf hellen Flächen' },
+  { fg: '--color-white', bg: '--color-blue', ratio: '6,0', use: 'Primary-Button, blauer Tag und Sticker' },
+  { fg: '--color-ink', bg: '--color-terracotta', ratio: '7,2', use: 'Accent-Button, Terrakotta-Tag und -Sticker' },
+  { fg: '--color-terracotta', bg: '--color-ink', ratio: '7,2', use: 'Hervorhebung auf Dunkel' },
+  { fg: '--color-white', bg: '--color-sage', ratio: '4,7', use: 'Salbei-Tag (fett)' },
+  { fg: '--color-error', bg: '--color-white', ratio: '6,2', use: 'Fehlermeldungen' },
+  { fg: '--color-placeholder', bg: '--color-white', ratio: '5,7', use: 'Platzhalter in Feldern' },
+]
+
+// Pairs that fail AA as text: listed so nobody reintroduces them
+const contrastFails = [
+  { fg: '--color-sage', bg: '--color-cream', ratio: '4,1' },
+  { fg: '--color-sage', bg: '--color-ink', ratio: '3,4' },
+  { fg: '--color-grey', bg: '--color-white', ratio: '3,1' },
+  { fg: '--color-terracotta', bg: '--color-white', ratio: '2,2' },
+  { fg: '--color-blue', bg: '--color-ink', ratio: '2,7' },
 ]
 
 const typeScale = [
@@ -71,8 +97,8 @@ const typeScale = [
   { token: '--text-xl', label: 'Abschnittstitel', heading: true },
   { token: '--text-lg', label: 'Kartentitel', heading: true },
   { token: '--text-md', label: 'Fließtext', heading: false },
-  { token: '--text-sm', label: 'Kleintext, Labels', heading: false },
-  { token: '--text-xs', label: 'Eyebrow, Tags', heading: false },
+  { token: '--text-sm', label: 'Kleintext, Labels, Feldhinweise', heading: false },
+  { token: '--text-xs', label: 'Eyebrow, Tags (13 px, Untergrenze)', heading: false },
 ]
 
 const spacing = [
@@ -285,8 +311,8 @@ function fakeSubmit() {
     <BaseSection tone="light" spacing="md">
       <BaseHeading eyebrow="Tokens" title="Farben" :level="2">
         <p>
-          Sieben Farben plus Fehlerrot, mehr nicht. Text ist immer Dunkelblau; Terrakotta ist die
-          einzige Signalfarbe.
+          Sieben Farben plus Fehlerrot und ein Platzhaltergrau, mehr nicht. Text ist immer Dunkelblau
+          (auf Dunkel weiß); Terrakotta ist die einzige Signalfarbe.
         </p>
       </BaseHeading>
       <ul class="swatches">
@@ -297,14 +323,75 @@ function fakeSubmit() {
           <small>{{ color.use }}</small>
         </li>
       </ul>
+
+      <h3 class="sub-title">Kontraste (WCAG 2.2 AA)</h3>
+      <p class="note">
+        Normaler Text braucht mindestens 4,5:1, großer Text (ab 24 px, fett ab 18,5 px) und Ränder von
+        Bedienelementen 3:1. Nur diese Paare für Text verwenden:
+      </p>
+      <table class="contrast-table">
+        <thead>
+          <tr>
+            <th scope="col">Beispiel</th>
+            <th scope="col">Text auf Fläche</th>
+            <th scope="col">Kontrast</th>
+            <th scope="col">Einsatz</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="pair in contrastPairs" :key="pair.fg + pair.bg">
+            <td>
+              <span class="contrast-sample" :style="{ color: `var(${pair.fg})`, background: `var(${pair.bg})` }">
+                Aa
+              </span>
+            </td>
+            <td><code>{{ pair.fg }}</code> auf <code>{{ pair.bg }}</code></td>
+            <td>{{ pair.ratio }}:1</td>
+            <td>{{ pair.use }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub-title">Nicht für Text</h3>
+      <ul class="contrast-fails">
+        <li v-for="pair in contrastFails" :key="pair.fg + pair.bg">
+          <span class="contrast-sample" :style="{ color: `var(${pair.fg})`, background: `var(${pair.bg})` }">
+            Aa
+          </span>
+          <code>{{ pair.fg }}</code> auf <code>{{ pair.bg }}</code>: {{ pair.ratio }}:1
+        </li>
+      </ul>
+
+      <h3 class="sub-title">Regeln</h3>
+      <ul class="rule-list">
+        <li>
+          <strong>Salbei, Grau und Terrakotta sind keine Textfarben.</strong> Salbei bleibt Deko (Blobs,
+          Platten, Fläche des Salbei-Tags), Grau ist für Linien und Feldränder (3,1:1 reicht dort), Terrakotta
+          als Text nur auf Dunkel. Eyebrows und Card-Tags sind deshalb Dunkelblau, auf Dunkel weiß.
+        </li>
+        <li>
+          <strong>Platzhalter</strong> nutzen <code>--color-placeholder</code> und ersetzen nie ein Label:
+          sie verschwinden beim Tippen.
+        </li>
+        <li>
+          <strong>Neue Paare</strong> erst messen (z. B. WebAIM Contrast Checker) und dann hier in die Tabelle
+          eintragen.
+        </li>
+        <li>
+          <strong>Fokus:</strong> Jedes Bedienelement zeigt bei Tastaturbedienung den Ring aus
+          <code>--focus-ring</code> (weiß + blau, auf jedem Untergrund sichtbar). Dazu kommt eine
+          transparente Outline, die der Windows-Kontrastmodus sichtbar macht, weil er Schatten entfernt.
+          Nie <code>outline: none</code> ohne Ersatz setzen.
+        </li>
+      </ul>
     </BaseSection>
 
     <!-- Typography -->
     <BaseSection tone="cream" spacing="md">
       <BaseHeading eyebrow="Tokens" title="Typografie" :level="2">
         <p>
-          Überschriften wie im Hero der Startseite: kräftige Serifenschrift mit engem Zeichenabstand
-          (<code>--font-display</code>, Georgia, später Best Swashed). Text und UI:
+          Überschriften wie im Hero der Startseite: kräftige Serifenschrift mit leicht engem
+          Zeichenabstand (<code>--font-display</code>, Georgia, später Best Swashed). Text und UI:
           <code>--font-body</code> (Trebuchet MS wie in Header und Footer, später Archibrazo).
         </p>
       </BaseHeading>
@@ -314,6 +401,27 @@ function fakeSubmit() {
           <span :class="{ 'is-display': step.heading }" :style="{ fontSize: `var(${step.token})` }">
             {{ step.label }}
           </span>
+        </li>
+      </ul>
+
+      <h3 class="sub-title">Regeln</h3>
+      <ul class="rule-list">
+        <li>
+          <strong>Mindestgröße 13 px</strong> (<code>--text-xs</code>), und das nur für fette
+          Großbuchstaben-Labels, Tags und Footer-Kleingedrucktes. Lesetext wie Feldhinweise ist mindestens
+          <code>--text-sm</code> (14 px), Fließtext <code>--text-md</code> (16 px).
+        </li>
+        <li>
+          <strong>Gewicht 700</strong> (<code>--weight-heading</code>): Georgia und die Ersatzschriften haben
+          keinen 800er-Schnitt, der Browser würde die Fettung sonst künstlich und unsauber erzeugen.
+        </li>
+        <li>
+          <strong>Laufweite -0,02em</strong> (<code>--tracking-heading</code>): eng genug für den
+          Hero-Look, bleibt mit Ersatzschriften und kleinen Titeln lesbar.
+        </li>
+        <li>
+          Gewicht und Laufweite neu prüfen, sobald Best Swashed lizenziert und eingebunden ist; nur in
+          <code>tokens.css</code> ändern.
         </li>
       </ul>
     </BaseSection>
@@ -960,6 +1068,49 @@ code {
   height: 5rem;
   border: var(--border);
   border-radius: var(--radius-md);
+}
+
+/* Contrast */
+.contrast-table {
+  width: 100%;
+  max-width: 56rem;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.contrast-table th,
+.contrast-table td {
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) 0;
+  border-bottom: 1px solid var(--color-grey);
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.contrast-sample {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  font-weight: var(--weight-bold);
+}
+
+.contrast-fails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.contrast-fails li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
 }
 
 /* Typography */

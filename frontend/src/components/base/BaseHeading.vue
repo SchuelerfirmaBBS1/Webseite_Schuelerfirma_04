@@ -59,7 +59,7 @@ withDefaults(
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  color: var(--color-sage);
+  color: var(--color-ink);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-label);
@@ -101,6 +101,7 @@ withDefaults(
   font-size: var(--text-md);
 }
 
+.base-heading--inverse .base-heading__eyebrow,
 .base-heading--inverse .base-heading__title {
   color: var(--color-white);
 }

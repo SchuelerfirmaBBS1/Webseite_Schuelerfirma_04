@@ -8,28 +8,32 @@
   /* Colours: the Lastenheft palette plus one signal colour and two surfaces */
   --color-blue: #4d648a; /* primary: buttons, highlights, shadows */
   --color-ink: #1e222c; /* contrast: all text, header, footer, borders */
-  --color-grey: #8b949b; /* secondary: lines, placeholders, never for body text */
-  --color-sage: #777659; /* labels, small accents */
+  --color-grey: #8b949b; /* secondary: lines and field borders only, never for text (3.1:1 on white) */
+  --color-sage: #777659; /* decorative accents only (blobs, plates, tags as background), never as text colour */
   --color-terracotta: #d9a477; /* signal: call-to-actions and playful accents only */
   --color-cream: #f5f1e8; /* page background */
   --color-white: #ffffff; /* cards, fields, light sections */
   --color-error: #a3423a; /* form errors only */
+  --color-placeholder: #61686d; /* placeholder text only (darker grey: 5.7:1 on white, 5.0:1 on cream) */
 
   /* Fonts: swap here once the Lastenheft fonts (Best Swashed, Archibrazo) are licensed */
   --font-display: Georgia, 'Times New Roman', serif;
   --font-body: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
 
-  /* Type scale */
-  --text-xs: 0.75rem;
+  /* Type scale. --text-xs (13px) is the floor: only bold uppercase labels, tags and footer
+     small print; running text such as field hints uses --text-sm or larger */
+  --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.375rem;
   --text-xl: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
   --text-2xl: clamp(2.5rem, 1.6rem + 3.5vw, 4.5rem);
 
-  /* Headings: heavy serif with tight tracking (look of the front page hero) */
-  --weight-heading: 800;
-  --tracking-heading: -0.05em;
+  /* Headings: bold serif with slightly tight tracking (look of the front page hero).
+     700, not 800: Georgia and the fallbacks have no 800 cut, so the browser would fake the
+     bold. -0.02em keeps fallback fonts readable; revisit both once Best Swashed is licensed */
+  --weight-heading: 700;
+  --tracking-heading: -0.02em;
   --leading-heading: 1;
 
   --weight-bold: 700;

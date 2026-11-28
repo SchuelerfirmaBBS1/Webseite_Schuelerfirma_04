@@ -57,7 +57,7 @@ withDefaults(
   place-items: center;
   border: 2px dashed var(--color-grey);
   background: var(--color-cream);
-  color: var(--color-grey);
+  color: var(--color-placeholder);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-label);

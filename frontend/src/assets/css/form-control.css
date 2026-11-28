@@ -14,7 +14,7 @@
 }
 
 .form-control::placeholder {
-  color: var(--color-grey);
+  color: var(--color-placeholder);
 }
 
 .form-control:hover {
