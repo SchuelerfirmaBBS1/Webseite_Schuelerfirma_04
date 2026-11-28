@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, useId, watch } from 'vue'
+import { X } from '@lucide/vue'
+import BaseIcon from './BaseIcon.vue'
 
 /**
  * Modal dialog on top of the native <dialog>: the browser keeps focus inside,
@@ -58,7 +60,7 @@ function onClick(event: MouseEvent) {
           <h2 :id="titleId" class="base-modal__title">{{ title }}</h2>
         </div>
         <button type="button" class="base-modal__close" aria-label="Schließen" @click="open = false">
-          ×
+          <BaseIcon :icon="X" />
         </button>
       </header>
 
@@ -133,8 +135,6 @@ function onClick(event: MouseEvent) {
   border: var(--border);
   border-radius: 50%;
   background: transparent;
-  font-size: 1.5rem;
-  line-height: 1;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-out);
 }

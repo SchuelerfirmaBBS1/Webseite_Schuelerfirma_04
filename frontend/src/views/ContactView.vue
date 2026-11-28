@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { ArrowRight, Mail } from '@lucide/vue'
 import type { ContactForm } from '@/types/contact'
+import BaseIcon from '@/components/base/BaseIcon.vue'
 
 const form = reactive<ContactForm>({
   firstName: '',
@@ -36,7 +38,7 @@ function submit() {
           </p>
 
           <div class="contact-note">
-            <span class="contact-note-symbol" aria-hidden="true">✉</span>
+            <BaseIcon :icon="Mail" class="contact-note-symbol" />
             <p>Wir freuen uns über dein Interesse an PRINT&amp;BITE und melden uns gerne bei dir.</p>
           </div>
         </div>
@@ -111,7 +113,7 @@ function submit() {
 
           <button type="submit" class="contact-submit">
             Nachricht senden
-            <span aria-hidden="true">→</span>
+            <BaseIcon :icon="ArrowRight" />
           </button>
 
           <p v-if="feedback" class="contact-feedback" role="status">{{ feedback }}</p>

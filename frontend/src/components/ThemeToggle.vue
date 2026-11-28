@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { MoonStar, Sun } from '@lucide/vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
 
 /**
  * Light/dark mode button, built like the language switch: one icon is visible and shows
- * the mode you switch to (half moon in light mode, sun in dark mode); a click swaps it.
+ * the mode you switch to (moon with star in light mode, sun in dark mode); a click swaps it.
  * TODO: only switches its own state so far; wire it to a real dark theme
  * (e.g. a data-theme attribute with dark token values) once that exists.
  */
@@ -18,16 +20,10 @@ const isDark = ref(false)
     :aria-pressed="isDark"
     @click="isDark = !isDark"
   >
-    <!-- Sun: shown in dark mode -->
-    <svg v-if="isDark" class="theme-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </svg>
-
-    <!-- Half moon: shown in light mode -->
-    <svg v-else class="theme-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />
-    </svg>
+    <!-- Sun in dark mode, moon with star in light mode. The sun has little visual mass,
+         so it is one size step larger to look as big as the moon (optical correction) -->
+    <BaseIcon v-if="isDark" :icon="Sun" size="md" />
+    <BaseIcon v-else :icon="MoonStar" size="sm" />
   </button>
 </template>
 
@@ -53,15 +49,5 @@ const isDark = ref(false)
 .theme-toggle:hover {
   background: var(--color-fg);
   color: var(--color-bg);
-}
-
-.theme-toggle__icon {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 </style>

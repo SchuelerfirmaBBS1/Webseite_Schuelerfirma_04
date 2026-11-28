@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
+import { ArrowRight } from '@lucide/vue'
+import BaseIcon from './BaseIcon.vue'
 
 /**
  * The one button of the site. Renders a RouterLink (`to`), a plain link (`href`)
@@ -63,7 +65,7 @@ const element = computed(() => {
   >
     <span v-if="loading" class="base-button__spinner" aria-hidden="true"></span>
     <slot />
-    <span v-if="arrow && !loading" class="base-button__arrow" aria-hidden="true">→</span>
+    <BaseIcon v-if="arrow && !loading" :icon="ArrowRight" :size="size" class="base-button__arrow" />
   </component>
 </template>
 

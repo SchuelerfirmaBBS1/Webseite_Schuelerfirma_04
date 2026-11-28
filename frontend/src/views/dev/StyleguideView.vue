@@ -21,6 +21,28 @@ import BaseTag from '@/components/base/BaseTag.vue'
 import BaseBlob from '@/components/base/BaseBlob.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  Clock,
+  Croissant,
+  Hammer,
+  Images,
+  Info,
+  Mail,
+  MapPin,
+  Menu,
+  MoonStar,
+  Phone,
+  Printer,
+  Search,
+  Sun,
+  X,
+} from '@lucide/vue'
 
 // One sample photo for every image demo (from the project documentation), only bundled with this dev page
 import samplePhoto from './images/holzprodukte.jpg'
@@ -59,6 +81,29 @@ const spacing = [
   { token: '--space-md', use: 'Zwischen Blöcken in einer Karte oder einem Formular' },
   { token: '--space-lg', use: 'Zwischen Gruppen, kleine Abschnitte' },
   { token: '--space-xl', use: 'Abschnitte, Bild zu Text' },
+]
+
+// The agreed icon set: pick new icons on lucide.dev and add them here first
+const iconSet = [
+  { icon: ArrowRight, name: 'ArrowRight', use: 'Weiter, Buttons' },
+  { icon: ArrowLeft, name: 'ArrowLeft', use: 'Zurück' },
+  { icon: ArrowUpRight, name: 'ArrowUpRight', use: 'Externer Link' },
+  { icon: X, name: 'X', use: 'Schließen' },
+  { icon: Menu, name: 'Menu', use: 'Menü (mobil)' },
+  { icon: Search, name: 'Search', use: 'Suche' },
+  { icon: Check, name: 'Check', use: 'Erledigt, Auswahl' },
+  { icon: Info, name: 'Info', use: 'Hinweis' },
+  { icon: Mail, name: 'Mail', use: 'E-Mail, Kontakt' },
+  { icon: Phone, name: 'Phone', use: 'Telefon' },
+  { icon: MapPin, name: 'MapPin', use: 'Ort, Anfahrt' },
+  { icon: Clock, name: 'Clock', use: 'Uhrzeit' },
+  { icon: CalendarDays, name: 'CalendarDays', use: 'Datum, Termine' },
+  { icon: Images, name: 'Images', use: 'Archiv, Galerie' },
+  { icon: Printer, name: 'Printer', use: 'Print (3D-Druck)' },
+  { icon: Hammer, name: 'Hammer', use: 'Handwerk' },
+  { icon: Croissant, name: 'Croissant', use: 'Bite (Snacks)' },
+  { icon: Sun, name: 'Sun', use: 'Heller Modus' },
+  { icon: MoonStar, name: 'MoonStar', use: 'Dunkler Modus' },
 ]
 
 const logoAlt = 'PRINT&BITE – ein Schülerunternehmen der BBS I Lüneburg'
@@ -217,21 +262,21 @@ function fakeSubmit() {
       <div class="logo-donts">
         <figure class="logo-dont logo-dont--stretch">
           <div class="logo-dont__stage"><img :src="logoTextDark" alt="" class="logo-dont__img" /></div>
-          <figcaption><span aria-hidden="true">✕</span> Nicht verzerren</figcaption>
+          <figcaption><BaseIcon :icon="X" size="sm" class="logo-dont__x" /> Nicht verzerren</figcaption>
         </figure>
         <figure class="logo-dont logo-dont--rotate">
           <div class="logo-dont__stage"><img :src="logoTextDark" alt="" class="logo-dont__img" /></div>
-          <figcaption><span aria-hidden="true">✕</span> Nicht drehen</figcaption>
+          <figcaption><BaseIcon :icon="X" size="sm" class="logo-dont__x" /> Nicht drehen</figcaption>
         </figure>
         <figure class="logo-dont logo-dont--shadow">
           <div class="logo-dont__stage"><img :src="logoTextDark" alt="" class="logo-dont__img" /></div>
-          <figcaption><span aria-hidden="true">✕</span> Keine Effekte oder Schatten</figcaption>
+          <figcaption><BaseIcon :icon="X" size="sm" class="logo-dont__x" /> Keine Effekte oder Schatten</figcaption>
         </figure>
         <figure class="logo-dont logo-dont--photo">
           <div class="logo-dont__stage" :style="{ backgroundImage: `url(${samplePhoto})` }">
             <img :src="logoTextDark" alt="" class="logo-dont__img" />
           </div>
-          <figcaption><span aria-hidden="true">✕</span> Nicht auf unruhigen Fotos</figcaption>
+          <figcaption><BaseIcon :icon="X" size="sm" class="logo-dont__x" /> Nicht auf unruhigen Fotos</figcaption>
         </figure>
       </div>
     </BaseSection>
@@ -269,6 +314,76 @@ function fakeSubmit() {
           <span :class="{ 'is-display': step.heading }" :style="{ fontSize: `var(${step.token})` }">
             {{ step.label }}
           </span>
+        </li>
+      </ul>
+    </BaseSection>
+
+    <!-- Icons -->
+    <BaseSection tone="light" spacing="md">
+      <BaseHeading eyebrow="Komponente" title="Icons" :level="2">
+        <p>
+          Alle Icons kommen aus <strong>Lucide</strong> (<code>@lucide/vue</code>) und werden nur über
+          <code>BaseIcon</code> eingebunden: feste Größen, 2px-Linie wie unsere Rahmen, Farbe aus dem
+          umgebenden Text.
+        </p>
+      </BaseHeading>
+
+      <h3 class="sub-title">Icon-Satz</h3>
+      <ul class="icon-grid">
+        <li v-for="item in iconSet" :key="item.name" class="icon-tile">
+          <BaseIcon :icon="item.icon" size="lg" />
+          <code>{{ item.name }}</code>
+          <small>{{ item.use }}</small>
+        </li>
+      </ul>
+
+      <h3 class="sub-title">Größen</h3>
+      <div class="demo-row">
+        <span class="icon-size"><BaseIcon :icon="Mail" size="sm" /> <code>sm</code> 16 px, in kleinem Text</span>
+        <span class="icon-size"><BaseIcon :icon="Mail" /> <code>md</code> 20 px, Standard</span>
+        <span class="icon-size"><BaseIcon :icon="Mail" size="lg" /> <code>lg</code> 24 px, alleinstehend</span>
+      </div>
+
+      <h3 class="sub-title">Im Einsatz</h3>
+      <div class="demo-row">
+        <span class="icon-inline"><BaseIcon :icon="CalendarDays" size="sm" /> 14.03.2027</span>
+        <span class="icon-inline"><BaseIcon :icon="Clock" size="sm" /> 14:00 Uhr</span>
+        <span class="icon-inline"><BaseIcon :icon="MapPin" size="sm" /> BBS I Lüneburg</span>
+        <span class="icon-inline icon-inline--blue"><BaseIcon :icon="Info" /> Hinweis in Blau</span>
+        <button type="button" class="icon-button">
+          <BaseIcon :icon="X" label="Schließen" />
+        </button>
+        <span class="note">Schließen-Button ohne Text, daher mit <code>label</code></span>
+      </div>
+      <div class="demo-row demo-row--dark">
+        <span class="icon-inline"><BaseIcon :icon="MapPin" size="sm" /> Auf Dunkel weiß, wie der Text</span>
+        <span class="icon-inline"><BaseIcon :icon="Sun" /> <BaseIcon :icon="MoonStar" size="sm" /> optischer Ausgleich</span>
+      </div>
+
+      <h3 class="sub-title">Regeln</h3>
+      <ul class="rule-list">
+        <li>
+          <strong>Nur Lucide über <code>BaseIcon</code>:</strong> keine anderen Icon-Sets, keine
+          eigenen SVG-Icons, keine Emojis und keine Unicode-Zeichen (→ ↗ × ✉). Ausnahme: der ✳-Stern ist
+          Deko (<code>BaseDecor</code>), kein Icon.
+        </li>
+        <li>
+          <strong>Fester Satz:</strong> Neue Icons auf <code>lucide.dev</code> aussuchen und zuerst hier
+          im Satz ergänzen, damit ein Begriff immer dasselbe Icon hat (z. B. Ort = <code>MapPin</code>).
+        </li>
+        <li>
+          <strong>Größe:</strong> nur <code>sm</code>, <code>md</code>, <code>lg</code>. Linie immer
+          2px, nie gefüllt. <em>Optischer Ausgleich:</em> Ein Icon mit wenig Fläche (z. B.
+          <code>Sun</code> neben <code>MoonStar</code>) darf eine Stufe größer sein als sein Gegenstück,
+          damit beide gleich groß wirken.
+        </li>
+        <li>
+          <strong>Farbe:</strong> kommt aus dem Text (Dunkelblau, auf Dunkel weiß). Blau zur Hervorhebung,
+          Terrakotta nur in Call-to-Actions.
+        </li>
+        <li>
+          <strong>Barrierefreiheit:</strong> Icons neben Text sind Deko (automatisch versteckt). Steht ein
+          Icon allein (z. B. Schließen-Button), braucht es <code>label</code>.
         </li>
       </ul>
     </BaseSection>
@@ -388,8 +503,8 @@ function fakeSubmit() {
     <BaseSection tone="cream" spacing="md">
       <BaseHeading eyebrow="Komponente" title="Modal" :level="2">
         <p>
-          <code>BaseModal</code> mit <code>v-model:open</code>. Esc, Klick auf den Hintergrund und das
-          × schließen es; der Fokus bleibt im Dialog.
+          <code>BaseModal</code> mit <code>v-model:open</code>. Esc, Klick auf den Hintergrund und der
+          Schließen-Button beenden es; der Fokus bleibt im Dialog.
         </p>
       </BaseHeading>
       <div class="demo-row">
@@ -730,9 +845,14 @@ code {
   font-size: var(--text-sm);
 }
 
-.logo-dont figcaption span {
+.logo-dont figcaption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.logo-dont__x {
   color: var(--color-error);
-  font-weight: var(--weight-bold);
 }
 
 .logo-dont__stage {
@@ -763,6 +883,60 @@ code {
 
 .logo-dont--photo .logo-dont__stage {
   background: center / cover;
+}
+
+/* Icons */
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  font-size: var(--text-xs);
+}
+
+.icon-size,
+.icon-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+}
+
+.icon-inline--blue {
+  color: var(--color-blue);
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.demo-row + .demo-row--dark {
+  margin-top: var(--space-sm);
+}
+
+.icon-button:hover {
+  background: var(--color-cream);
 }
 
 /* Colours */

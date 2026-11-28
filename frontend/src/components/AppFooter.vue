@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import logoText from '@/assets/brand/logo-text-light.svg'
+import { ArrowUpRight } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
 </script>
 
 <template>
@@ -82,7 +84,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
               referrerpolicy="no-referrer-when-downgrade"
               tabindex="-1"
             ></iframe>
-            <span class="map-overlay">In Google Maps öffnen ↗</span>
+            <span class="map-overlay">In Google Maps öffnen <BaseIcon :icon="ArrowUpRight" size="sm" /></span>
           </a>
         </div>
 

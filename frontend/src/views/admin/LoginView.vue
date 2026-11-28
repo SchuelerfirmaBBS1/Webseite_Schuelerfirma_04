@@ -3,6 +3,8 @@ import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import type { LoginRequest } from '@/api/auth'
+import { ArrowRight } from '@lucide/vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -78,7 +80,7 @@ async function submit() {
 
         <button type="submit" class="submit-button" :disabled="submitting">
           {{ submitting ? 'Anmelden …' : 'Anmelden' }}
-          <span aria-hidden="true">→</span>
+          <BaseIcon :icon="ArrowRight" />
         </button>
       </form>
     </div>
