@@ -9,22 +9,26 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   <footer class="site-footer">
     <div class="footer-inner">
 
-      <!-- Top section -->
+      <!-- Brand row: logo, pitch and the team login -->
+      <div class="footer-brand">
+        <!-- Logo: text version, light for the dark footer (styleguide logo rules) -->
+        <RouterLink to="/" class="footer-logo">
+          <img :src="logoText" alt="PRINT&BITE – Startseite" />
+        </RouterLink>
+
+        <p class="footer-description">
+          Kreative Ideen. Nachhaltige Produkte. Echter Genuss.
+          Wir verbinden moderne Technik, kreatives Handwerk
+          und gemeinsames Engagement.
+        </p>
+
+        <BaseButton variant="secondary" size="sm" to="/admin/login" arrow class="footer-login">
+          Team-Login
+        </BaseButton>
+      </div>
+
+      <!-- Links and location -->
       <div class="footer-top">
-
-        <!-- Brand -->
-        <div class="footer-brand">
-          <!-- Logo: text version, light for the dark footer (styleguide logo rules) -->
-          <RouterLink to="/" class="footer-logo">
-            <img :src="logoText" alt="PRINT&BITE – Startseite" />
-          </RouterLink>
-
-          <p class="footer-description">
-            Kreative Ideen. Nachhaltige Produkte. Echter Genuss.
-            Wir verbinden moderne Technik, kreatives Handwerk
-            und gemeinsames Engagement.
-          </p>
-        </div>
 
         <!-- Link groups -->
         <div class="footer-link-group footer-link-group--discover">
@@ -121,22 +125,17 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   padding: 0 var(--container-padding);
 }
 
-/* Mobile first: brand, then both link groups side by side, then location.
-   48rem: brand and links in one row, location below. 64rem: everything in one row */
+/* Mobile first: both link groups side by side, location below.
+   From 48rem links and location in one row */
 .footer-top {
   display: grid;
   grid-template-areas:
-    'brand brand'
     'discover legal'
     'location location';
   grid-template-columns: 1fr 1fr;
   align-items: start;
   gap: var(--space-lg);
   padding-bottom: var(--space-lg);
-}
-
-.footer-brand {
-  grid-area: brand;
 }
 
 .footer-link-group--discover {
@@ -147,12 +146,16 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   grid-area: legal;
 }
 
-/* Logo above the text, so the wide wordmark keeps its clear space */
+/* Brand row: logo, pitch and login stacked on phones, side by side from 48rem.
+   The line below separates it from the links */
 .footer-brand {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-lg);
+  border-bottom: var(--footer-line);
 }
 
 .footer-logo {
@@ -167,7 +170,7 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
 }
 
 .footer-description {
-  max-width: 20rem;
+  max-width: 28rem;
 }
 
 /* Small uppercase labels, terracotta on the dark surface */
@@ -275,17 +278,27 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   }
 }
 
-/* Tablet: brand and links in one row, location below with text beside the map */
+/* Tablet: brand row side by side (login on the right), links and location in one row */
 @media (min-width: 48rem) {
-  .footer-top {
-    grid-template-areas:
-      'brand discover legal'
-      'location location location';
-    grid-template-columns: 1fr auto auto;
+  .footer-brand {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-lg);
   }
 
   .footer-logo {
+    flex-shrink: 0;
     width: 200px;
+  }
+
+  .footer-login {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .footer-top {
+    grid-template-areas: 'discover legal location';
+    grid-template-columns: auto auto 1fr;
   }
 
   .footer-location {
@@ -298,15 +311,22 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   }
 }
 
-/* Desktop: brand | link groups | location in one row */
-@media (min-width: 64rem) {
-  .footer-top {
-    grid-template-areas: 'brand discover legal location';
-    grid-template-columns: minmax(12rem, 1.2fr) auto auto minmax(0, 2fr);
+/* Desktop with a mouse: no 44px touch target needed, so the stacked links sit closer
+   (32px each). Touch screens of any width keep the 44px links */
+@media (min-width: 64rem) and (pointer: fine) {
+  .footer-nav a {
+    min-height: 2rem;
   }
+}
 
+/* Desktop: wider logo and map, the location gets the most room */
+@media (min-width: 64rem) {
   .footer-logo {
     width: 220px;
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr 1fr 2fr;
   }
 
   .footer-map {

@@ -598,6 +598,9 @@ function fakeSubmit() {
           <strong>Tippflächen mindestens 44 px</strong> (<code>--tap-min</code>). Kleine Bedienelemente
           (sm-Buttons, Text-Links, Sprach- und Theme-Button, Schließen) behalten ihr Aussehen und bekommen
           die Klasse <code>tap-target</code>: ein unsichtbarer Rand vergrößert die Fläche.
+          <em>Ausnahme:</em> Gestapelte Linklisten (Footer) dürfen auf Desktop mit Maus
+          (<code>@media (min-width: 64rem) and (pointer: fine)</code>) auf 32 px schrumpfen. Mit Touch
+          bleiben sie bei jeder Breite 44 px hoch.
         </li>
         <li>
           <strong>Hover nur mit Maus:</strong> Jede <code>:hover</code>-Regel steht in
@@ -825,6 +828,33 @@ function fakeSubmit() {
       </div>
     </BaseSection>
 
+    <!-- Dark section -->
+    <BaseSection tone="dark">
+      <div class="dark-demo">
+        <BaseHeading
+          eyebrow="Dunkler Abschnitt"
+          title="Kommt vorbei!"
+          highlight="Wir freuen uns auf euch."
+          inverse
+        >
+          <p>
+            Mit <code>tone="dark"</code> und <code>inverse</code> an der Überschrift. Schatten werden hier
+            automatisch Terrakotta.
+          </p>
+          <p>
+            <strong>Nie als letzter Abschnitt vor dem Footer:</strong> Der Footer ist ebenfalls Dunkelblau,
+            beide würden zu einer Fläche verschmelzen und das Seitenende wäre nicht mehr zu erkennen. Der
+            letzte Abschnitt einer Seite ist immer <code>light</code> oder <code>cream</code>. Darum steht
+            dieser Abschnitt hier auch nicht am Ende.
+          </p>
+        </BaseHeading>
+        <div class="demo-row">
+          <BaseButton variant="accent" arrow to="/kontakt">Kontakt aufnehmen</BaseButton>
+          <BaseSticker tone="cream" tilt="right">Kommt vorbei!</BaseSticker>
+        </div>
+        <BaseDecor kind="star" spin class="dark-demo__rays" />
+      </div>
+    </BaseSection>
     <!-- Playful accents -->
     <BaseSection tone="light" spacing="md">
       <BaseHeading eyebrow="Komponenten" title="Spielerische Akzente" :level="2">
@@ -864,27 +894,6 @@ function fakeSubmit() {
       </div>
     </BaseSection>
 
-    <!-- Dark section -->
-    <BaseSection tone="dark">
-      <div class="dark-demo">
-        <BaseHeading
-          eyebrow="Dunkler Abschnitt"
-          title="Kommt vorbei!"
-          highlight="Wir freuen uns auf euch."
-          inverse
-        >
-          <p>
-            Mit <code>tone="dark"</code> und <code>inverse</code> an der Überschrift. Schatten werden hier
-            automatisch Terrakotta.
-          </p>
-        </BaseHeading>
-        <div class="demo-row">
-          <BaseButton variant="accent" arrow to="/kontakt">Kontakt aufnehmen</BaseButton>
-          <BaseSticker tone="cream" tilt="right">Kommt vorbei!</BaseSticker>
-        </div>
-        <BaseDecor kind="star" spin class="dark-demo__rays" />
-      </div>
-    </BaseSection>
   </main>
 </template>
 

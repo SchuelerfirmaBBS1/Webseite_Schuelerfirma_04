@@ -5,7 +5,10 @@
  */
 withDefaults(
   defineProps<{
-    /** Background: light (white), cream (page default), dark (ink, inverted text) */
+    /**
+     * Background: light (white), cream (page default), dark (ink, inverted text).
+     * Never dark for the last section of a page: it would merge with the ink footer
+     */
     tone?: 'light' | 'cream' | 'dark'
     /** Vertical padding */
     spacing?: 'md' | 'lg'
