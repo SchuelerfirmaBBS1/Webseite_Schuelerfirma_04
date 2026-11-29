@@ -2,7 +2,9 @@
 /**
  * Small scattered decoration: a star (the ✳ of the front page), a cluster of dots
  * or a burst of rays. Purely decorative; position it from the parent.
- * Use sparingly, at most one per area.
+ * Use with care: several (also of the same kind) are fine at edges and corners, never on text;
+ * two of a kind side by side only in different colours or sizes.
+ * Sizes jump clearly (sm 1.5rem, md 4rem, lg 8rem); neighbours never differ by just a little.
  */
 const props = withDefaults(
   defineProps<{
@@ -10,8 +12,10 @@ const props = withDefaults(
     color?: 'terracotta' | 'blue' | 'sage'
     /** Slow rotation, for the star only */
     spin?: boolean
+    /** sm 1.5rem, md 4rem, lg 8rem: steps far enough apart to read as a real contrast */
+    size?: 'sm' | 'md' | 'lg'
   }>(),
-  { kind: 'star', color: 'terracotta', spin: false },
+  { kind: 'star', color: 'terracotta', spin: false, size: 'md' },
 )
 
 // Star: eight thin arms around the centre, like the ✳ character
@@ -51,6 +55,8 @@ const lines = props.kind === 'rays' ? rays : star
       'base-decor--blue': color === 'blue',
       'base-decor--sage': color === 'sage',
       'base-decor--spin': spin && kind === 'star',
+      'base-decor--sm': size === 'sm',
+      'base-decor--lg': size === 'lg',
     }"
     viewBox="0 0 80 80"
     aria-hidden="true"
@@ -73,14 +79,26 @@ const lines = props.kind === 'rays' ? rays : star
   pointer-events: none;
 }
 
+.base-decor--sm {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.base-decor--lg {
+  width: 8rem;
+  height: 8rem;
+}
+
 .base-decor__fill {
   fill: var(--decor-color);
 }
 
+/* Same line weight at every size, like the icons: lines don't grow with the shape */
 .base-decor__stroke {
   stroke: var(--decor-color);
-  stroke-width: 4;
+  stroke-width: 3px;
   stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .base-decor--terracotta {

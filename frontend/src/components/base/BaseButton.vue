@@ -151,17 +151,17 @@ const element = computed(() => {
   }
 }
 
-/* Secondary: outlined in the surface text colour, fills on hover.
-   Dark on light surfaces, white on dark ones (via --color-fg / --color-bg) */
+/* Secondary: outlined, fills on hover. Outline blue with ink text on light surfaces,
+   white on dark ones (via --color-line / --color-fg / --color-bg) */
 .base-button--secondary {
-  border-color: var(--color-fg);
+  border-color: var(--color-line);
   background: transparent;
   color: var(--color-fg);
 }
 
 @media (hover: hover) {
   .base-button--secondary:hover {
-    background: var(--color-fg);
+    background: var(--color-line);
     color: var(--color-bg);
   }
 }

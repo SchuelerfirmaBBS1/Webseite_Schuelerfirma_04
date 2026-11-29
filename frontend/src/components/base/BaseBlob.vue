@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { blobPaths as paths } from './blobPaths'
+
 /**
  * Decorative organic shape, placed behind images or text.
  * Position it from the parent (e.g. absolute with inset values); it never takes clicks.
  * cream is meant for white sections, white for cream sections.
+ * For a photo in blob form use BaseImage frame="blob" instead of a photo on top of this shape.
  */
 withDefaults(
   defineProps<{
@@ -15,10 +18,6 @@ withDefaults(
   { color: 'cream', offset: false, shape: 1 },
 )
 
-const paths = {
-  1: 'M421 287c-20 92-118 152-214 135C111 405 31 330 41 233 52 135 112 49 214 41c101-8 228 54 207 246Z',
-  2: 'M407 168c35 82 4 196-82 236-87 40-210 12-262-68-51-80-26-190 49-252 76-61 260-1 295 84Z',
-} as const
 </script>
 
 <template>

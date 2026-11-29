@@ -74,6 +74,7 @@ function toggleLanguage() {
   --shadow-color: var(--color-terracotta);
   --color-fg: var(--color-white);
   --color-bg: var(--color-ink);
+  --color-line: var(--color-white);
 
   position: sticky;
   top: 0;

@@ -22,6 +22,11 @@ import BaseBlob from '@/components/base/BaseBlob.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
 import BaseIcon from '@/components/base/BaseIcon.vue'
+import BaseIconBadge from '@/components/base/BaseIconBadge.vue'
+import BaseInfoCard from '@/components/base/BaseInfoCard.vue'
+import BaseFeatureList, { type FeatureItem } from '@/components/base/BaseFeatureList.vue'
+import BaseEventList from '@/components/base/BaseEventList.vue'
+import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
   ArrowLeft,
   ArrowRight,
@@ -56,8 +61,8 @@ import logoFullDark from '@/assets/brand/logo-full-dark.svg'
 import logoFullLight from '@/assets/brand/logo-full-light.svg'
 
 const colors = [
-  { name: 'Blau (Primär)', token: '--color-blue', use: 'Buttons, Hervorhebungen, Schatten' },
-  { name: 'Dunkelblau (Kontrast)', token: '--color-ink', use: 'Alle Texte, Header, Footer, Rahmen' },
+  { name: 'Blau (Primär)', token: '--color-blue', use: 'Buttons, Hervorhebungen, Schatten, Rahmen' },
+  { name: 'Dunkelblau (Kontrast)', token: '--color-ink', use: 'Alle Texte, Header, Footer' },
   { name: 'Grau (Sekundär)', token: '--color-grey', use: 'Linien, Feldränder, nie für Text' },
   { name: 'Salbei (Akzent)', token: '--color-sage', use: 'Deko: Blobs, Platten, Tag-Fläche, nie für Text' },
   { name: 'Terrakotta (Signal)', token: '--color-terracotta', use: 'Call-to-Actions, Sterne, Sticker' },
@@ -175,6 +180,21 @@ const radii = [
   { token: '--radius-pill', label: 'Buttons, Tags' },
 ]
 
+// Sample data for the info blocks (fixed dates, so the demo never runs empty)
+const featureItems: FeatureItem[] = [
+  { icon: Printer, title: 'Print', text: 'Schlüsselanhänger aus dem 3D-Drucker.', href: '#infobausteine', linkLabel: 'Mehr zu Print' },
+  { icon: Hammer, title: 'Handwerk', text: 'Holzprodukte aus der BBS\u00a0II.', href: '#infobausteine', linkLabel: 'Mehr zum Handwerk' },
+  { icon: Croissant, title: 'Bite', text: 'Pizzaschnecken und Brezeln.' },
+]
+
+const sampleEvents = getUpcomingEvents(
+  [
+    { startDate: '14.03.2027', startTime: '10:00', endTime: '15:00', name: 'Wirtschaft-Live-Messe', location: 'BBS I Lüneburg' },
+    { startDate: '18.06.2027', startTime: '09:00', name: 'Summer-Sale', location: 'Pausenhalle' },
+  ],
+  new Date(2027, 0, 1),
+)
+
 const topics = [
   { value: 'products', label: 'Frage zu Produkten' },
   { value: 'event', label: 'Termin oder Verkaufsstand' },
@@ -211,7 +231,6 @@ function fakeSubmit() {
         </BaseHeading>
 
         <div class="intro__art">
-          <BaseBlob color="white" offset class="intro__blob" />
           <BaseImage
             :src="samplePhoto"
             alt="Holzprodukte der Schülerfirma"
@@ -427,7 +446,11 @@ function fakeSubmit() {
           Hero-Look, bleibt mit Ersatzschriften und kleinen Titeln lesbar.
         </li>
         <li>
-          Gewicht und Laufweite neu prüfen, sobald Best Swashed lizenziert und eingebunden ist; nur in
+          <strong>Zeilenabstand 1,15</strong> (<code>--leading-heading</code>): Mehrzeilige Überschriften
+          bleiben kompakt, die Zeilen berühren sich aber nicht.
+        </li>
+        <li>
+          Gewicht, Laufweite und Zeilenabstand neu prüfen, sobald Best Swashed lizenziert und eingebunden ist; nur in
           <code>tokens.css</code> ändern.
         </li>
       </ul>
@@ -603,6 +626,11 @@ function fakeSubmit() {
           bleiben sie bei jeder Breite 44 px hoch.
         </li>
         <li>
+          <strong>Einblenden nur im Hero:</strong> Die globale Klasse <code>enter</code> (aus
+          <code>base.css</code>) blendet Elemente beim Laden einmal von unten ein, <code>enter--delay</code> lässt
+          ein zweites folgen. Nie beim Scrollen, nie auf jedem Abschnitt. Bei reduzierter Bewegung entfällt sie.
+        </li>
+        <li>
           <strong>Hover nur mit Maus:</strong> Jede <code>:hover</code>-Regel steht in
           <code>@media (hover: hover)</code>, sonst bleibt der Zustand auf dem Handy nach dem Tippen hängen.
           Als Rückmeldung beim Tippen dient <code>:active</code> (Primary und Accent drücken sich ein).
@@ -699,9 +727,11 @@ function fakeSubmit() {
           Schließen-Button beenden es; der Fokus bleibt im Dialog.
         </p>
       </BaseHeading>
-      <div class="demo-row">
-        <BaseButton variant="primary" @click="modalOpen = true">Modal öffnen</BaseButton>
-        <BaseButton variant="secondary" @click="smallModalOpen = true">Kleines Modal</BaseButton>
+      <div class="demo-rows">
+        <div class="demo-row">
+          <BaseButton variant="primary" @click="modalOpen = true">Modal öffnen</BaseButton>
+          <BaseButton variant="secondary" @click="smallModalOpen = true">Kleines Modal</BaseButton>
+        </div>
       </div>
 
       <BaseModal v-model:open="modalOpen" eyebrow="Quiz" title="Wie viel Plastik landet im Meer?">
@@ -738,7 +768,7 @@ function fakeSubmit() {
         Mickys Hero-Rahmen: Foto im weißen Passepartout, gegenläufig gedrehte Platte dahinter, leicht
         schräg, optional ein Label. Zwei Formen (<code>arch</code>, <code>round</code>), Platte nur in
         Kernfarben. <strong>Nur für den Hero bzw. Bild-Collagen</strong>, nie in Karten, Galerien oder
-        Media + Text (dort Blob + Bild, siehe unten). Liegen zwei Rahmen nebeneinander, abwechselnd <code>tilt</code> left/right.
+        Media + Text (dort ein Foto in Blob-Form oder mit organischen Ecken, siehe unten). Liegen zwei Rahmen nebeneinander, abwechselnd <code>tilt</code> left/right.
       </p>
       <div class="frame-grid">
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="blue" label="Print" label-tone="terracotta" />
@@ -762,7 +792,6 @@ function fakeSubmit() {
       <BaseMediaText>
         <template #media>
           <div class="blob-stage">
-            <BaseBlob color="white" offset class="blob-stage__blob" />
             <BaseImage :src="samplePhoto" alt="Holzprodukte der Schülerfirma" frame="blob" ratio="1 / 1" class="blob-stage__image" />
             <BaseSticker tilt="right" class="blob-stage__sticker">Frisch gedruckt</BaseSticker>
           </div>
@@ -770,8 +799,10 @@ function fakeSubmit() {
 
         <BaseHeading eyebrow="Media + Text" title="Nachhaltige Ideen" highlight="aus dem 3D-Drucker.">
           <p>
-            Bild links, Text rechts. Mit <code>reverse</code> wird die Seite getauscht. Ein Blob
-            hinter dem Bild und ein Sticker sind die erlaubte Dosis an Verspieltheit pro Block.
+            Bild links, Text rechts. Mit <code>reverse</code> wird die Seite getauscht. Ein Foto in
+            Blob-Form (<code>frame="blob"</code>) und ein Sticker sind die erlaubte Dosis an
+            Verspieltheit pro Block. Das Foto bringt Kontur und Versatz-Schatten selbst mit, also nie
+            zusätzlich auf einen <code>BaseBlob</code> legen: zwei Umrisse übereinander passen nie genau.
           </p>
         </BaseHeading>
         <BaseButton variant="primary" arrow to="/">Zu den Produkten</BaseButton>
@@ -781,13 +812,18 @@ function fakeSubmit() {
     <BaseSection tone="light">
       <BaseMediaText reverse>
         <template #media>
-          <BaseImage :src="samplePhoto" alt="Holzprodukte der Schülerfirma" />
+          <BaseImage :src="samplePhoto" alt="Holzprodukte der Schülerfirma" frame="organic" ratio="3 / 4" />
         </template>
 
         <BaseHeading eyebrow="Media + Text, reverse" title="Handwerk" highlight="mit der BBS II." />
         <p>
           Gleicher Baustein, Bild rechts. Auf kleinen Bildschirmen stehen Bild und Text immer
           untereinander, das Bild zuerst.
+        </p>
+        <p>
+          Ruhige Alternative zum Blob-Foto: ein Foto mit organischen Ecken (<code>frame="organic"</code>),
+          gern im Hochformat. Ein Sticker an der Kante ist erlaubt. Pro Block entweder Blob-Foto oder
+          organisches Foto, nie beides.
         </p>
         <div class="tag-row">
           <BaseTag tone="sage">Holz</BaseTag>
@@ -799,33 +835,84 @@ function fakeSubmit() {
     </BaseSection>
 
     <BaseSection tone="cream" spacing="md">
-      <h3 class="sub-title">Karten</h3>
+      <h3 id="karten" class="sub-title">Karten</h3>
       <div class="card-grid">
-        <BaseCard title="Schlüsselanhänger" tag="3D-Druck" interactive>
+        <BaseCard title="Schlüsselanhänger" tag="3D-Druck" href="#karten">
           <template #media>
             <BaseImage :src="samplePhoto" alt="" ratio="4 / 3" />
           </template>
           <p>Bunte Anhänger aus recyceltem Filament, jedes Stück ein Unikat.</p>
-          <template #footer>
-            <BaseButton variant="text" arrow>Mehr erfahren</BaseButton>
-          </template>
         </BaseCard>
-        <BaseCard title="Holzmöbel" tag="Handwerk" interactive>
+        <BaseCard title="Holzmöbel" tag="Handwerk" href="#karten">
           <template #media>
             <BaseImage :src="samplePhoto" alt="" ratio="4 / 3" />
           </template>
           <p>Handgefertigt in Kooperation mit der BBS II.</p>
-          <template #footer>
-            <BaseButton variant="text" arrow>Mehr erfahren</BaseButton>
-          </template>
         </BaseCard>
         <BaseCard title="Karte ohne Bild" tag="Termin">
-          <p>Für Termine, Hinweise oder kurze Infos. Ohne <code>interactive</code> gibt es keinen Hover-Effekt.</p>
+          <p>Für Termine, Hinweise oder kurze Infos. Ohne Link kein Hover-Effekt.</p>
           <template #footer>
             <BaseTag tone="terracotta">14.03.2027</BaseTag>
           </template>
         </BaseCard>
       </div>
+      <p class="note">
+        Mit <code>href</code> oder <code>to</code> ist die ganze Karte ein Link: Der Titel ist der Linktext,
+        die Karte hebt sich beim Hover, das Foto zoomt leicht und ein Pfeil folgt dem Titel. In einer
+        verlinkten Karte steht kein weiterer Link oder Button. Fehlt ein Foto, hält eine Creme-Fläche mit
+        <code>BaseIconBadge</code> die Karten gleich hoch.
+      </p>
+    </BaseSection>
+
+    <!-- Info blocks -->
+    <BaseSection id="infobausteine" tone="light" spacing="md">
+      <BaseHeading eyebrow="Komponenten" title="Infobausteine" :level="2">
+        <p>
+          Für Fakten, Übersichten und Termine: <code>BaseIconBadge</code>, <code>BaseInfoCard</code>,
+          <code>BaseFeatureList</code> und <code>BaseEventList</code>. Alle reagieren auf ihren eigenen Platz
+          (Container Queries), nicht auf den Bildschirm.
+        </p>
+      </BaseHeading>
+
+      <h3 class="sub-title">BaseIconBadge</h3>
+      <div class="demo-row">
+        <BaseIconBadge :icon="CalendarDays" />
+        <BaseIconBadge :icon="Printer" tone="cream" />
+        <BaseIconBadge :icon="Hammer" tone="cream" shape="blob" size="lg" />
+        <BaseIconBadge :icon="Croissant" shape="blob" size="lg" />
+        <span class="note">Blau auf Weiß/Creme, Creme auf Weiß. Rein dekorativ, der Text daneben trägt die Bedeutung.</span>
+      </div>
+
+      <h3 class="sub-title">BaseInfoCard</h3>
+      <div class="demo-row">
+        <BaseInfoCard label="Nächster Stand" :icon="CalendarDays">
+          <time datetime="2027-03-14">So., 14. März 2027</time>
+          <template #detail>Wirtschaft-Live-Messe, BBS I Lüneburg</template>
+        </BaseInfoCard>
+        <BaseInfoCard label="Ohne Icon">
+          Kurzer Fakt
+        </BaseInfoCard>
+      </div>
+      <p class="note">
+        Ein wichtiger Fakt pro Bereich (z. B. im Hero). Das Icon erscheint erst ab Tablet-Breite, damit der
+        Fakt auf dem Handy Platz hat.
+      </p>
+
+      <h3 class="sub-title">BaseFeatureList</h3>
+      <BaseFeatureList :items="featureItems" :level="4" />
+      <p class="note">
+        Gleichwertige Punkte nebeneinander (ab 48rem eigener Breite), auf dem Handy untereinander. Der Link ist
+        optional und nennt sein Ziel.
+      </p>
+
+      <h3 class="sub-title">BaseEventList</h3>
+      <BaseEventList :events="sampleEvents" :level="4">
+        <template #empty><p>Gerade stehen keine Termine fest.</p></template>
+      </BaseEventList>
+      <p class="note">
+        Daten aus <code>getUpcomingEvents()</code>. Großes Datum, Linien zwischen den Zeilen; ohne Termine
+        zeigt der Slot <code>empty</code> einen Hinweis.
+      </p>
     </BaseSection>
 
     <!-- Dark section -->
@@ -859,7 +946,15 @@ function fakeSubmit() {
     <BaseSection tone="light" spacing="md">
       <BaseHeading eyebrow="Komponenten" title="Spielerische Akzente" :level="2">
         <p>
-          Sparsam einsetzen: höchstens ein Blob, ein Sticker und eine Deko pro Abschnitt. Alle sind rein
+          Mit Maß einsetzen, auch mehrere der gleichen Art: Akzente gehören an Ränder und Ecken, nie auf
+          Text, Buttons oder in die Schutzzone des Logos. Faustregel: eine Gruppe pro Ecke, und zwei
+          gleiche nebeneinander nur mit deutlichem Unterschied in Farbe und Größe, nie „nur ein bisschen
+          größer“. Ein Blob ragt weit aus seinem Bild heraus, damit er als eigene Form lesbar ist.
+          <strong>Überlappung ist immer klar definiert:</strong> Ein Akzent an einem Bild sitzt mit seinem
+          Mittelpunkt genau auf einer Ecke oder Kante (halb drinnen, halb draußen) oder steht komplett
+          daneben, nie „ein bisschen“ darüber. Neben dem Bild bleibt dafür genug Platz, damit nichts am
+          Bildschirmrand abgeschnitten wird. Höchstens ein Sticker pro
+          Abschnitt, weil er Text trägt. Wirkt ein Abschnitt unruhig, zuerst einen Akzent streichen. Alle sind rein
           dekorativ (<code>aria-hidden</code>) und werden vom Elternelement positioniert.
         </p>
       </BaseHeading>
@@ -892,6 +987,21 @@ function fakeSubmit() {
         <BaseDecor kind="rays" />
         <BaseDecor kind="rays" color="sage" />
       </div>
+
+      <h3 class="sub-title">Größen: sm, md, lg</h3>
+      <div class="demo-row demo-row--roomy demo-row--bottom">
+        <BaseDecor kind="dots" color="blue" size="sm" />
+        <BaseDecor kind="dots" color="blue" />
+        <BaseDecor kind="dots" color="blue" size="lg" />
+        <BaseDecor kind="star" size="sm" />
+        <BaseDecor kind="star" />
+        <BaseDecor kind="star" size="lg" />
+      </div>
+      <p class="note">
+        Die Stufen springen deutlich (1,5 / 4 / 8 rem), die Linien bleiben gleich stark. Nebeneinander
+        immer mit klarem Kontrast: eine Stufe Abstand oder mehr und dazu eine andere Farbe, ideal auch
+        eine andere Form (Blob rund, Punkte, Stern aus Linien, Sticker eckig).
+      </p>
     </BaseSection>
 
   </main>
@@ -932,11 +1042,6 @@ code {
   width: 100%;
   max-width: 22rem;
   margin: 0 auto;
-}
-
-.intro__blob {
-  position: absolute;
-  inset: 0;
 }
 
 .intro__image {
@@ -1343,6 +1448,10 @@ code {
   padding: var(--space-xs) 0;
 }
 
+.demo-row--bottom {
+  align-items: flex-end;
+}
+
 .demo-form {
   display: flex;
   flex-direction: column;
@@ -1383,12 +1492,6 @@ code {
   place-items: center;
   max-width: 28rem;
   margin: 0 auto;
-}
-
-/* Blob fills the stage; the blob-shaped image sits centred on it */
-.blob-stage__blob {
-  position: absolute;
-  inset: 0;
 }
 
 .blob-stage__image {

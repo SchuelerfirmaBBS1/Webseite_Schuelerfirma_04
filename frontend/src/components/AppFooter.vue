@@ -110,6 +110,7 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   --shadow-color: var(--color-terracotta);
   --color-fg: var(--color-white);
   --color-bg: var(--color-ink);
+  --color-line: var(--color-white);
   --footer-line: 1px solid color-mix(in srgb, var(--color-white) 15%, transparent);
 
   padding: var(--space-xl) 0 var(--space-md);

@@ -87,6 +87,24 @@ textarea {
   content: '';
 }
 
+/* One-time entrance for the hero of a page (fade up on load). Only for the first screen,
+   never on scroll; .enter--delay lets a second element (e.g. the hero photo) follow.
+   Reduced motion: the global rule below shortens it to nothing */
+.enter {
+  animation: enter calc(var(--duration-normal) * 3) var(--ease-out) both;
+}
+
+.enter--delay {
+  animation-delay: var(--duration-normal);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-sm));
+  }
+}
+
 /* Visually hidden but available to screen readers */
 .sr-only {
   position: absolute;

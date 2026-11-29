@@ -3,7 +3,8 @@
  * Playful photo frame from the front page hero: the photo sits in a white passe-partout,
  * a coloured plate is rotated the other way behind it, and the whole frame is tilted.
  * Rules: only for the hero or image collages; never in cards, galleries or BaseMediaText
- * (use BaseImage there, in media-text with a BaseBlob behind it); at most one plate colour per frame, from the core palette.
+ * (use BaseImage there; in media-text with frame="blob" or frame="organic");
+ * at most one plate colour per frame, from the core palette.
  */
 withDefaults(
   defineProps<{

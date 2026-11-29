@@ -6,8 +6,8 @@
  */
 :root {
   /* Colours: the Lastenheft palette plus one signal colour and two surfaces */
-  --color-blue: #4d648a; /* primary: buttons, highlights, shadows */
-  --color-ink: #1e222c; /* contrast: all text, header, footer, borders */
+  --color-blue: #4d648a; /* primary: buttons, highlights, shadows, borders */
+  --color-ink: #1e222c; /* contrast: all text, header, footer */
   --color-grey: #8b949b; /* secondary: lines and field borders only, never for text (3.1:1 on white) */
   --color-sage: #777659; /* decorative accents only (blobs, plates, tags as background), never as text colour */
   --color-terracotta: #d9a477; /* signal: call-to-actions and playful accents only */
@@ -34,7 +34,7 @@
      bold. -0.02em keeps fallback fonts readable; revisit both once Best Swashed is licensed */
   --weight-heading: 700;
   --tracking-heading: -0.02em;
-  --leading-heading: 1;
+  --leading-heading: 1.15; /* 1 made two-line headings touch; 1.15 keeps them compact but readable */
 
   --weight-bold: 700;
   --leading-body: 1.7;
@@ -49,7 +49,7 @@
   --space-xl: clamp(2.5rem, 1.5rem + 4vw, 4rem);
 
   /* Layout */
-  --container-width: 72rem;
+  --container-width: 80rem; /* 1280px: wide content with a calm side margin on desktop; text keeps its own max widths */
   --container-padding: clamp(var(--space-sm), 5vw, var(--space-lg));
 
   /* Breakpoints (mobile first). CSS variables do not work inside @media or @container,
@@ -69,8 +69,8 @@
   --radius-organic: 24px 8px 24px 8px; /* cards, modals */
   --radius-pill: 999px; /* buttons, tags */
   --radius-arch: 999px 999px var(--radius-md) var(--radius-md); /* BaseFrame arch */
-  --radius-blob: 48% 52% 45% 55% / 55% 45% 52% 48%; /* BaseFrame plate behind round images */
-  --border: 2px solid var(--color-ink);
+  --radius-blob: 48% 52% 45% 55% / 55% 45% 52% 48%; /* blob photos, BaseFrame plate, BaseIconBadge blob */
+  --border: 2px solid var(--color-blue); /* blue, not ink: softer, still 6:1 on white */
   --border-frame: 6px solid var(--color-white); /* white passe-partout of BaseFrame */
 
   /* Surface colours: text (fg) and background (bg) of the surface an element sits on.
@@ -78,6 +78,7 @@
      elements like the secondary button work everywhere */
   --color-fg: var(--color-ink);
   --color-bg: var(--color-white);
+  --color-line: var(--color-blue); /* outlines of controls: blue on light, white on dark surfaces */
 
   /* One hard offset shadow. Colour: blue by default; terracotta on dark or blue
      surfaces (set --shadow-color on the surface, BaseSection tone="dark" does it) */
