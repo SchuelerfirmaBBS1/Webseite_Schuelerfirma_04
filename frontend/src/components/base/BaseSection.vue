@@ -57,6 +57,7 @@ withDefaults(
   --color-fg: var(--color-white);
   --color-bg: var(--color-ink);
   --color-line: var(--color-white);
+  --color-highlight: var(--color-terracotta);
 
   background: var(--color-ink);
   color: var(--color-white);

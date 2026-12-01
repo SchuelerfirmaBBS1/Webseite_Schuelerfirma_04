@@ -26,6 +26,8 @@ import BaseIconBadge from '@/components/base/BaseIconBadge.vue'
 import BaseInfoCard from '@/components/base/BaseInfoCard.vue'
 import BaseFeatureList, { type FeatureItem } from '@/components/base/BaseFeatureList.vue'
 import BaseEventList from '@/components/base/BaseEventList.vue'
+import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
+import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
   ArrowLeft,
@@ -176,7 +178,7 @@ const breakpoints = [
 const radii = [
   { token: '--radius-sm', label: 'Felder, Sticker' },
   { token: '--radius-md', label: 'Bilder' },
-  { token: '--radius-organic', label: 'Karten, Modals' },
+  { token: '--radius-organic', label: 'Karten, Modals, Fotos neben Text' },
   { token: '--radius-pill', label: 'Buttons, Tags' },
 ]
 
@@ -227,6 +229,11 @@ function fakeSubmit() {
             Alle festen Stilregeln an einem Ort. Neue Seiten werden nur aus diesen Bausteinen und den
             Design-Tokens (<code>src/assets/css/tokens.css</code>) gebaut, keine eigenen Farben,
             Abstände oder Schriftgrößen.
+          </p>
+          <p>
+            <strong>Regeln sind ein Werkzeug, kein Selbstzweck.</strong> Sie gelten als Standard und sollen genutzt
+            werden. Sieht etwas mit ihnen nicht gut aus, darf und soll man sie bewusst brechen. Dann kurz im Code
+            kommentieren, warum, und wenn es öfter vorkommt, die Regel hier anpassen.
           </p>
         </BaseHeading>
 
@@ -763,21 +770,45 @@ function fakeSubmit() {
         </p>
       </BaseHeading>
 
-      <h3 class="sub-title">Verspielte Rahmen: BaseFrame</h3>
+      <h3 class="sub-title">So nutzen wir Bilder</h3>
+      <ul class="rule-list">
+        <li>
+          <strong>Hero:</strong> ein großes Foto in Blob-Form (<code>BaseImage frame="blob"</code>) oder
+          für Collagen der runde <code>BaseFrame</code>. Keine Bogen- oder Fensterformen.
+        </li>
+        <li>
+          <strong>Media + Text:</strong> Foto in Blob-Form oder mit organischen Ecken
+          (<code>frame="organic"</code>), füllt seine Spalte und sitzt bündig an der Inhaltskante.
+        </li>
+        <li>
+          <strong>Karten:</strong> Foto randlos oben in der Karte; ohne Foto die Prop <code>icon</code>.
+        </li>
+        <li>
+          <strong>Nie</strong> ein Blob-Foto auf einen <code>BaseBlob</code> legen und nie zwei Rahmenformen
+          mischen.
+        </li>
+      </ul>
+
+      <h3 class="sub-title">Blob-Foto: BaseImage frame="blob" (Hero, Media + Text)</h3>
+      <div class="image-frames">
+        <BaseImage :src="samplePhoto" alt="Holzprodukte der Schülerfirma" frame="blob" ratio="1 / 1" />
+        <BaseImage :src="samplePhoto" alt="Holzprodukte der Schülerfirma" frame="blob" :blob-shape="2" ratio="1 / 1" />
+      </div>
+
+      <h3 class="sub-title">Verspielter Rahmen: BaseFrame (nur Hero-Collagen)</h3>
       <p class="note">
-        Mickys Hero-Rahmen: Foto im weißen Passepartout, gegenläufig gedrehte Platte dahinter, leicht
-        schräg, optional ein Label. Zwei Formen (<code>arch</code>, <code>round</code>), Platte nur in
-        Kernfarben. <strong>Nur für den Hero bzw. Bild-Collagen</strong>, nie in Karten, Galerien oder
-        Media + Text (dort ein Foto in Blob-Form oder mit organischen Ecken, siehe unten). Liegen zwei Rahmen nebeneinander, abwechselnd <code>tilt</code> left/right.
+        Rundes Foto im weißen Passepartout, gegenläufig gedrehte Blob-Platte dahinter, leicht schräg,
+        optional ein Label. Platte nur in Kernfarben. Liegen zwei Rahmen nebeneinander, abwechselnd
+        <code>tilt</code> left/right. Nie in Karten, Galerien oder Media + Text.
       </p>
       <div class="frame-grid">
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="blue" label="Print" label-tone="terracotta" />
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="terracotta" tilt="right" label="Handwerk" />
-        <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" shape="round" plate="ink" label="Team" />
-        <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" shape="round" plate="sage" tilt="right" />
+        <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="ink" label="Team" />
+        <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="sage" tilt="right" />
       </div>
 
-      <h3 class="sub-title">Ruhige Bilder: BaseImage (Karten, Galerien, Listen)</h3>
+      <h3 class="sub-title">Ruhige Bilder: BaseImage offset, organic, plain (Media + Text, Galerien, Listen)</h3>
       <div class="image-frames">
         <BaseImage :src="samplePhoto" alt="Holzprodukte der Schülerfirma" frame="offset" ratio="1 / 1" />
         <BaseImage :src="samplePhoto" alt="Holzprodukte der Schülerfirma" frame="offset" ratio="1 / 1" />
@@ -836,7 +867,7 @@ function fakeSubmit() {
 
     <BaseSection tone="cream" spacing="md">
       <h3 id="karten" class="sub-title">Karten</h3>
-      <div class="card-grid">
+      <BaseCardGrid>
         <BaseCard title="Schlüsselanhänger" tag="3D-Druck" href="#karten">
           <template #media>
             <BaseImage :src="samplePhoto" alt="" ratio="4 / 3" />
@@ -855,12 +886,17 @@ function fakeSubmit() {
             <BaseTag tone="terracotta">14.03.2027</BaseTag>
           </template>
         </BaseCard>
-      </div>
+        <BaseCard title="Mit Icon statt Foto" tag="Bite" href="#karten" :icon="Croissant">
+          <p>Fehlt ein Foto, zeigt <code>icon</code> ein Icon auf Creme in Fotogröße.</p>
+        </BaseCard>
+      </BaseCardGrid>
       <p class="note">
         Mit <code>href</code> oder <code>to</code> ist die ganze Karte ein Link: Der Titel ist der Linktext,
         die Karte hebt sich beim Hover, das Foto zoomt leicht und ein Pfeil folgt dem Titel. In einer
         verlinkten Karte steht kein weiterer Link oder Button. Fehlt ein Foto, hält eine Creme-Fläche mit
-        <code>BaseIconBadge</code> die Karten gleich hoch.
+        <code>BaseIconBadge</code> die Karten gleich hoch: dafür die Prop <code>icon</code> nutzen. Mehrere Karten
+        stehen immer in <code>BaseCardGrid</code> (<code>columns</code> auto/2/3, <code>as</code> div/ul/ol): auf dem
+        Handy untereinander, ab 48rem eigener Breite nebeneinander, alle gleich hoch.
       </p>
     </BaseSection>
 
@@ -869,7 +905,7 @@ function fakeSubmit() {
       <BaseHeading eyebrow="Komponenten" title="Infobausteine" :level="2">
         <p>
           Für Fakten, Übersichten und Termine: <code>BaseIconBadge</code>, <code>BaseInfoCard</code>,
-          <code>BaseFeatureList</code> und <code>BaseEventList</code>. Alle reagieren auf ihren eigenen Platz
+          <code>BaseFeatureList</code>, <code>BaseSectionHead</code> und <code>BaseEventList</code>. Alle reagieren auf ihren eigenen Platz
           (Container Queries), nicht auf den Bildschirm.
         </p>
       </BaseHeading>
@@ -905,13 +941,26 @@ function fakeSubmit() {
         optional und nennt sein Ziel.
       </p>
 
+      <h3 class="sub-title">BaseSectionHead</h3>
+      <BaseSectionHead>
+        <BaseHeading eyebrow="Termine" title="Kopf mit Aktion" :level="3" />
+        <template #action>
+          <BaseButton variant="secondary" to="/termine" arrow>Alle Termine</BaseButton>
+        </template>
+      </BaseSectionHead>
+      <p class="note">
+        Überschrift links, eine Aktion rechts unten bündig; auf dem Handy untereinander. Für Abschnitte, die zu einer
+        Übersichtsseite führen.
+      </p>
+
       <h3 class="sub-title">BaseEventList</h3>
       <BaseEventList :events="sampleEvents" :level="4">
         <template #empty><p>Gerade stehen keine Termine fest.</p></template>
       </BaseEventList>
       <p class="note">
-        Daten aus <code>getUpcomingEvents()</code>. Großes Datum, Linien zwischen den Zeilen; ohne Termine
-        zeigt der Slot <code>empty</code> einen Hinweis.
+        Daten aus <code>getUpcomingEvents()</code>. Großes Datum, Linien zwischen den Zeilen, optionale
+        Beschreibung; ohne Termine zeigt der Slot <code>empty</code> einen Hinweis. Funktioniert auch auf dunklen
+        Abschnitten: Linien und Tag folgen <code>--color-line</code> und <code>--color-highlight</code>.
       </p>
     </BaseSection>
 
@@ -1510,12 +1559,6 @@ code {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
-}
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
-  gap: var(--space-lg);
 }
 
 .accent-grid {

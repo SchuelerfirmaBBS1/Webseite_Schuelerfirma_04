@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * Playful photo frame from the front page hero: the photo sits in a white passe-partout,
- * a coloured plate is rotated the other way behind it, and the whole frame is tilted.
+ * Playful round photo frame for heroes: the round photo sits in a white passe-partout, a
+ * coloured blob plate is rotated the other way behind it, and the whole frame is tilted.
+ * (The former arch shape was removed on 2026-11-29: it looked stiff next to the blobs.)
  * Rules: only for the hero or image collages; never in cards, galleries or BaseMediaText
  * (use BaseImage there; in media-text with frame="blob" or frame="organic");
  * at most one plate colour per frame, from the core palette.
@@ -11,8 +12,6 @@ withDefaults(
     src: string
     /** Describe what is shown; empty only for purely decorative photos */
     alt: string
-    /** arch: rounded top (portrait); round: circle on a blob plate */
-    shape?: 'arch' | 'round'
     /** Colour of the plate behind the photo */
     plate?: 'blue' | 'terracotta' | 'ink' | 'sage'
     /** Direction of the tilt; alternate when two frames are near each other */
@@ -21,7 +20,7 @@ withDefaults(
     label?: string
     labelTone?: 'cream' | 'terracotta'
   }>(),
-  { shape: 'arch', plate: 'blue', tilt: 'left', labelTone: 'cream' },
+  { plate: 'blue', tilt: 'left', labelTone: 'cream' },
 )
 </script>
 
@@ -29,8 +28,6 @@ withDefaults(
   <figure
     class="base-frame"
     :class="{
-      'base-frame--arch': shape === 'arch',
-      'base-frame--round': shape === 'round',
       'base-frame--plate-blue': plate === 'blue',
       'base-frame--plate-terracotta': plate === 'terracotta',
       'base-frame--plate-ink': plate === 'ink',
@@ -89,25 +86,16 @@ withDefaults(
   }
 }
 
-/* Shapes */
-.base-frame--arch {
-  aspect-ratio: 4 / 5;
-}
-
-.base-frame--arch .base-frame__img,
-.base-frame--arch .base-frame__plate {
-  border-radius: var(--radius-arch);
-}
-
-.base-frame--round {
+/* Round photo on a blob plate */
+.base-frame {
   aspect-ratio: 1 / 1;
 }
 
-.base-frame--round .base-frame__img {
+.base-frame__img {
   border-radius: 50%;
 }
 
-.base-frame--round .base-frame__plate {
+.base-frame__plate {
   border-radius: var(--radius-blob);
 }
 

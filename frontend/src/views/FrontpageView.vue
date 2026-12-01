@@ -4,16 +4,19 @@
  * Sections: hero, products, sustainability (with quiz teaser), upcoming events, about us.
  */
 import { computed } from 'vue'
-import { CalendarDays, Clock, MapPin } from '@lucide/vue'
+import { CalendarDays } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
+import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
 import BaseFrame from '@/components/base/BaseFrame.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
-import BaseIcon from '@/components/base/BaseIcon.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
+import BaseInfoCard from '@/components/base/BaseInfoCard.vue'
 import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
+import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
+import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 import BaseTag from '@/components/base/BaseTag.vue'
 import { events } from '@/data/events'
@@ -48,7 +51,7 @@ const recyclingSteps = [
     <!-- Hero -->
     <BaseSection as="header" tone="cream" class="hero">
       <div class="hero__grid">
-        <div class="hero__copy">
+        <div class="hero__copy enter">
           <BaseHeading
             :level="1"
             eyebrow="Schülerunternehmen der BBS&nbsp;I Lüneburg"
@@ -62,14 +65,10 @@ const recyclingSteps = [
             </p>
           </BaseHeading>
 
-          <p v-if="nextEvent" class="hero__next">
-            <BaseIcon :icon="CalendarDays" size="sm" />
-            <span>
-              Nächster Stand:
-              <time :datetime="nextEvent.iso">{{ nextEvent.label }}</time>,
-              {{ nextEvent.name }}
-            </span>
-          </p>
+          <BaseInfoCard v-if="nextEvent" as="p" label="Nächster Stand" :icon="CalendarDays">
+            <time :datetime="nextEvent.iso">{{ nextEvent.label }}</time>
+            <template #detail>{{ nextEvent.name }}</template>
+          </BaseInfoCard>
 
           <div class="hero__actions">
             <BaseButton variant="primary" href="#produkte" arrow>Produkte ansehen</BaseButton>
@@ -77,7 +76,7 @@ const recyclingSteps = [
           </div>
         </div>
 
-        <div class="hero__art">
+        <div class="hero__art enter enter--delay">
           <BaseFrame
             src="/images/artefakt/print-anhaenger-zusammengesteckt.jpg"
             alt="Herz-Schlüsselanhänger aus dem 3D-Drucker, zwei Hälften zusammengesteckt"
@@ -89,7 +88,6 @@ const recyclingSteps = [
           <BaseFrame
             src="/images/artefakt/handwerk-uebersicht-hoch.jpg"
             alt="Holzprodukte der BBS II: Garderobe in Pinguinform, Regale und ein Tablett"
-            shape="round"
             plate="terracotta"
             tilt="right"
             class="hero__frame-side"
@@ -109,7 +107,7 @@ const recyclingSteps = [
         </p>
       </BaseHeading>
 
-      <div class="products">
+      <BaseCardGrid :columns="2" class="products">
         <BaseCard tag="Print" title="Schlüsselanhänger aus dem 3D-Drucker">
           <template #media>
             <BaseImage
@@ -137,7 +135,7 @@ const recyclingSteps = [
         <BaseCard tag="Bite" title="Pizzaschnecken und Brezeln" class="products__bite">
           <p>Die Pizzaschnecken backen wir selbst, dazu gibt es Brezeln für zwischendurch.</p>
         </BaseCard>
-      </div>
+      </BaseCardGrid>
     </BaseSection>
 
     <!-- Sustainability -->
@@ -153,13 +151,13 @@ const recyclingSteps = [
         </p>
       </BaseHeading>
 
-      <ol class="steps">
-        <li v-for="item in recyclingSteps" :key="item.step" class="steps__item">
+      <BaseCardGrid as="ol" class="steps">
+        <li v-for="item in recyclingSteps" :key="item.step">
           <BaseCard :tag="item.step" :title="item.title">
             <p>{{ item.text }}</p>
           </BaseCard>
         </li>
-      </ol>
+      </BaseCardGrid>
 
       <div class="sustainability__footer">
         <BaseButton
@@ -181,39 +179,20 @@ const recyclingSteps = [
 
     <!-- Upcoming events -->
     <BaseSection id="termine" tone="dark">
-      <div class="events__head">
-        <BaseHeading
-          eyebrow="Termine"
-          title="Unsere nächsten Verkaufsstände"
-          inverse
-        >
+      <BaseSectionHead>
+        <BaseHeading eyebrow="Termine" title="Unsere nächsten Verkaufsstände" inverse>
           <p>Hier triffst du PRINT&amp;BITE als Nächstes, mit allen drei Bereichen.</p>
         </BaseHeading>
-        <BaseButton variant="accent" to="/termine" arrow>Alle Termine ansehen</BaseButton>
-      </div>
+        <template #action>
+          <BaseButton variant="accent" to="/termine" arrow>Alle Termine ansehen</BaseButton>
+        </template>
+      </BaseSectionHead>
 
-      <ul v-if="upcomingEvents.length > 0" class="events">
-        <li v-for="event in upcomingEvents" :key="event.name + event.startDate">
-          <BaseCard :tag="event.label" :title="event.name" class="events__card">
-            <p v-if="event.startTime" class="events__meta">
-              <BaseIcon :icon="Clock" size="sm" />
-              <span>
-                <time :datetime="event.iso">{{ event.startTime }}</time>
-                <template v-if="event.endTime"> bis {{ event.endTime }}</template> Uhr
-              </span>
-            </p>
-            <p class="events__meta">
-              <BaseIcon :icon="MapPin" size="sm" />
-              <span>{{ event.location }}</span>
-            </p>
-            <p v-if="event.description" class="events__description">{{ event.description }}</p>
-          </BaseCard>
-        </li>
-      </ul>
-
-      <p v-else class="events__empty">
-        Gerade stehen keine Termine fest. Neue Verkaufsstände findest du hier, sobald sie geplant sind.
-      </p>
+      <BaseEventList :events="upcomingEvents" class="events">
+        <template #empty>
+          <p>Gerade stehen keine Termine fest. Neue Verkaufsstände findest du hier, sobald sie geplant sind.</p>
+        </template>
+      </BaseEventList>
     </BaseSection>
 
     <!-- About us (never dark: it is the last section before the footer) -->
@@ -260,15 +239,6 @@ const recyclingSteps = [
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-md);
-  animation: hero-enter calc(var(--duration-normal) * 3) var(--ease-out) both;
-}
-
-.hero__next {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
 }
 
 .hero__actions {
@@ -278,14 +248,13 @@ const recyclingSteps = [
   gap: var(--space-sm);
 }
 
-/* Collage: arch frame on the left, round frame overlapping its lower right corner */
+/* Collage: large round frame top left, smaller round frame overlapping its lower right */
 .hero__art {
   position: relative;
   width: 100%;
   max-width: 26rem;
   margin: 0 auto;
   padding: var(--space-md) var(--space-lg) var(--space-xl) 0;
-  animation: hero-enter calc(var(--duration-normal) * 3) var(--ease-out) var(--duration-normal) both;
 }
 
 .hero__frame-main {
@@ -312,13 +281,6 @@ const recyclingSteps = [
   left: 0;
 }
 
-@keyframes hero-enter {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-sm));
-  }
-}
-
 @media (min-width: 64rem) {
   .hero__grid {
     grid-template-columns: 1.1fr 1fr;
@@ -333,36 +295,18 @@ const recyclingSteps = [
   }
 }
 
-/* Products: two photo cards, Bite across the full width below */
-.products {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-lg);
+.products,
+.steps,
+.events {
   margin-top: var(--space-lg);
 }
 
+/* Bite spans the whole row below the two photo cards */
 .products__bite {
   grid-column: 1 / -1;
 }
 
 /* Sustainability */
-.steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  gap: var(--space-lg);
-  margin: var(--space-lg) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps__item {
-  display: flex;
-}
-
-.steps__item > * {
-  flex: 1;
-}
-
 .sustainability__footer {
   display: flex;
   flex-direction: column;
@@ -379,56 +323,7 @@ const recyclingSteps = [
   font-size: var(--text-sm);
 }
 
-/* Events */
-.events__head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-md);
-}
-
-.events {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  gap: var(--space-lg);
-  margin: var(--space-lg) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.events > li {
-  display: flex;
-}
-
-.events__card {
-  flex: 1;
-}
-
-.events__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.events__description {
-  margin-top: var(--space-xs);
-}
-
-.events__empty {
-  margin-top: var(--space-lg);
-}
-
 @media (min-width: 48rem) {
-  .products {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .events__head {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
   .sustainability__footer {
     flex-direction: row;
     align-items: center;

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import { ArrowRight } from '@lucide/vue'
+import { ArrowRight, type LucideIcon } from '@lucide/vue'
 import BaseIcon from './BaseIcon.vue'
+import BaseIconBadge from './BaseIconBadge.vue'
 
 /**
  * Content card: optional media on top (slot `media`), a tag, title, text (default slot)
@@ -11,6 +12,8 @@ import BaseIcon from './BaseIcon.vue'
  * area is stretched over the card, so screen readers hear one clear link. Then the card
  * lifts on hover, the photo zooms slightly and an arrow follows the title. Never put another
  * link or button inside a linked card.
+ * Without a photo, `icon` shows a blue icon badge on a cream area in the media place,
+ * so cards with and without photos keep the same shape.
  */
 const props = withDefaults(
   defineProps<{
@@ -25,6 +28,8 @@ const props = withDefaults(
     to?: RouteLocationRaw
     /** Anchor or URL: the whole card links there */
     href?: string
+    /** Lucide icon shown on a cream area instead of a photo (ignored when slot media is used) */
+    icon?: LucideIcon
   }>(),
   { level: 3, interactive: false },
 )
@@ -43,6 +48,9 @@ const link = computed(() => {
   >
     <div v-if="$slots.media" class="base-card__media">
       <slot name="media" />
+    </div>
+    <div v-else-if="icon" class="base-card__media base-card__media--icon">
+      <BaseIconBadge :icon="icon" size="lg" />
     </div>
 
     <div class="base-card__body">
@@ -90,6 +98,13 @@ const link = computed(() => {
 .base-card__media {
   overflow: hidden;
   border-bottom: var(--border);
+}
+
+.base-card__media--icon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--color-cream);
 }
 
 /* Linked card: the title link's hit area covers the whole card */
