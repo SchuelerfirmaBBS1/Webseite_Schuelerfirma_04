@@ -22,7 +22,6 @@ import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSlider, { type SliderImage } from '@/components/base/BaseSlider.vue'
-import BaseTag from '@/components/base/BaseTag.vue'
 import { events } from '@/data/events'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
 
@@ -86,7 +85,7 @@ const recyclingSteps = [
         <div class="hero__copy enter">
           <BaseHeading
             :level="1"
-            eyebrow="Schülerunternehmen der BBS&nbsp;I Lüneburg"
+            eyebrow="PRINT & BITE"
             title="Gedruckt, gebaut"
             highlight="und gebacken."
           >
@@ -124,9 +123,11 @@ const recyclingSteps = [
             plate="terracotta"
             tilt="right"
             label="Print"
-            label-tone="terracotta"
+            label-tone="blue"
             class="hero__frame-side"
           />
+          <!-- Two stickers in the hero on purpose (user decision: all pills are stickers now);
+               the frame label is blue and the note terracotta, so they clearly differ -->
           <BaseDecor kind="star" spin size="lg" class="hero__star" />
           <BaseSticker tilt="right" class="hero__sticker">Aus recyceltem Filament</BaseSticker>
         </div>
@@ -192,7 +193,7 @@ const recyclingSteps = [
             Recyclingfabrik Braunschweig (neues Fenster)
           </BaseButton>
           <p class="quiz-note">
-            <BaseTag tone="terracotta">Bald hier</BaseTag>
+            <BaseSticker>Bald hier</BaseSticker>
             <span>Unser Quiz zu Plastik im Wasser.</span>
           </p>
         </div>
@@ -212,7 +213,7 @@ const recyclingSteps = [
             in Kooperation an unseren Ständen.
           </p>
         </BaseHeading>
-        <BaseTag tone="sage">Kooperation mit der BBS&nbsp;II</BaseTag>
+        <BaseSticker tone="cream" tilt="right">Kooperation mit der BBS&nbsp;II</BaseSticker>
       </BaseMediaText>
     </BaseSection>
 
@@ -229,6 +230,9 @@ const recyclingSteps = [
             src="/images/artefakt/bite-pizzaschnecke.jpg"
             alt="Selbst gebackene Pizzaschnecke mit Käse und Schinken"
             plate="terracotta"
+            label="Frisch & lecker"
+            label-tone="blue"
+            label-position="raised"
             class="bite__frame"
           />
         </template>
@@ -410,7 +414,7 @@ const recyclingSteps = [
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-sm); /* room for the sticker's offset shadow */
   font-size: var(--text-sm);
 }
 

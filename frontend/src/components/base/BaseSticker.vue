@@ -29,18 +29,44 @@ withDefaults(
 </template>
 
 <style scoped>
+/* Shadow and face are two layers behind the text instead of box-shadow + background.
+   A box-shadow is never painted under its own box, so on the rotated sticker the page
+   showed through the smoothed edge pixels as a thin light line around the border. */
 .base-sticker {
+  position: relative;
+  isolation: isolate;
   display: inline-block;
   padding: var(--space-xs) var(--space-sm);
-  border: var(--border);
+  border: var(--border-width) solid transparent; /* keeps the size; the face draws the line */
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-offset) var(--sticker-shadow, var(--shadow-color));
   font-family: var(--font-display), serif;
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
   line-height: 1.2;
   white-space: nowrap;
   transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.base-sticker::before,
+.base-sticker::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--border-width) * -1);
+  border-radius: inherit;
+}
+
+/* Shadow layer: a full copy of the shape, moved down right, so it also sits under the edge */
+.base-sticker::before {
+  z-index: -2;
+  background: var(--sticker-shadow, var(--shadow-color));
+  transform: translate(var(--shadow-distance), var(--shadow-distance));
+}
+
+/* Face layer: fill colour and border */
+.base-sticker::after {
+  z-index: -1;
+  border: var(--border);
+  background: var(--sticker-bg);
 }
 
 .base-sticker--left {
@@ -58,20 +84,22 @@ withDefaults(
 }
 
 .base-sticker--terracotta {
-  background: var(--color-terracotta);
+  --sticker-bg: var(--color-terracotta);
+
   color: var(--color-ink);
 }
 
 /* Blue surface, so the shadow switches to terracotta */
 .base-sticker--blue {
   --sticker-shadow: var(--color-terracotta);
+  --sticker-bg: var(--color-blue);
 
-  background: var(--color-blue);
   color: var(--color-white);
 }
 
 .base-sticker--cream {
-  background: var(--color-cream);
+  --sticker-bg: var(--color-cream);
+
   color: var(--color-ink);
 }
 </style>

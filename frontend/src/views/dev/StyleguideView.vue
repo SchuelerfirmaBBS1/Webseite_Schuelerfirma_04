@@ -17,7 +17,6 @@ import BaseImage from '@/components/base/BaseImage.vue'
 import BaseFrame from '@/components/base/BaseFrame.vue'
 import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
-import BaseTag from '@/components/base/BaseTag.vue'
 import BaseBlob from '@/components/base/BaseBlob.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
@@ -67,7 +66,7 @@ const colors = [
   { name: 'Blau (Primär)', token: '--color-blue', use: 'Buttons, Hervorhebungen, Schatten, Rahmen' },
   { name: 'Dunkelblau (Kontrast)', token: '--color-ink', use: 'Alle Texte, Header, Footer' },
   { name: 'Grau (Sekundär)', token: '--color-grey', use: 'Linien, Feldränder, nie für Text' },
-  { name: 'Salbei (Akzent)', token: '--color-sage', use: 'Deko: Blobs, Platten, Tag-Fläche, nie für Text' },
+  { name: 'Salbei (Akzent)', token: '--color-sage', use: 'Deko: Blobs, Platten, nie für Text' },
   { name: 'Terrakotta (Signal)', token: '--color-terracotta', use: 'Call-to-Actions, Sterne, Sticker' },
   { name: 'Creme', token: '--color-cream', use: 'Seitenhintergrund' },
   { name: 'Weiß', token: '--color-white', use: 'Karten, Felder, helle Abschnitte' },
@@ -83,10 +82,9 @@ const contrastPairs = [
   { fg: '--color-white', bg: '--color-ink', ratio: '15,9', use: 'Text auf Header, Footer, dunklen Abschnitten' },
   { fg: '--color-blue', bg: '--color-cream', ratio: '5,3', use: 'Links, Hervorhebung in Überschriften' },
   { fg: '--color-blue', bg: '--color-white', ratio: '6,0', use: 'Links auf hellen Flächen' },
-  { fg: '--color-white', bg: '--color-blue', ratio: '6,0', use: 'Primary-Button, blauer Tag und Sticker' },
-  { fg: '--color-ink', bg: '--color-terracotta', ratio: '7,2', use: 'Accent-Button, Terrakotta-Tag und -Sticker' },
+  { fg: '--color-white', bg: '--color-blue', ratio: '6,0', use: 'Primary-Button, blauer Sticker' },
+  { fg: '--color-ink', bg: '--color-terracotta', ratio: '7,2', use: 'Accent-Button, Terrakotta-Sticker' },
   { fg: '--color-terracotta', bg: '--color-ink', ratio: '7,2', use: 'Hervorhebung auf Dunkel' },
-  { fg: '--color-white', bg: '--color-sage', ratio: '4,7', use: 'Salbei-Tag (fett)' },
   { fg: '--color-error', bg: '--color-white', ratio: '6,2', use: 'Fehlermeldungen' },
   { fg: '--color-placeholder', bg: '--color-white', ratio: '5,7', use: 'Platzhalter in Feldern' },
 ]
@@ -106,11 +104,11 @@ const typeScale = [
   { token: '--text-lg', label: 'Kartentitel', heading: true },
   { token: '--text-md', label: 'Fließtext', heading: false },
   { token: '--text-sm', label: 'Kleintext, Labels, Feldhinweise', heading: false },
-  { token: '--text-xs', label: 'Eyebrow, Tags (13 px, Untergrenze)', heading: false },
+  { token: '--text-xs', label: 'Eyebrow, Card-Tags (13 px, Untergrenze)', heading: false },
 ]
 
 const spacing = [
-  { token: '--space-xs', use: 'Innerhalb kleiner Elemente: Label zu Feld, Tags' },
+  { token: '--space-xs', use: 'Innerhalb kleiner Elemente: Label zu Feld' },
   { token: '--space-sm', use: 'Zwischen zusammengehörigen Elementen' },
   { token: '--space-md', use: 'Zwischen Blöcken in einer Karte oder einem Formular' },
   { token: '--space-lg', use: 'Zwischen Gruppen, kleine Abschnitte' },
@@ -186,7 +184,7 @@ const radii = [
   { token: '--radius-sm', label: 'Felder, Sticker' },
   { token: '--radius-md', label: 'Bilder' },
   { token: '--radius-organic', label: 'Karten, Modals, Fotos neben Text' },
-  { token: '--radius-pill', label: 'Buttons, Tags' },
+  { token: '--radius-pill', label: 'Buttons, Bildunterschriften' },
 ]
 
 // Sample data for the info blocks (fixed dates, so the demo never runs empty)
@@ -406,7 +404,7 @@ function fakeSubmit() {
       <ul class="rule-list">
         <li>
           <strong>Salbei, Grau und Terrakotta sind keine Textfarben.</strong> Salbei bleibt Deko (Blobs,
-          Platten, Fläche des Salbei-Tags), Grau ist für Linien und Feldränder (3,1:1 reicht dort), Terrakotta
+          Platten), Grau ist für Linien und Feldränder (3,1:1 reicht dort), Terrakotta
           als Text nur auf Dunkel. Eyebrows und Card-Tags sind deshalb Dunkelblau, auf Dunkel weiß.
         </li>
         <li>
@@ -772,8 +770,8 @@ function fakeSubmit() {
       <BaseHeading eyebrow="Komponenten" title="Bild- und Textblöcke" :level="2">
         <p>
           <code>BaseSection</code> (Hintergrund und Container), <code>BaseHeading</code>,
-          <code>BaseMediaText</code>, <code>BaseCard</code>, <code>BaseImage</code> und
-          <code>BaseTag</code>.
+          <code>BaseMediaText</code>, <code>BaseCard</code> und <code>BaseImage</code>. Kurze
+          Hinweise wie „Neu“ oder „Kooperation“ sind ein <code>BaseSticker</code>, keine eigene Pill.
         </p>
       </BaseHeading>
 
@@ -807,14 +805,17 @@ function fakeSubmit() {
         Rundes Foto im weißen Passepartout, gegenläufig gedrehte Blob-Platte dahinter, leicht schräg,
         optional ein Label. Platte nur in Kernfarben. Liegen zwei Rahmen nebeneinander, abwechselnd
         <code>tilt</code> left/right. Nie in Karten, Galerien oder Media + Text. Ohne
-        <code>src</code> zeigt der Rahmen einen weißen Kreis als Platzhalter (letztes Beispiel).
+        <code>src</code> zeigt der Rahmen einen weißen Kreis als Platzhalter (letztes Beispiel). Das
+        <code>label</code> ist ein <code>BaseSticker</code> (<code>labelTone</code> terracotta, blue, cream);
+        <code>label-position="raised"</code> setzt ihn höher und weiter nach außen, für einen großen
+        einzelnen Rahmen.
       </p>
       <div class="frame-grid">
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="blue" label="Print" label-tone="terracotta" />
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="terracotta" tilt="right" label="Handwerk" />
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="ink" label="Team" />
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="sage" tilt="right" />
-        <BaseFrame alt="Platzhalter, Foto folgt" plate="terracotta" />
+        <BaseFrame alt="Platzhalter, Foto folgt" plate="terracotta" label="Raised" label-tone="blue" label-position="raised" />
       </div>
 
       <h3 class="sub-title">Ruhige Bilder: BaseImage offset, organic, plain (Media + Text, Galerien, Listen)</h3>
@@ -876,12 +877,7 @@ function fakeSubmit() {
           gern im Hochformat. Ein Sticker an der Kante ist erlaubt. Pro Block entweder Blob-Foto oder
           organisches Foto, nie beides.
         </p>
-        <div class="tag-row">
-          <BaseTag tone="sage">Holz</BaseTag>
-          <BaseTag tone="blue">Kooperation</BaseTag>
-          <BaseTag tone="terracotta">Neu</BaseTag>
-          <BaseTag>Neutral</BaseTag>
-        </div>
+        <BaseSticker tone="cream" tilt="right">Kooperation mit der BBS II</BaseSticker>
       </BaseMediaText>
     </BaseSection>
 
@@ -903,7 +899,7 @@ function fakeSubmit() {
         <BaseCard title="Karte ohne Bild" tag="Termin">
           <p>Für Termine, Hinweise oder kurze Infos. Ohne Link kein Hover-Effekt.</p>
           <template #footer>
-            <BaseTag tone="terracotta">14.03.2027</BaseTag>
+            <strong><time datetime="2027-03-14">14.03.2027</time></strong>
           </template>
         </BaseCard>
         <BaseCard title="Mit Icon statt Foto" tag="Bite" href="#karten" :icon="Croissant">
@@ -1022,9 +1018,12 @@ function fakeSubmit() {
           <strong>Überlappung ist immer klar definiert:</strong> Ein Akzent an einem Bild sitzt mit seinem
           Mittelpunkt genau auf einer Ecke oder Kante (halb drinnen, halb draußen) oder steht komplett
           daneben, nie „ein bisschen“ darüber. Neben dem Bild bleibt dafür genug Platz, damit nichts am
-          Bildschirmrand abgeschnitten wird. Höchstens ein Sticker pro
-          Abschnitt, weil er Text trägt. Wirkt ein Abschnitt unruhig, zuerst einen Akzent streichen. Alle sind rein
-          dekorativ (<code>aria-hidden</code>) und werden vom Elternelement positioniert.
+          Bildschirmrand abgeschnitten wird. Sticker sind auch die
+          „Pills“ der Seite (Hinweise wie „Bald hier“, das Label von <code>BaseFrame</code>); eigene
+          Pill-Komponenten gibt es nicht. Meist ein Sticker pro Abschnitt, weil er Text trägt; zwei nur in
+          verschiedenen Farben und nicht direkt nebeneinander (Startseiten-Hero: Terrakotta-Notiz, blaues
+          Rahmen-Label). Wirkt ein Abschnitt unruhig, zuerst einen Akzent streichen. Blobs und Deko sind rein
+          dekorativ (<code>aria-hidden</code>), Sticker bleiben lesbar; alle werden vom Elternelement positioniert.
         </p>
       </BaseHeading>
 
@@ -1041,6 +1040,12 @@ function fakeSubmit() {
       </div>
 
       <h3 class="sub-title">BaseSticker</h3>
+      <p class="note">
+        Drei Farben, sonst keine: <code>terracotta</code> (Standard), <code>blue</code> (weiße Schrift,
+        Terrakotta-Schatten, auch auf Dunkel), <code>cream</code>. Immer Überschriftenschrift, fett, leicht
+        schräg (<code>tilt</code> left/right). Gleiche Komponente für kurze Notizen, Hinweise im Text
+        („Bald hier“) und das Label von <code>BaseFrame</code>.
+      </p>
       <div class="demo-row demo-row--roomy">
         <BaseSticker>Mit Ideen gemacht!</BaseSticker>
         <BaseSticker tone="blue" tilt="right">Neu im Sortiment</BaseSticker>
@@ -1579,11 +1584,6 @@ code {
   right: 0;
 }
 
-.tag-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-}
 
 .accent-grid {
   display: grid;

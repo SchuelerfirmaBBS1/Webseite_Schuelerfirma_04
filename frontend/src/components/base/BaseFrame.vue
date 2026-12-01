@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BaseSticker from './BaseSticker.vue'
+
 /**
  * Playful round photo frame for heroes: the round photo sits in a white passe-partout, a
  * coloured blob plate is rotated the other way behind it, and the whole frame is tilted.
@@ -18,11 +20,14 @@ withDefaults(
     plate?: 'blue' | 'terracotta' | 'ink' | 'sage'
     /** Direction of the tilt; alternate when two frames are near each other */
     tilt?: 'left' | 'right'
-    /** Short pill label on the lower left corner, e.g. "Print" */
+    /** Short sticker on the lower left corner, e.g. "Print" (a BaseSticker, same three tones) */
     label?: string
-    labelTone?: 'cream' | 'terracotta'
+    labelTone?: 'terracotta' | 'blue' | 'cream'
+    /** corner: on the lower left corner (default); raised: higher up and further out,
+     *  for a large single frame where the corner sticker would look lost */
+    labelPosition?: 'corner' | 'raised'
   }>(),
-  { plate: 'blue', tilt: 'left', labelTone: 'cream' },
+  { plate: 'blue', tilt: 'left', labelTone: 'cream', labelPosition: 'corner' },
 )
 </script>
 
@@ -46,11 +51,12 @@ withDefaults(
       role="img"
       :aria-label="alt || 'Bildplatzhalter'"
     ></span>
-    <figcaption v-if="label" class="base-frame__label" :class="{
-        'base-frame__label--cream': labelTone === 'cream',
-        'base-frame__label--terracotta': labelTone === 'terracotta',
-      }">
-      {{ label }}
+    <figcaption
+      v-if="label"
+      class="base-frame__label"
+      :class="{ 'base-frame__label--raised': labelPosition === 'raised' }"
+    >
+      <BaseSticker :tone="labelTone">{{ label }}</BaseSticker>
     </figcaption>
   </figure>
 </template>
@@ -125,29 +131,19 @@ withDefaults(
   --plate-color: var(--color-sage);
 }
 
-/* Label pill, overlapping the lower left corner and set straight against the tilt */
+/* Label: a BaseSticker overlapping the lower left corner; the caption undoes the frame
+   tilt, so the sticker keeps its own small tilt */
 .base-frame__label {
   position: absolute;
   bottom: var(--space-sm);
   left: calc(var(--space-sm) * -1);
-  padding: 0 var(--space-sm);
-  border: var(--border);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-offset-pressed) var(--shadow-color);
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-  line-height: 2.2;
-  text-transform: uppercase;
   transform: rotate(calc(var(--frame-tilt) * -1));
 }
 
-.base-frame__label--cream {
-  background: var(--color-cream);
-}
-
-.base-frame__label--terracotta {
-  background: var(--color-terracotta);
+/* Sticks out at most the page gutter minus a small gap, so it never leaves the screen when
+   the frame fills a phone-wide column */
+.base-frame__label--raised {
+  bottom: var(--space-xl);
+  left: calc(min(var(--space-lg), var(--container-padding) - var(--space-xs)) * -1);
 }
 </style>

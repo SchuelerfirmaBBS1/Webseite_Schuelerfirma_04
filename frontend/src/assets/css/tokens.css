@@ -69,7 +69,8 @@
   --radius-organic: 24px 8px 24px 8px; /* cards, modals */
   --radius-pill: 999px; /* buttons, tags */
   --radius-blob: 48% 52% 45% 55% / 55% 45% 52% 48%; /* blob photos, BaseFrame plate, BaseIconBadge blob */
-  --border: 2px solid var(--color-blue); /* blue, not ink: softer, still 6:1 on white */
+  --border-width: 2px; /* for layouts that must offset by the border, e.g. BaseSticker layers */
+  --border: var(--border-width) solid var(--color-blue); /* blue, not ink: softer, still 6:1 on white */
   --border-frame: 6px solid var(--color-white); /* white passe-partout of BaseFrame */
 
   /* Surface colours: text (fg) and background (bg) of the surface an element sits on.
@@ -83,7 +84,8 @@
   /* One hard offset shadow. Colour: blue by default; terracotta on dark or blue
      surfaces (set --shadow-color on the surface, BaseSection tone="dark" does it) */
   --shadow-color: var(--color-blue);
-  --shadow-offset: 6px 6px 0;
+  --shadow-distance: 6px; /* same offset for shadows drawn as a layer (translate) instead of box-shadow */
+  --shadow-offset: var(--shadow-distance) var(--shadow-distance) 0;
   --shadow-offset-pressed: 2px 2px 0;
 
   /* Focus */

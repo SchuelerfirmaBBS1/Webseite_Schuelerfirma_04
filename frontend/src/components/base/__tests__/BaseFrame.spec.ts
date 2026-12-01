@@ -31,6 +31,16 @@ describe('BaseFrame', () => {
     })
   })
 
+  it('puts the label on the corner by default and raises it on request', () => {
+    const corner = mount(BaseFrame, { props: { src: '/a.png', alt: '', label: 'Print' } })
+    expect(corner.get('figcaption').classes()).not.toContain('base-frame__label--raised')
+
+    const raised = mount(BaseFrame, {
+      props: { src: '/a.png', alt: '', label: 'Print', labelPosition: 'raised' },
+    })
+    expect(raised.get('figcaption').classes()).toContain('base-frame__label--raised')
+  })
+
   it('applies plate, tilt and label options', () => {
     const wrapper = mount(BaseFrame, {
       props: { src: '/a.png', alt: '', plate: 'ink', tilt: 'right', label: 'Bite', labelTone: 'terracotta' },
@@ -40,6 +50,7 @@ describe('BaseFrame', () => {
     )
     const label = wrapper.get('figcaption')
     expect(label.text()).toBe('Bite')
-    expect(label.classes()).toContain('base-frame__label--terracotta')
+    // The label is a BaseSticker in the chosen tone
+    expect(label.get('.base-sticker').classes()).toContain('base-sticker--terracotta')
   })
 })
