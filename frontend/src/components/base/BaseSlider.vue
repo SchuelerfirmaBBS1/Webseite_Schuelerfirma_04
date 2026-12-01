@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowLeft, ArrowRight } from '@lucide/vue'
 import BaseIcon from './BaseIcon.vue'
 import BaseImage from './BaseImage.vue'
@@ -13,8 +13,11 @@ export interface SliderImage {
 /**
  * Image slider for media-text blocks: one image at a time in the usual BaseImage frame,
  * round arrow buttons on the left and right edge. The track is a native horizontal
- * scroller with snap points, so touch swipe and trackpads work without extra code; the
- * arrows scroll one image and wrap around at the ends. Screen readers hear "Bild x von y".
+ * scroller with snap points, so touch swipe and trackpads work without extra code.
+ * Endless: a copy of the last image sits before the first and a copy of the first after
+ * the last. When scrolling comes to rest on a copy, the track jumps without animation to the
+ * real image, so after the last image the first simply follows (both ways, arrows and swipe).
+ * Screen readers hear "Bild x von y"; the copies are hidden from them.
  * Use frame organic/plain (offset and blob shadows would be clipped by the scroller).
  */
 const props = withDefaults(
@@ -30,25 +33,100 @@ const props = withDefaults(
 )
 
 const track = ref<HTMLElement | null>(null)
+/** Index of the real image shown (0 .. count - 1) */
 const current = ref(0)
 
-/** Keep the counter in sync when the user swipes or scrolls instead of using the arrows */
-function onScroll() {
+const count = computed(() => props.images.length)
+const endless = computed(() => count.value > 1)
+
+/** Slides in the track: [copy of last, ...images, copy of first] when endless */
+const slides = computed(() => {
+  const real = props.images.map((image, index) => ({ image, index, copy: false }))
+  if (!endless.value) return real
+  const last = props.images[count.value - 1]!
+  const first = props.images[0]!
+  return [
+    { image: last, index: count.value - 1, copy: true },
+    ...real,
+    { image: first, index: 0, copy: true },
+  ]
+})
+
+/** Track position (in slides) of a real image index */
+const position = (index: number) => (endless.value ? index + 1 : index)
+
+function reducedMotion() {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+}
+
+function scrollToPosition(pos: number, smooth: boolean) {
   const el = track.value
-  if (!el || el.clientWidth === 0) return
-  current.value = Math.round(el.scrollLeft / el.clientWidth)
+  if (!el) return
+  el.scrollTo({ left: pos * el.clientWidth, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' })
+}
+
+function positionNow() {
+  const el = track.value
+  if (!el || el.clientWidth === 0) return null
+  return Math.round(el.scrollLeft / el.clientWidth)
+}
+
+/** Real image index for a track position (copies map to the image they copy) */
+function indexAt(pos: number) {
+  if (!endless.value) return pos
+  return (pos - 1 + count.value) % count.value
+}
+
+/** Keep the counter in sync while the user swipes or the track animates */
+function onScroll() {
+  const pos = positionNow()
+  if (pos !== null) current.value = indexAt(pos)
+  if (!supportsScrollEnd) {
+    clearTimeout(settleTimer)
+    settleTimer = setTimeout(onSettled, 120)
+  }
+}
+
+/** Once scrolling has come to rest on a copy, jump without animation to the real image */
+function onSettled() {
+  const pos = positionNow()
+  if (pos === null || !endless.value) return
+  if (pos === 0) scrollToPosition(count.value, false)
+  else if (pos === count.value + 1) scrollToPosition(1, false)
 }
 
 function go(step: number) {
-  const el = track.value
-  const count = props.images.length
-  if (!el || count === 0) return
-  const next = (current.value + step + count) % count
-  current.value = next
-  // scrollTo's own animation ignores the CSS reduced-motion rule, so check it here
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  el.scrollTo({ left: next * el.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' })
+  if (count.value === 0) return
+  const pos = positionNow() ?? position(current.value)
+  if (endless.value) {
+    // Moves onto a copy at the ends; onSettled then swaps to the real image
+    scrollToPosition(Math.min(count.value + 1, Math.max(0, pos + step)), true)
+  } else {
+    scrollToPosition((pos + step + count.value) % count.value, true)
+  }
+  current.value = (current.value + step + count.value) % count.value
 }
+
+const supportsScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window
+let settleTimer: ReturnType<typeof setTimeout> | undefined
+let resizeObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  // Start on the first real image, not on the copy in front of it
+  scrollToPosition(position(0), false)
+  if (supportsScrollEnd) track.value?.addEventListener('scrollend', onSettled)
+  // Keep the same image in view when the width changes (the scroll offset depends on it)
+  if (typeof ResizeObserver !== 'undefined' && track.value) {
+    resizeObserver = new ResizeObserver(() => scrollToPosition(position(current.value), false))
+    resizeObserver.observe(track.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(settleTimer)
+  track.value?.removeEventListener('scrollend', onSettled)
+  resizeObserver?.disconnect()
+})
 </script>
 
 <template>
@@ -60,18 +138,23 @@ function go(step: number) {
     :aria-label="label"
   >
     <ul ref="track" class="base-slider__track" @scroll.passive="onScroll">
-      <li
-        v-for="(image, index) in images"
-        :key="index"
-        class="base-slider__slide"
-        aria-roledescription="Bild"
-        :aria-label="`${index + 1} von ${images.length}`"
-      >
-        <BaseImage :src="image.src" :alt="image.alt" :ratio="ratio" frame="plain" />
-      </li>
+      <template v-for="(slide, i) in slides" :key="i">
+        <!-- Copies only make the loop seamless; screen readers and keyboard skip them -->
+        <li v-if="slide.copy" class="base-slider__slide base-slider__slide--copy" aria-hidden="true" inert>
+          <BaseImage :src="slide.image.src" alt="" :ratio="ratio" frame="plain" />
+        </li>
+        <li
+          v-else
+          class="base-slider__slide"
+          aria-roledescription="Bild"
+          :aria-label="`${slide.index + 1} von ${count}`"
+        >
+          <BaseImage :src="slide.image.src" :alt="slide.image.alt" :ratio="ratio" frame="plain" />
+        </li>
+      </template>
     </ul>
 
-    <template v-if="images.length > 1">
+    <template v-if="count > 1">
       <button
         type="button"
         class="base-slider__arrow base-slider__arrow--prev"
@@ -88,7 +171,7 @@ function go(step: number) {
       >
         <BaseIcon :icon="ArrowRight" />
       </button>
-      <p class="sr-only" aria-live="polite">Bild {{ current + 1 }} von {{ images.length }}</p>
+      <p class="sr-only" aria-live="polite">Bild {{ current + 1 }} von {{ count }}</p>
     </template>
   </div>
 </template>
