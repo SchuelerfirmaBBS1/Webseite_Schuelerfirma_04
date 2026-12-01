@@ -514,8 +514,10 @@ function fakeSubmit() {
       <ul class="rule-list">
         <li>
           <strong>Nur Lucide über <code>BaseIcon</code>:</strong> keine anderen Icon-Sets, keine
-          eigenen SVG-Icons, keine Emojis und keine Unicode-Zeichen (→ ↗ × ✉). Ausnahme: Schnecke und Salz
-          sind Deko (<code>BaseDecor</code>), keine Icons.
+          eigenen SVG-Icons, keine Emojis und keine Unicode-Zeichen (→ ↗ × ✉). Ausnahmen: Schnecke und Salz
+          sind Deko (<code>BaseDecor</code>), keine Icons; einzelne Links dürfen unseren
+          Kringel-Pfeil tragen (<code>BaseButton curl</code>, Regeln siehe Buttons). Sonst, und immer in
+          Header, Footer, Karten und Slidern, der Lucide-Pfeil.
         </li>
         <li>
           <strong>Fester Satz:</strong> Neue Icons auf <code>lucide.dev</code> aussuchen und zuerst hier
@@ -689,6 +691,50 @@ function fakeSubmit() {
           <BaseButton variant="secondary">Secondary</BaseButton>
           <BaseButton variant="text" arrow>Text-Link</BaseButton>
           <span class="note">Auf dunklen Flächen (Header, Footer, <code>tone="dark"</code>)</span>
+        </div>
+      </div>
+
+      <h3 id="kringelpfeil" class="sub-title">Kringel-Pfeil: BaseButton curl</h3>
+      <p class="note">
+        Unser eigener Pfeil, eingeschaltet mit <code>curl</code> statt <code>arrow</code>: in Ruhe wie eine
+        Pizzaschnecke eingerollt. Beim Hover oder Fokus zieht er sich wie ein Maßband lang: Die Schnecke
+        bleibt stehen und wird kleiner, die Linie läuft gerade nach rechts heraus, nichts schwingt herum.
+        Auf Touch-Geräten passiert das einmal, sobald er ins Bild kommt; bei reduzierter Bewegung springt
+        er ohne Animation.
+      </p>
+      <ul class="rule-list">
+        <li>
+          <strong>Sparsam:</strong> nur an einem Link, der allein steht (z. B. „Alle Termine“ neben der
+          Überschrift, ein einzelner Textlink wie „Recyclingfabrik Braunschweig“). Stehen zwei Buttons nebeneinander,
+          bekommen beide den normalen Pfeil.
+        </li>
+        <li>
+          <strong>Nur ohne eigenen Hover-Effekt:</strong> an Secondary-Buttons und Textlinks.
+          Primary und Accent drücken sich beim Hover schon ein, zwei Bewegungen sind zu viel; dort zeigt
+          <code>curl</code> automatisch den normalen Pfeil.
+        </li>
+        <li>
+          <strong>Nie in Header und Footer:</strong> dort bleibt es beim normalen Pfeil
+          (<code>arrow</code>).
+        </li>
+        <li>
+          <strong>Nie auf Karten und nie in Bilder-Slidern:</strong> <code>BaseCard</code> und die
+          Pfeile von <code>BaseSlider</code> behalten den normalen Lucide-Pfeil. Ein Kringel ohne Text
+          liest sich nicht als „weiter“.
+        </li>
+        <li>
+          <strong>Bewusste Ausnahme</strong> von „nur Lucide-Icons“: der einzige eigene, animierte Pfeil.
+        </li>
+      </ul>
+      <div class="demo-rows">
+        <div class="demo-row">
+          <BaseButton variant="secondary" curl>Alle Termine</BaseButton>
+          <BaseButton variant="text" curl>Recyclingfabrik Braunschweig</BaseButton>
+          <BaseButton variant="primary" curl>Primary: normaler Pfeil</BaseButton>
+        </div>
+        <div class="demo-row demo-row--dark">
+          <BaseButton variant="secondary" curl>Alle Termine</BaseButton>
+          <BaseButton variant="text" curl>Mehr erfahren</BaseButton>
         </div>
       </div>
     </BaseSection>

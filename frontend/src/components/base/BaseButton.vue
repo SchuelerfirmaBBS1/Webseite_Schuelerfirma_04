@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { ArrowRight } from '@lucide/vue'
+import BaseCurlArrow from './BaseCurlArrow.vue'
 import BaseIcon from './BaseIcon.vue'
 
 /**
@@ -22,8 +23,13 @@ const props = withDefaults(
     disabled?: boolean
     /** Shows a busy state and blocks clicks, e.g. while a form submits */
     loading?: boolean
-    /** Show the trailing arrow */
+    /** Show the plain trailing arrow (Lucide) */
     arrow?: boolean
+    /** Show our curl arrow instead (rolled up like a pizza snail, stretches out on hover).
+     *  Sparingly: only on a link that stands alone, never in header or footer, never on cards
+     *  or sliders. Only for secondary and text buttons: primary/accent already press in on
+     *  hover, two motions at once is too much, so they always show the plain arrow. */
+    curl?: boolean
   }>(),
   {
     variant: 'primary',
@@ -32,10 +38,17 @@ const props = withDefaults(
     disabled: false,
     loading: false,
     arrow: false,
+    curl: false,
   },
 )
 
 const inactive = computed(() => props.disabled || props.loading)
+
+/** The curl only where the button itself does not move on hover (see the curl prop) */
+const showCurl = computed(
+  () => props.curl && !props.loading && (props.variant === 'secondary' || props.variant === 'text'),
+)
+const showArrow = computed(() => !showCurl.value && (props.arrow || props.curl) && !props.loading)
 
 // One element for all three cases; a disabled or loading link falls back to a disabled button
 const element = computed(() => {
@@ -66,7 +79,8 @@ const element = computed(() => {
   >
     <span v-if="loading" class="base-button__spinner" aria-hidden="true"></span>
     <slot />
-    <BaseIcon v-if="arrow && !loading" :icon="ArrowRight" :size="size" class="base-button__arrow" />
+    <BaseCurlArrow v-if="showCurl" class="base-button__curl" />
+    <BaseIcon v-else-if="showArrow" :icon="ArrowRight" :size="size" class="base-button__arrow" />
   </component>
 </template>
 
@@ -194,6 +208,11 @@ const element = computed(() => {
   .base-button:hover .base-button__arrow {
     transform: translateX(4px);
   }
+}
+
+/* The curl arrow is taller than the text; the negative margin keeps the button height */
+.base-button__curl {
+  margin-block: -0.5em;
 }
 
 .base-button.is-inactive {

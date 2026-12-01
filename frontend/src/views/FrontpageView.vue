@@ -190,7 +190,7 @@ const recyclingSteps = [
             href="https://www.recyclingfabrik.com/"
             target="_blank"
             rel="noopener noreferrer"
-            arrow
+            curl
           >
             Recyclingfabrik Braunschweig (neues Fenster)
           </BaseButton>
@@ -267,7 +267,7 @@ const recyclingSteps = [
       <BaseSectionHead>
         <BaseHeading eyebrow="Termine" title="Hier steht unser Stand als Nächstes" />
         <template #action>
-          <BaseButton variant="secondary" to="/termine" arrow>Alle Termine</BaseButton>
+          <BaseButton variant="secondary" to="/termine" curl>Alle Termine</BaseButton>
         </template>
       </BaseSectionHead>
 
