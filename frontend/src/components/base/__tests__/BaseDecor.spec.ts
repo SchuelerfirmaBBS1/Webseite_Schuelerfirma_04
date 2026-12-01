@@ -13,8 +13,17 @@ describe('BaseDecor', () => {
     expect(mount(BaseDecor, { props: { size } }).classes()).toContain(`base-decor--${size}`)
   })
 
-  it('draws dots as circles and stars as lines', () => {
-    expect(mount(BaseDecor, { props: { kind: 'dots' } }).findAll('circle')).toHaveLength(6)
-    expect(mount(BaseDecor, { props: { kind: 'star' } }).findAll('line')).toHaveLength(8)
+  it('draws the swirl as one line and salt as five filled grains', () => {
+    expect(mount(BaseDecor).findAll('path.base-decor__stroke')).toHaveLength(1)
+    expect(mount(BaseDecor, { props: { kind: 'salt' } }).findAll('path.base-decor__grain')).toHaveLength(5)
+  })
+
+  it('draws a single grain as one filled shape', () => {
+    expect(mount(BaseDecor, { props: { kind: 'grain' } }).findAll('path.base-decor__grain')).toHaveLength(1)
+  })
+
+  it('spins only the swirl', () => {
+    expect(mount(BaseDecor, { props: { spin: true } }).classes()).toContain('base-decor--spin')
+    expect(mount(BaseDecor, { props: { kind: 'salt', spin: true } }).classes()).not.toContain('base-decor--spin')
   })
 })

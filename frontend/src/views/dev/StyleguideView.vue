@@ -250,8 +250,8 @@ function fakeSubmit() {
             ratio="1 / 1"
             class="intro__image"
           />
-          <BaseDecor kind="star" spin class="intro__rays" />
-          <BaseDecor kind="dots" color="blue" class="intro__dots" />
+          <BaseDecor kind="swirl" class="intro__rays" />
+          <BaseDecor kind="salt" color="blue" class="intro__dots" />
           <BaseSticker class="intro__sticker">Mit Ideen gemacht!</BaseSticker>
         </div>
       </div>
@@ -514,8 +514,8 @@ function fakeSubmit() {
       <ul class="rule-list">
         <li>
           <strong>Nur Lucide über <code>BaseIcon</code>:</strong> keine anderen Icon-Sets, keine
-          eigenen SVG-Icons, keine Emojis und keine Unicode-Zeichen (→ ↗ × ✉). Ausnahme: der ✳-Stern ist
-          Deko (<code>BaseDecor</code>), kein Icon.
+          eigenen SVG-Icons, keine Emojis und keine Unicode-Zeichen (→ ↗ × ✉). Ausnahme: Schnecke und Salz
+          sind Deko (<code>BaseDecor</code>), keine Icons.
         </li>
         <li>
           <strong>Fester Satz:</strong> Neue Icons auf <code>lucide.dev</code> aussuchen und zuerst hier
@@ -1004,11 +1004,11 @@ function fakeSubmit() {
           <BaseButton variant="accent" arrow to="/kontakt">Kontakt aufnehmen</BaseButton>
           <BaseSticker tone="cream" tilt="right">Kommt vorbei!</BaseSticker>
         </div>
-        <BaseDecor kind="star" spin class="dark-demo__rays" />
+        <BaseDecor kind="swirl" class="dark-demo__rays" />
       </div>
     </BaseSection>
     <!-- Playful accents -->
-    <BaseSection tone="light" spacing="md">
+    <BaseSection id="akzente" tone="light" spacing="md">
       <BaseHeading eyebrow="Komponenten" title="Spielerische Akzente" :level="2">
         <p>
           Mit Maß einsetzen, auch mehrere der gleichen Art: Akzente gehören an Ränder und Ecken, nie auf
@@ -1053,28 +1053,36 @@ function fakeSubmit() {
       </div>
 
       <h3 class="sub-title">BaseDecor</h3>
+      <p class="note">
+        Deko aus unseren Produkten, mehr gibt es nicht: <code>swirl</code> (Pizzaschnecke, Linie),
+        <code>salt</code> (kleiner Haufen Salzkörner, gefüllt) und <code>grain</code> (ein einzelnes Korn,
+        locker neben die Haufen gestreut, damit es nicht aufgeräumt wirkt). Farben Terrakotta, Blau, Salbei,
+        auf Dunkel <code>cream</code>; <code>spin</code> dreht nur die Schnecke.
+      </p>
       <div class="demo-row demo-row--roomy">
-        <BaseDecor kind="star" />
-        <BaseDecor kind="star" color="blue" spin />
-        <BaseDecor kind="dots" />
-        <BaseDecor kind="dots" color="blue" />
-        <BaseDecor kind="rays" />
-        <BaseDecor kind="rays" color="sage" />
+        <BaseDecor kind="swirl" />
+        <BaseDecor kind="swirl" color="blue" spin />
+        <BaseDecor kind="swirl" color="sage" />
+        <BaseDecor kind="salt" />
+        <BaseDecor kind="salt" color="blue" />
+        <BaseDecor kind="salt" color="sage" />
+        <BaseDecor kind="grain" color="blue" size="sm" />
+        <BaseDecor kind="grain" size="sm" />
       </div>
 
       <h3 class="sub-title">Größen: sm, md, lg</h3>
       <div class="demo-row demo-row--roomy demo-row--bottom">
-        <BaseDecor kind="dots" color="blue" size="sm" />
-        <BaseDecor kind="dots" color="blue" />
-        <BaseDecor kind="dots" color="blue" size="lg" />
-        <BaseDecor kind="star" size="sm" />
-        <BaseDecor kind="star" />
-        <BaseDecor kind="star" size="lg" />
+        <BaseDecor kind="salt" color="blue" size="sm" />
+        <BaseDecor kind="salt" color="blue" />
+        <BaseDecor kind="salt" color="blue" size="lg" />
+        <BaseDecor kind="swirl" size="sm" />
+        <BaseDecor kind="swirl" />
+        <BaseDecor kind="swirl" size="lg" />
       </div>
       <p class="note">
         Die Stufen springen deutlich (1,5 / 4 / 8 rem), die Linien bleiben gleich stark. Nebeneinander
         immer mit klarem Kontrast: eine Stufe Abstand oder mehr und dazu eine andere Farbe, ideal auch
-        eine andere Form (Blob rund, Punkte, Stern aus Linien, Sticker eckig).
+        eine andere Form (Blob rund, Salzkörner gefüllt, Schnecke aus einer Linie, Sticker eckig).
       </p>
     </BaseSection>
 

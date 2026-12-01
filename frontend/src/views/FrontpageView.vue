@@ -128,7 +128,9 @@ const recyclingSteps = [
           />
           <!-- Two stickers in the hero on purpose (user decision: all pills are stickers now);
                the frame label is blue and the note terracotta, so they clearly differ -->
-          <BaseDecor kind="star" spin size="lg" class="hero__star" />
+          <!-- Big pizza snail swirl behind both frames, peeking out at the top right, so the
+               photos look stacked on it -->
+          <BaseDecor kind="swirl" size="lg" class="hero__swirl" />
           <BaseSticker tilt="right" class="hero__sticker">Aus recyceltem Filament</BaseSticker>
         </div>
       </div>
@@ -226,15 +228,23 @@ const recyclingSteps = [
           <!-- BaseFrame inside media-text on purpose (user wish): the round frame suits the
                cut-out pizza snail better than a calm photo frame. Photo on white blends into
                the passe-partout. -->
-          <BaseFrame
-            src="/images/artefakt/bite-pizzaschnecke.jpg"
-            alt="Selbst gebackene Pizzaschnecke mit Käse und Schinken"
-            plate="terracotta"
-            label="Frisch & lecker"
-            label-tone="blue"
-            label-position="raised"
-            class="bite__frame"
-          />
+          <div class="bite__media">
+            <BaseFrame
+              src="/images/artefakt/bite-pizzaschnecke.jpg"
+              alt="Selbst gebackene Pizzaschnecke mit Käse und Schinken"
+              plate="terracotta"
+              label="Frisch & lecker"
+              label-tone="blue"
+              label-position="raised"
+            />
+            <!-- A little coarse salt: top left a single grain with a cluster just below it,
+                 one cluster below the sticker and a single grain in the bottom right corner.
+                 Terracotta, not cream: light specks on the dark band read as snow (user feedback) -->
+            <BaseDecor kind="grain" class="bite__salt bite__salt--top-left" />
+            <BaseDecor kind="salt" class="bite__salt bite__salt--left" />
+            <BaseDecor kind="salt" class="bite__salt bite__salt--bottom-left" />
+            <BaseDecor kind="grain" class="bite__salt bite__salt--bottom-right" />
+          </div>
         </template>
 
         <!-- Placeholder copy: replace once the team has confirmed varieties and details -->
@@ -325,6 +335,7 @@ const recyclingSteps = [
 /* Bottom/right padding leaves room for the smaller frame overlapping the big one */
 .hero__art {
   position: relative;
+  isolation: isolate; /* the swirl behind the frames must not drop behind the section */
   width: 100%;
   max-width: 28rem;
   margin: 0 auto;
@@ -342,13 +353,16 @@ const recyclingSteps = [
   width: 42%;
 }
 
-/* Star in the free upper right corner; smaller on phones, where the collage is small */
-.hero__star {
+/* Large swirl behind the frames (z-index -1), sized with the collage so it peeks out at the
+   top right between the two frames at every width */
+.hero__swirl {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 4rem;
-  height: 4rem;
+  z-index: -1;
+  top: 8%;
+  right: calc(min(var(--space-lg), var(--container-padding)) * -1);
+  width: 56%;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 /* Stays inside the collage at every width, so it keeps clear of the headline */
@@ -370,11 +384,6 @@ const recyclingSteps = [
     justify-self: end;
     max-width: 40rem;
     margin-right: 0;
-  }
-
-  .hero__star {
-    width: 8rem;
-    height: 8rem;
   }
 
 }
@@ -419,10 +428,56 @@ const recyclingSteps = [
 }
 
 /* Bite: the circle fills most of the media column, so it weighs about as much as the
-   photos in Print and Handwerk; the margin leaves room for the tilted plate */
-.bite__frame {
+   photos in Print and Handwerk; the margin leaves room for the tilted plate and the salt */
+.bite__media {
+  position: relative;
   max-width: 26rem;
-  margin: var(--space-sm) auto;
+  margin: var(--space-md) auto;
+}
+
+/* Salt in the free corners next to the round frame, inside the media box so nothing
+   leaves the screen on phones; never on the terracotta ring (same colour, grains there looked
+   like bumps on the plate). The rotations only break up the identical shapes. */
+.bite__salt {
+  position: absolute;
+}
+
+.bite__salt--top-left {
+  top: calc(var(--space-xs) * -1);
+  left: 0;
+  transform: rotate(-25deg);
+}
+
+/* Next to the top left grain, a little lower, still left of the ring */
+.bite__salt--left {
+  top: calc(var(--space-xl) - var(--space-sm));
+  left: calc(min(var(--space-xl), var(--container-padding)) * -1);
+  transform: rotate(-20deg);
+}
+
+.bite__salt--bottom-left {
+  bottom: calc(var(--space-md) * -1);
+  left: var(--space-sm);
+  transform: rotate(150deg);
+}
+
+.bite__salt--bottom-right {
+  right: calc(var(--space-sm) * -1);
+  bottom: calc(var(--space-sm) * -1);
+  transform: rotate(10deg);
+}
+
+/* Wide screens have room beside the column, so the outer salt moves further out */
+@media (min-width: 64rem) {
+  .bite__salt--left {
+    top: var(--space-lg);
+    left: calc(var(--space-lg) * -1); /* near the single grain, but clear of the ring */
+  }
+
+  .bite__salt--bottom-right {
+    right: calc(var(--space-sm) * -1);
+    bottom: calc(var(--space-sm) * -1);
+  }
 }
 
 /* About us */

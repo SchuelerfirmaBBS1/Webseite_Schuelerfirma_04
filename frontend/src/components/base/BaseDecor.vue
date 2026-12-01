@@ -1,50 +1,55 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 /**
- * Small scattered decoration: a star (the ✳ of the front page), a cluster of dots
- * or a burst of rays. Purely decorative; position it from the parent.
+ * Small scattered decoration from our products: swirl (pizza snail, a line), salt (a small
+ * cluster of salt grains, filled) and grain (one single grain, to scatter loosely next to
+ * clusters so it doesn't look tidy). Purely decorative; position it from the parent.
  * Use with care: several (also of the same kind) are fine at edges and corners, never on text;
  * two of a kind side by side only in different colours or sizes.
  * Sizes jump clearly (sm 1.5rem, md 4rem, lg 8rem); neighbours never differ by just a little.
+ * Lines keep one weight (3px, round ends) at every size.
  */
 const props = withDefaults(
   defineProps<{
-    kind?: 'star' | 'dots' | 'rays'
-    color?: 'terracotta' | 'blue' | 'sage'
-    /** Slow rotation, for the star only */
+    kind?: 'swirl' | 'salt' | 'grain'
+    /** cream is for dark sections (e.g. salt on the dark Bite band) */
+    color?: 'terracotta' | 'blue' | 'sage' | 'cream'
+    /** Slow rotation, for the swirl only */
     spin?: boolean
     /** sm 1.5rem, md 4rem, lg 8rem: steps far enough apart to read as a real contrast */
     size?: 'sm' | 'md' | 'lg'
   }>(),
-  { kind: 'star', color: 'terracotta', spin: false, size: 'md' },
+  { kind: 'swirl', color: 'terracotta', spin: false, size: 'md' },
 )
 
-// Star: eight thin arms around the centre, like the ✳ character
-const star = Array.from({ length: 8 }, (_, i) => {
-  const rad = (i * 45 * Math.PI) / 180
-  return { x1: 40, y1: 40, x2: 40 + 34 * Math.cos(rad), y2: 40 + 34 * Math.sin(rad) }
-})
+/** Pizza snail seen from above: an Archimedean spiral from the centre outwards, ~2.4 turns */
+function spiral() {
+  const turns = 2.4
+  const points: string[] = []
+  for (let deg = 0; deg <= turns * 360; deg += 8) {
+    const rad = (deg * Math.PI) / 180
+    const r = 3 + (31 * deg) / (turns * 360)
+    points.push(`${(40 + r * Math.cos(rad)).toFixed(1)} ${(40 + r * Math.sin(rad)).toFixed(1)}`)
+  }
+  return `M ${points.join(' L ')}`
+}
 
-const dots = [
-  { cx: 12, cy: 14, r: 6 },
-  { cx: 44, cy: 8, r: 3 },
-  { cx: 34, cy: 36, r: 9 },
-  { cx: 70, cy: 26, r: 4 },
-  { cx: 62, cy: 62, r: 5 },
-  { cx: 18, cy: 60, r: 3 },
+const swirl = spiral()
+
+// Salt grains: small irregular polygons; the round line join rounds their corners
+const saltGrains = [
+  'M 10 14 L 19 10 L 24 18 L 17 25 L 9 22 Z',
+  'M 46 8 L 55 10 L 53 18 L 44 16 Z',
+  'M 30 40 L 40 36 L 44 45 L 35 51 Z',
+  'M 62 46 L 69 50 L 63 56 Z',
+  'M 14 60 L 22 58 L 24 66 L 17 69 L 12 66 Z',
 ]
 
-// Rays fan out from the bottom-left corner
-const rays = [-80, -60, -40, -20, 0].map((angle) => {
-  const rad = (angle * Math.PI) / 180
-  return {
-    x1: 14 + 18 * Math.cos(rad),
-    y1: 66 + 18 * Math.sin(rad),
-    x2: 14 + 52 * Math.cos(rad),
-    y2: 66 + 52 * Math.sin(rad),
-  }
-})
+// Single grain: one irregular pentagon filling the box, so its size follows the size prop
+const grain = 'M 22 30 L 50 18 L 64 40 L 46 62 L 20 54 Z'
 
-const lines = props.kind === 'rays' ? rays : star
+const canSpin = computed(() => props.kind === 'swirl')
 </script>
 
 <template>
@@ -54,7 +59,8 @@ const lines = props.kind === 'rays' ? rays : star
       'base-decor--terracotta': color === 'terracotta',
       'base-decor--blue': color === 'blue',
       'base-decor--sage': color === 'sage',
-      'base-decor--spin': spin && kind === 'star',
+      'base-decor--cream': color === 'cream',
+      'base-decor--spin': spin && canSpin,
       'base-decor--sm': size === 'sm',
       'base-decor--lg': size === 'lg',
     }"
@@ -62,12 +68,11 @@ const lines = props.kind === 'rays' ? rays : star
     aria-hidden="true"
     focusable="false"
   >
-    <template v-if="kind === 'dots'">
-      <circle v-for="(dot, i) in dots" :key="i" v-bind="dot" class="base-decor__fill" />
+    <path v-if="kind === 'swirl'" :d="swirl" class="base-decor__stroke" />
+    <template v-else-if="kind === 'salt'">
+      <path v-for="(d, i) in saltGrains" :key="i" :d="d" class="base-decor__grain" />
     </template>
-    <template v-else>
-      <line v-for="(line, i) in lines" :key="i" v-bind="line" class="base-decor__stroke" />
-    </template>
+    <path v-else :d="grain" class="base-decor__grain" />
   </svg>
 </template>
 
@@ -89,15 +94,22 @@ const lines = props.kind === 'rays' ? rays : star
   height: 8rem;
 }
 
-.base-decor__fill {
-  fill: var(--decor-color);
-}
-
 /* Same line weight at every size, like the icons: lines don't grow with the shape */
 .base-decor__stroke {
+  fill: none;
   stroke: var(--decor-color);
   stroke-width: 3px;
   stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Filled grain with an outline in the same colour: the round join softens the corners */
+.base-decor__grain {
+  fill: var(--decor-color);
+  stroke: var(--decor-color);
+  stroke-width: 3px;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
@@ -111,6 +123,10 @@ const lines = props.kind === 'rays' ? rays : star
 
 .base-decor--sage {
   --decor-color: var(--color-sage);
+}
+
+.base-decor--cream {
+  --decor-color: var(--color-cream);
 }
 
 .base-decor--spin {
