@@ -34,6 +34,35 @@ export class CsrfError extends Error {
   }
 }
 
+/** 401 from an endpoint that needs a login: the session has ended (expired, logged out elsewhere, deactivated). */
+export class SessionExpiredError extends Error {
+  constructor() {
+    super('The session has ended')
+    this.name = 'SessionExpiredError'
+  }
+}
+
+/** 403: logged in, but the role lacks the permission (or a temporary password must be changed first). */
+export class ForbiddenError extends Error {
+  constructor() {
+    super('Missing permission')
+    this.name = 'ForbiddenError'
+  }
+}
+
+/**
+ * Throws SessionExpiredError on 401 and ForbiddenError on 403. For admin endpoints, whose callers
+ * handle both centrally (useAdminErrors); /api/auth interprets these statuses itself.
+ */
+export function assertAuthorized(response: Response): void {
+  if (response.status === 401) {
+    throw new SessionExpiredError()
+  }
+  if (response.status === 403) {
+    throw new ForbiddenError()
+  }
+}
+
 export interface ApiRequestInit extends Omit<RequestInit, 'body'> {
   /** Sent as JSON body with the matching Content-Type */
   json?: unknown

@@ -41,12 +41,15 @@ function makeRouter(): Router {
     routes: [
       { path: '/', component: Empty },
       { path: '/admin/login', name: 'admin-login', component: Empty },
-      { path: '/admin/passwort-aendern', name: 'admin-change-password', component: Empty },
       {
         path: '/admin',
         component: AdminLayout,
         meta: { adminShell: true },
-        children: [{ path: '', name: 'admin', component: AdminDashboardView }],
+        children: [
+          { path: '', name: 'admin', component: AdminDashboardView },
+          { path: 'passwort-aendern', name: 'admin-change-password', component: Empty },
+          { path: 'benutzer', name: 'admin-users', component: Empty },
+        ],
       },
     ],
   })
@@ -95,15 +98,16 @@ describe('AdminDashboardView', () => {
     expect(wrapper.text()).not.toContain('Benutzer')
   })
 
-  it('marks areas without a page as coming soon, without a link', async () => {
+  it('links built areas and marks the others as coming soon, without a link', async () => {
     useAuthStore().user = admin
 
     const wrapper = await mountAt('/admin')
     const dashboard = wrapper.find('.admin-dashboard')
+    const built = adminAreas.filter((area) => area.to)
 
     expect(dashboard.findAll('h2')).toHaveLength(adminAreas.length)
-    expect(dashboard.findAll('a')).toHaveLength(0)
-    expect(dashboard.text()).toContain('Kommt bald')
+    expect(dashboard.findAll('a').map((link) => link.text())).toEqual(built.map((area) => area.title))
+    expect(dashboard.findAll('.base-sticker')).toHaveLength(adminAreas.length - built.length)
   })
 
   it('explains an empty dashboard', async () => {
@@ -123,6 +127,25 @@ describe('AdminLayout', () => {
     const items = wrapper.findAll('.admin-nav__list li').map((item) => item.text())
 
     expect(items).toEqual(['Übersicht', 'Termine bald', 'Bilder bald', 'Produkte bald'])
+  })
+
+  it('hides the areas while a temporary password must be changed', async () => {
+    useAuthStore().user = { ...admin, permissions: [], mustChangePassword: true }
+
+    const wrapper = await mountAt('/admin/passwort-aendern')
+
+    expect(wrapper.find('.admin-nav__list').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Passwort ändern')
+    expect(wrapper.text()).toContain('Abmelden')
+  })
+
+  it('offers no password change in the top bar or menu (it lives in the own account in Benutzer)', async () => {
+    useAuthStore().user = admin
+
+    const wrapper = await mountAt('/admin')
+
+    expect(wrapper.find('.admin-bar').text()).not.toContain('Passwort ändern')
+    expect(wrapper.find('.admin-nav').text()).not.toContain('Passwort ändern')
   })
 
   it('opens and closes the phone menu', async () => {

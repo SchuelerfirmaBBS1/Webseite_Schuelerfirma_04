@@ -10,6 +10,8 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     /** Rendered inside the admin shell instead of the public header and footer */
     adminShell?: boolean
+    /** Permission the page needs (UX only, the backend checks every request); without it: dashboard */
+    permission?: string
   }
 }
 
@@ -65,13 +67,18 @@ const router = createRouter({
           name: 'admin',
           component: () => import('../views/admin/AdminDashboardView.vue'),
         },
+        {
+          path: 'benutzer',
+          name: 'admin-users',
+          component: () => import('../views/admin/users/UsersView.vue'),
+          meta: { permission: 'users.manage' },
+        },
+        {
+          path: 'passwort-aendern',
+          name: 'admin-change-password',
+          component: () => import('../views/admin/ChangePasswordView.vue'),
+        },
       ],
-    },
-    {
-      path: '/admin/passwort-aendern',
-      name: 'admin-change-password',
-      component: () => import('../views/admin/ChangePasswordView.vue'),
-      meta: { requiresAuth: true },
     },
     ...devRoutes,
   ],
@@ -101,6 +108,9 @@ router.beforeEach(async (to) => {
   // A temporary password must be changed first; the backend answers 403 to everything else anyway
   if (to.meta.requiresAuth && auth.mustChangePassword && to.name !== 'admin-change-password') {
     return { name: 'admin-change-password' }
+  }
+  if (to.meta.permission && !auth.can(to.meta.permission)) {
+    return { name: 'admin' }
   }
 })
 

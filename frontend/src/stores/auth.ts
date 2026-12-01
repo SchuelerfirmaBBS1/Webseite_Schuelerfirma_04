@@ -69,6 +69,12 @@ export const useAuthStore = defineStore('auth', () => {
     return result
   }
 
+  /** The backend answered 401 to an admin request: forget the user locally, the login page explains why. */
+  function expireSession() {
+    user.value = null
+    notice.value = 'session-ended'
+  }
+
   /** Returns the pending login notice once and clears it. */
   function takeNotice(): LoginNotice | null {
     const current = notice.value
@@ -87,6 +93,7 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     logout,
     changePassword,
+    expireSession,
     takeNotice,
   }
 })

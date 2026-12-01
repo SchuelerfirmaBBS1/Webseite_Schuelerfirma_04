@@ -39,11 +39,12 @@ describe('router', () => {
     }
   })
 
-  it('renders the dashboard inside the admin shell, login and password pages outside', () => {
+  it('renders dashboard and password page inside the admin shell, the login outside', () => {
     expect(router.resolve('/admin').name).toBe('admin')
     expect(router.resolve('/admin').meta.adminShell).toBe(true)
+    expect(router.resolve('/admin/passwort-aendern').name).toBe('admin-change-password')
+    expect(router.resolve('/admin/passwort-aendern').meta.adminShell).toBe(true)
     expect(router.resolve('/admin/login').meta.adminShell).toBeUndefined()
-    expect(router.resolve('/admin/passwort-aendern').meta.adminShell).toBeUndefined()
   })
 
   describe('guard', () => {
@@ -88,6 +89,22 @@ describe('router', () => {
       await router.push('/admin/passwort-aendern')
 
       expect(router.currentRoute.value.name).toBe('admin-change-password')
+    })
+
+    it('sends users without the page permission to the dashboard', async () => {
+      mockMe({ ...me, permissions: ['events.create'] })
+
+      await router.push('/admin/benutzer')
+
+      expect(router.currentRoute.value.name).toBe('admin')
+    })
+
+    it('opens the user management with users.manage', async () => {
+      mockMe(me)
+
+      await router.push('/admin/benutzer')
+
+      expect(router.currentRoute.value.name).toBe('admin-users')
     })
 
     it('opens the login page without waiting for the session check', async () => {

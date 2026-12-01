@@ -81,4 +81,22 @@ describe('BaseModal', () => {
     expect(wrapper.emitted('update:open')).toEqual([[false]])
     wrapper.unmount()
   })
+
+  it('stays open on Esc and backdrop clicks when persistent, but closes with the button', async () => {
+    const wrapper = mount(BaseModal, {
+      props: { title: 'Passwort', open: true, persistent: true },
+      attachTo: document.body,
+    })
+
+    const cancel = new Event('cancel', { cancelable: true })
+    wrapper.get('dialog').element.dispatchEvent(cancel)
+    expect(cancel.defaultPrevented).toBe(true)
+
+    await wrapper.get('dialog').trigger('click')
+    expect(wrapper.emitted('update:open')).toBeUndefined()
+
+    await wrapper.get('button[aria-label="Schließen"]').trigger('click')
+    expect(wrapper.emitted('update:open')).toEqual([[false]])
+    wrapper.unmount()
+  })
 })

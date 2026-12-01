@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, KeyRound, LayoutDashboard, LogOut, Menu, X } from '@lucide/vue'
+import { ArrowLeft, LayoutDashboard, LogOut, Menu, X } from '@lucide/vue'
 import logoText from '@/assets/brand/logo-text-light.svg'
 import { useAuthStore } from '@/stores/auth'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -19,6 +19,8 @@ const route = useRoute()
 const router = useRouter()
 
 const areas = computed(() => visibleAreas(auth.can))
+// Temporary password: nothing but the change works, so the area navigation is hidden
+const restricted = computed(() => auth.mustChangePassword)
 const menuOpen = ref(false)
 const loggingOut = ref(false)
 const logoutError = ref('')
@@ -46,7 +48,7 @@ async function logout() {
 </script>
 
 <template>
-  <div class="admin-shell">
+  <div class="admin-shell" :class="{ 'admin-shell--restricted': restricted }">
     <header class="admin-bar">
       <div class="admin-bar__inner">
         <!-- Logo rules: text version, light on dark, nothing inside the clear space -->
@@ -58,9 +60,6 @@ async function logout() {
         <div class="admin-bar__account">
           <BaseButton variant="text" size="sm" href="/">Zur Webseite</BaseButton>
           <span class="admin-bar__user">{{ auth.user?.username }}</span>
-          <BaseButton variant="secondary" size="sm" :to="{ name: 'admin-change-password' }">
-            Passwort ändern
-          </BaseButton>
           <BaseButton variant="secondary" size="sm" :loading="loggingOut" @click="logout">
             Abmelden
           </BaseButton>
@@ -81,7 +80,7 @@ async function logout() {
 
     <div class="admin-body">
       <nav id="admin-nav" class="admin-nav" :class="{ 'is-open': menuOpen }" aria-label="Verwaltung">
-        <ul class="admin-nav__list">
+        <ul v-if="!restricted" class="admin-nav__list">
           <li>
             <RouterLink :to="{ name: 'admin' }" class="admin-nav__item">
               <BaseIcon :icon="LayoutDashboard" class="admin-nav__icon" />
@@ -104,10 +103,6 @@ async function logout() {
         <!-- Phones: the account actions of the top bar live in the menu -->
         <div class="admin-nav__account">
           <p class="admin-nav__user">Angemeldet als <strong>{{ auth.user?.username }}</strong></p>
-          <RouterLink :to="{ name: 'admin-change-password' }" class="admin-nav__item">
-            <BaseIcon :icon="KeyRound" class="admin-nav__icon" />
-            Passwort ändern
-          </RouterLink>
           <a href="/" class="admin-nav__item">
             <BaseIcon :icon="ArrowLeft" class="admin-nav__icon" />
             Zur Webseite
@@ -320,6 +315,19 @@ async function logout() {
     grid-template-columns: 16rem 1fr;
   }
 
+  /* Top bar follows the columns below: logo above the sidebar (16rem), "Intern" starts exactly
+     where the sidebar ends */
+  .admin-shell:not(.admin-shell--restricted) .admin-bar__inner {
+    gap: 0;
+    padding-left: 0;
+  }
+
+  .admin-shell:not(.admin-shell--restricted) .admin-bar__brand {
+    width: 16rem;
+    padding-left: var(--container-padding);
+  }
+
+
   .admin-nav,
   .admin-nav.is-open {
     display: block;
@@ -327,6 +335,15 @@ async function logout() {
   }
 
   .admin-nav__account {
+    display: none;
+  }
+
+  /* No areas to navigate while the password must be changed: page takes the full width */
+  .admin-shell--restricted .admin-body {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-shell--restricted .admin-nav {
     display: none;
   }
 }

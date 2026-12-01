@@ -57,6 +57,7 @@ export const adminAreas: AdminArea[] = [
     description: 'Team-Konten anlegen, Rollen vergeben, Passwörter zurücksetzen.',
     icon: Users,
     permissions: ['users.manage'],
+    to: { name: 'admin-users' },
   },
 ]
 

@@ -12,6 +12,7 @@ import BaseTextarea from '@/components/base/BaseTextarea.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
+import BaseTable, { type TableColumn } from '@/components/base/BaseTable.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
@@ -40,6 +41,7 @@ import {
   Check,
   CircleAlert,
   Clock,
+  Copy,
   Croissant,
   Hammer,
   Images,
@@ -53,11 +55,13 @@ import {
   Menu,
   MoonStar,
   Package,
+  Pencil,
   Phone,
   Printer,
   Search,
   Settings,
   Sun,
+  UserPlus,
   Users,
   X,
 } from '@lucide/vue'
@@ -157,6 +161,9 @@ const iconSet = [
   { icon: Users, name: 'Users', use: 'Admin: Benutzer' },
   { icon: KeyRound, name: 'KeyRound', use: 'Admin: Passwort ändern' },
   { icon: LogOut, name: 'LogOut', use: 'Admin: Abmelden' },
+  { icon: UserPlus, name: 'UserPlus', use: 'Admin: Benutzer anlegen' },
+  { icon: Pencil, name: 'Pencil', use: 'Admin: Bearbeiten' },
+  { icon: Copy, name: 'Copy', use: 'Kopieren' },
 ]
 
 const logoAlt = 'PRINT&BITE – ein Schülerunternehmen der BBS I Lüneburg'
@@ -230,6 +237,19 @@ const topics = [
 ]
 
 const form = reactive({ name: '', email: 'keine-mail', topic: '', message: '', consent: false })
+
+// Table demo: sample rows like the user management
+const tableColumns: TableColumn[] = [
+  { key: 'name', label: 'Name' },
+  { key: 'role', label: 'Rolle' },
+  { key: 'status', label: 'Status' },
+  { key: 'actions', label: 'Aktionen', hideLabel: true, align: 'end' },
+]
+const tableRows = [
+  { id: 1, name: 'lena', role: 'Admin', status: 'Aktiv' },
+  { id: 2, name: 'max', role: 'User', status: 'Muss Passwort ändern' },
+  { id: 3, name: 'tom', role: 'User', status: 'Deaktiviert' },
+]
 const modalOpen = ref(false)
 const smallModalOpen = ref(false)
 const submitting = ref(false)
@@ -805,12 +825,41 @@ function fakeSubmit() {
       </BaseMediaText>
     </BaseSection>
 
+    <!-- Table -->
+    <BaseSection tone="light" spacing="md">
+      <BaseHeading eyebrow="Komponente" title="Tabelle" :level="2">
+        <p>
+          <code>BaseTable</code> für Listen im Admin-Bereich: <code>columns</code> (key, label,
+          <code>hideLabel</code>, <code>align</code>), <code>rows</code>, <code>rowKey</code> und eine
+          unsichtbare <code>caption</code>. Zellen über den Slot <code>cell-&lt;key&gt;</code>, sonst der Wert
+          als Text. Ab 48rem eigener Breite eine echte Tabelle, schmaler wird jede Zeile eine Karte mit
+          Beschriftung vor jedem Wert. Ohne Zeilen erscheint der Slot <code>empty</code>.
+        </p>
+      </BaseHeading>
+      <BaseTable
+        :columns="tableColumns"
+        :rows="tableRows"
+        :row-key="(row) => row.id"
+        caption="Beispiel: Benutzer mit Rolle und Status"
+      >
+        <template #cell-name="{ row }"><strong>{{ row.name }}</strong></template>
+        <template #cell-actions>
+          <BaseButton variant="secondary" size="sm">
+            <BaseIcon :icon="Pencil" size="sm" />
+            Bearbeiten
+          </BaseButton>
+        </template>
+      </BaseTable>
+    </BaseSection>
+
     <!-- Modal -->
     <BaseSection tone="cream" spacing="md">
       <BaseHeading eyebrow="Komponente" title="Modal" :level="2">
         <p>
           <code>BaseModal</code> mit <code>v-model:open</code>. Esc, Klick auf den Hintergrund und der
-          Schließen-Button beenden es; der Fokus bleibt im Dialog.
+          Schließen-Button beenden es; der Fokus bleibt im Dialog. Mit <code>persistent</code> schließen
+          nur der Schließen-Button und eigene Aktionen, z. B. solange ein einmaliges Passwort angezeigt wird.
+          <code>size</code>: sm (kurze Bestätigungen), md (Standard), lg (Formulare mit mehreren Aktionen).
         </p>
       </BaseHeading>
       <div class="demo-rows">

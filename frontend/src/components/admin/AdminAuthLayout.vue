@@ -3,24 +3,39 @@ import BaseSection from '@/components/base/BaseSection.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
 
 /**
- * Page frame of the admin entry pages (login, change password): heading with lead text
- * on one side, the form on a white card on the other (stacked on phones).
+ * Heading with lead text and the form on a white card. Standalone (login): side by side from
+ * 64rem, with its own <main> and cream section. `embedded` (pages inside the admin shell, e.g.
+ * change password): always stacked and left-aligned like the dashboard, no own main/section.
  */
-defineProps<{
-  title: string
-  /** Second part of the title, on its own line in the highlight colour */
-  highlight?: string
-}>()
+withDefaults(
+  defineProps<{
+    title: string
+    /** Second part of the title, on its own line in the highlight colour */
+    highlight?: string
+    eyebrow?: string
+    /** Inside AdminLayout: no own <main> and section */
+    embedded?: boolean
+  }>(),
+  { eyebrow: 'Print&Bite · Intern', embedded: false },
+)
 </script>
 
 <template>
-  <main>
+  <div v-if="embedded" class="admin-auth admin-auth--embedded">
+    <BaseHeading :eyebrow="eyebrow" :title="title" :highlight="highlight" :level="1">
+      <slot name="lead" />
+    </BaseHeading>
+    <div class="admin-auth__card">
+      <slot />
+    </div>
+  </div>
+
+  <main v-else>
     <BaseSection tone="cream">
       <div class="admin-auth">
-        <BaseHeading eyebrow="Print&Bite · Intern" :title="title" :highlight="highlight" :level="1">
+        <BaseHeading :eyebrow="eyebrow" :title="title" :highlight="highlight" :level="1">
           <slot name="lead" />
         </BaseHeading>
-
         <div class="admin-auth__card">
           <slot />
         </div>
@@ -60,6 +75,17 @@ defineProps<{
 
   .admin-auth__card {
     justify-self: end;
+  }
+
+  /* Inside the admin shell the content area is wide and starts at the sidebar: two columns
+     would push the form to the far right edge, so heading and form stay stacked */
+  .admin-auth--embedded {
+    grid-template-columns: minmax(0, 32rem);
+    gap: var(--space-lg);
+  }
+
+  .admin-auth--embedded .admin-auth__card {
+    justify-self: start;
   }
 }
 </style>

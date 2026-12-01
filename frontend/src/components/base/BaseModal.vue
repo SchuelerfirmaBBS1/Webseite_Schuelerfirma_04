@@ -8,14 +8,20 @@ import BaseIcon from './BaseIcon.vue'
  * Esc closes it, and the page behind becomes inert.
  * Open and close it with v-model:open.
  */
-withDefaults(
+const props = withDefaults(
   defineProps<{
     title: string
     /** Small label above the title */
     eyebrow?: string
-    size?: 'sm' | 'md'
+    /** sm 26rem (short confirmations), md 36rem (default), lg 44rem (forms with several actions) */
+    size?: 'sm' | 'md' | 'lg'
+    /**
+     * Only the × button (or an action) closes it, not Esc or a click on the backdrop.
+     * For content that must not get lost by accident, e.g. a password shown only once
+     */
+    persistent?: boolean
   }>(),
-  { size: 'md' },
+  { size: 'md', persistent: false },
 )
 
 const open = defineModel<boolean>('open', { default: false })
@@ -40,7 +46,12 @@ function onClose() {
 
 /** A click on the dialog element itself (not its content) is a click on the backdrop */
 function onClick(event: MouseEvent) {
-  if (event.target === dialog.value) open.value = false
+  if (event.target === dialog.value && !props.persistent) open.value = false
+}
+
+/** Esc fires `cancel` before `close`; a persistent modal stays open */
+function onCancel(event: Event) {
+  if (props.persistent) event.preventDefault()
 }
 </script>
 
@@ -48,9 +59,10 @@ function onClick(event: MouseEvent) {
   <dialog
     ref="dialog"
     class="base-modal"
-    :class="{ 'base-modal--sm': size === 'sm' }"
+    :class="{ 'base-modal--sm': size === 'sm', 'base-modal--lg': size === 'lg' }"
     :aria-labelledby="titleId"
     @close="onClose"
+    @cancel="onCancel"
     @click="onClick"
   >
     <div class="base-modal__panel">
@@ -89,6 +101,10 @@ function onClick(event: MouseEvent) {
 
 .base-modal--sm {
   width: min(100% - 2 * var(--space-sm), 26rem);
+}
+
+.base-modal--lg {
+  width: min(100% - 2 * var(--space-sm), 44rem);
 }
 
 .base-modal::backdrop {

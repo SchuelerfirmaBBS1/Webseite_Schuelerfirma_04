@@ -85,7 +85,7 @@ async function logout() {
 </script>
 
 <template>
-  <AdminAuthLayout title="Passwort" highlight="ändern.">
+  <AdminAuthLayout title="Passwort" highlight="ändern." eyebrow="Dein Konto" embedded>
     <template #lead>
       <p v-if="forced">
         Du hast dich mit einem vorläufigen Passwort angemeldet. Lege jetzt ein eigenes Passwort fest,
