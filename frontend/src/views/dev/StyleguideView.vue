@@ -799,13 +799,15 @@ function fakeSubmit() {
       <p class="note">
         Rundes Foto im weißen Passepartout, gegenläufig gedrehte Blob-Platte dahinter, leicht schräg,
         optional ein Label. Platte nur in Kernfarben. Liegen zwei Rahmen nebeneinander, abwechselnd
-        <code>tilt</code> left/right. Nie in Karten, Galerien oder Media + Text.
+        <code>tilt</code> left/right. Nie in Karten, Galerien oder Media + Text. Ohne
+        <code>src</code> zeigt der Rahmen einen weißen Kreis als Platzhalter (letztes Beispiel).
       </p>
       <div class="frame-grid">
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="blue" label="Print" label-tone="terracotta" />
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="terracotta" tilt="right" label="Handwerk" />
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="ink" label="Team" />
         <BaseFrame :src="samplePhoto" alt="Holzprodukte der Schülerfirma" plate="sage" tilt="right" />
+        <BaseFrame alt="Platzhalter, Foto folgt" plate="terracotta" />
       </div>
 
       <h3 class="sub-title">Ruhige Bilder: BaseImage offset, organic, plain (Media + Text, Galerien, Listen)</h3>

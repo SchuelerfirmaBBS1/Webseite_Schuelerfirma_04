@@ -22,6 +22,15 @@ describe('BaseFrame', () => {
     expect(wrapper.get('.base-frame__plate').attributes('aria-hidden')).toBe('true')
   })
 
+  it('shows a labelled white placeholder instead of a photo without src', () => {
+    const wrapper = mount(BaseFrame, { props: { alt: 'Pizzaschnecken' } })
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.get('.base-frame__img').attributes()).toMatchObject({
+      role: 'img',
+      'aria-label': 'Pizzaschnecken',
+    })
+  })
+
   it('applies plate, tilt and label options', () => {
     const wrapper = mount(BaseFrame, {
       props: { src: '/a.png', alt: '', plate: 'ink', tilt: 'right', label: 'Bite', labelTone: 'terracotta' },

@@ -6,10 +6,12 @@
  * Rules: only for the hero or image collages; never in cards, galleries or BaseMediaText
  * (use BaseImage there; in media-text with frame="blob" or frame="organic");
  * at most one plate colour per frame, from the core palette.
+ * Without `src` it shows a plain white circle as a placeholder until a photo exists.
  */
 withDefaults(
   defineProps<{
-    src: string
+    /** Photo URL; leave out for a white placeholder circle */
+    src?: string
     /** Describe what is shown; empty only for purely decorative photos */
     alt: string
     /** Colour of the plate behind the photo */
@@ -36,7 +38,14 @@ withDefaults(
     }"
   >
     <span class="base-frame__plate" aria-hidden="true"></span>
-    <img :src="src" :alt="alt" class="base-frame__img" loading="lazy" />
+    <img v-if="src" :src="src" :alt="alt" class="base-frame__img" loading="lazy" />
+    <!-- Same box as the photo (white background, passe-partout, round), just empty -->
+    <span
+      v-else
+      class="base-frame__img"
+      role="img"
+      :aria-label="alt || 'Bildplatzhalter'"
+    ></span>
     <figcaption v-if="label" class="base-frame__label" :class="{
         'base-frame__label--cream': labelTone === 'cream',
         'base-frame__label--terracotta': labelTone === 'terracotta',

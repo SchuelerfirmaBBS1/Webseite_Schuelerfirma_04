@@ -69,18 +69,20 @@ const recyclingSteps = [
         <!-- Collage like on the main front page, but larger: big round frame top left,
              smaller one overlapping its lower right, sticker top left, star top right -->
         <div class="hero__art enter enter--delay">
+          <!-- The graffiti is cut out on white and padded to a square, so it fits inside the
+               round frame in full; the keychain photo is a plain square crop, cut at the edges -->
           <BaseFrame
-            src="/images/artefakt/print-herz-anhaenger.jpg"
-            alt="Roter Herz-Schlüsselanhänger aus dem 3D-Drucker"
+            src="/images/artefakt/graffiti-print-bite.jpg"
+            alt="Schriftzug PRINT&BITE als orangefarbenes Graffiti, von Hand mit Marker gezeichnet"
             plate="blue"
             class="hero__frame-main"
           />
           <BaseFrame
-            src="/images/artefakt/handwerk-uebersicht-hoch.jpg"
-            alt="Holzprodukte der BBS II: Garderobe in Pinguinform, Regale und ein Tablett"
+            src="/images/artefakt/print-herz-anhaenger-reihe.jpg"
+            alt="Herz-Schlüsselanhänger aus dem 3D-Drucker in verschiedenen Farben"
             plate="terracotta"
             tilt="right"
-            label="Handwerk"
+            label="Print"
             label-tone="terracotta"
             class="hero__frame-side"
           />
@@ -120,8 +122,8 @@ const recyclingSteps = [
       <BaseMediaText>
         <template #media>
           <BaseImage
-            src="/images/artefakt/print-anhaenger-zusammengesteckt.jpg"
-            alt="Herz-Schlüsselanhänger aus dem 3D-Drucker, zwei Hälften zusammengesteckt"
+            src="/images/artefakt/print-anhaenger-haelften.jpg"
+            alt="Acht Hälften von Freundschafts-Schlüsselanhängern aus dem 3D-Drucker in Beige, Orange, Rosa und Rot, je zwei passen zusammen"
             frame="organic"
             ratio="1 / 1"
           />
@@ -166,7 +168,7 @@ const recyclingSteps = [
       <BaseMediaText reverse>
         <template #media>
           <BaseImage
-            src="/images/artefakt/handwerk-uebersicht.jpg"
+            src="/images/artefakt/handwerk-uebersicht-gross.jpg"
             alt="Holzprodukte der BBS II vor einer weißen Wand: Garderobe in Pinguinform, Regale und ein Tablett"
             frame="organic"
             ratio="4 / 3"
@@ -186,10 +188,29 @@ const recyclingSteps = [
     <!-- Bite: the one dark band of the page -->
     <BaseSection id="bite" tone="dark" class="anchor">
       <div class="bite">
-        <BaseHeading eyebrow="Bite" title="Pizzaschnecken und Brezeln" highlight="selbst gebacken." inverse>
-          <p>Die Pizzaschnecken backen wir selbst, dazu gibt es Brezeln. Probieren kannst du beides an unseren Ständen.</p>
-        </BaseHeading>
-        <BaseButton variant="accent" href="#termine" arrow>Nächste Termine ansehen</BaseButton>
+        <div class="bite__copy">
+          <!-- Placeholder copy: replace once the team has confirmed varieties and details -->
+          <BaseHeading eyebrow="Bite" title="Pizzaschnecken und Brezeln" highlight="selbst gebacken." inverse>
+            <p>
+              Unsere Pizzaschnecken machen wir komplett selbst: Teig ausrollen, belegen, aufrollen und
+              frisch backen. Es gibt sie in verschiedenen Sorten, zum Beispiel klassisch mit Käse und
+              Schinken oder vegetarisch.
+            </p>
+          </BaseHeading>
+          <p>
+            Dazu verkaufen wir Brezeln. Was es gerade gibt, wechselt von Stand zu Stand, also lohnt
+            sich das Vorbeischauen immer wieder.
+          </p>
+        </div>
+        <!-- BaseFrame outside the hero on purpose (user wish): one round frame fills the empty
+             right half of the dark band. Cut-out photo on white, blends into the passe-partout. -->
+        <BaseFrame
+          src="/images/artefakt/bite-pizzaschnecke.jpg"
+          alt="Selbst gebackene Pizzaschnecke mit Käse und Schinken"
+          plate="terracotta"
+          tilt="right"
+          class="bite__frame"
+        />
       </div>
     </BaseSection>
 
@@ -214,7 +235,7 @@ const recyclingSteps = [
       <BaseMediaText>
         <template #media>
           <BaseImage
-            src="/images/artefakt/team-ha26b.jpg"
+            src="/images/artefakt/team-ha26b-gross.jpg"
             alt="Die Klasse HA26B, das Team hinter PRINT&BITE, auf einer Wiese unter Bäumen"
             ratio="4 / 3"
           />
@@ -359,12 +380,34 @@ const recyclingSteps = [
   font-size: var(--text-sm);
 }
 
-/* Bite */
+/* Bite: text first, round frame below on phones, beside it on desktop */
 .bite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.bite__copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-lg);
+}
+
+.bite__frame {
+  justify-self: center;
+  max-width: 16rem;
+}
+
+@media (min-width: 64rem) {
+  .bite {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .bite__frame {
+    max-width: 20rem;
+  }
 }
 
 /* About us */
