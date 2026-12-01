@@ -28,6 +28,7 @@ import BaseFeatureList, { type FeatureItem } from '@/components/base/BaseFeature
 import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
+import BaseSlider from '@/components/base/BaseSlider.vue'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
   ArrowLeft,
@@ -140,6 +141,12 @@ const iconSet = [
 ]
 
 const logoAlt = 'PRINT&BITE – ein Schülerunternehmen der BBS I Lüneburg'
+
+// Slider demo: the one sample photo three times (the styleguide keeps a single committed photo)
+const sliderSamples = [1, 2, 3].map((n) => ({
+  src: samplePhoto,
+  alt: `Holzprodukte der Schülerfirma, Beispielbild ${n}`,
+}))
 
 const logoVariants = [
   {
@@ -818,6 +825,17 @@ function fakeSubmit() {
           <template #caption>3D-Druck</template>
         </BaseImage>
         <BaseImage alt="Platzhalter für ein Produktfoto" frame="plain" ratio="1 / 1" />
+      </div>
+
+      <h3 class="sub-title">Bilder-Slider: BaseSlider (Media + Text)</h3>
+      <p class="note">
+        Mehrere Bilder an einer Stelle, eins sichtbar. Runde Pfeile links und rechts, am Ende geht es
+        von vorn los; auf dem Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
+        <code>plain</code>, alle Bilder im gleichen Seitenverhältnis. Jedes Bild braucht einen eigenen
+        Alt-Text, der Slider ein <code>label</code>.
+      </p>
+      <div class="slider-demo">
+        <BaseSlider :images="sliderSamples" label="Beispiel-Slider" ratio="4 / 3" />
       </div>
     </BaseSection>
 
@@ -1527,6 +1545,10 @@ code {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
   gap: var(--space-xl);
+}
+
+.slider-demo {
+  max-width: 28rem;
 }
 
 .frame-grid {

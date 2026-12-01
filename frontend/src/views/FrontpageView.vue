@@ -21,6 +21,7 @@ import BaseInfoCard from '@/components/base/BaseInfoCard.vue'
 import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
+import BaseSlider, { type SliderImage } from '@/components/base/BaseSlider.vue'
 import BaseTag from '@/components/base/BaseTag.vue'
 import { events } from '@/data/events'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
@@ -30,6 +31,45 @@ const upcomingEvents = computed(() => getUpcomingEvents(events, new Date()))
 
 const nextEvent = computed(() => upcomingEvents.value[0])
 
+
+/** Print slider: cut-outs on white, padded to squares so all slides look alike */
+const printImages: SliderImage[] = [
+  {
+    src: '/images/artefakt/print-anhaenger-haelften.jpg',
+    alt: 'Acht Hälften von Freundschafts-Schlüsselanhängern aus dem 3D-Drucker in Beige, Orange, Rosa und Rot, je zwei passen zusammen',
+  },
+  {
+    src: '/images/artefakt/print-anhaenger-rot-paar.jpg',
+    alt: 'Zwei rote Anhänger-Hälften, eine mit erhabenem Herz, eine mit ausgeschnittenem Herz',
+  },
+  {
+    src: '/images/artefakt/print-herz-rosa-lila.jpg',
+    alt: 'Herz-Schlüsselanhänger aus einer rosa und einer lila Hälfte, zusammengesteckt',
+  },
+  {
+    src: '/images/artefakt/print-herzen-reihe.jpg',
+    alt: 'Vier Herz-Schlüsselanhänger nebeneinander in Beige, Rosa, Orange und Rot',
+  },
+  {
+    src: '/images/artefakt/print-anhaenger-gruen-eckig.jpg',
+    alt: 'Grüner eckiger Anhänger aus dem 3D-Drucker mit Karabiner',
+  },
+  {
+    src: '/images/artefakt/print-anhaenger-gruen-rund.jpg',
+    alt: 'Grüner runder Anhänger aus dem 3D-Drucker mit Schlüsselring',
+  },
+]
+
+/** Handwerk slider: overview photo first, then single products cut out on white */
+const handwerkImages: SliderImage[] = [
+  {
+    src: '/images/artefakt/handwerk-uebersicht-gross.jpg',
+    alt: 'Holzprodukte der BBS II vor einer weißen Wand: Garderobe in Pinguinform, Regale und ein Tablett',
+  },
+  { src: '/images/artefakt/handwerk-pinguin.jpg', alt: 'Garderobe aus Holz in Pinguinform mit Holzhaken' },
+  { src: '/images/artefakt/handwerk-koffer.jpg', alt: 'Aufgeklappter Holzkoffer mit Griff' },
+  { src: '/images/artefakt/handwerk-regal.jpg', alt: 'Kleines Wandregal aus Holz mit zwei Ablagen' },
+]
 
 const recyclingSteps = [
   { title: 'Sammeln', text: 'Fehldrucke und Kunststoffreste aus dem 3D-Druck werden gesammelt.' },
@@ -122,12 +162,7 @@ const recyclingSteps = [
     <BaseSection id="print" tone="cream" class="anchor">
       <BaseMediaText>
         <template #media>
-          <BaseImage
-            src="/images/artefakt/print-anhaenger-haelften.jpg"
-            alt="Acht Hälften von Freundschafts-Schlüsselanhängern aus dem 3D-Drucker in Beige, Orange, Rosa und Rot, je zwei passen zusammen"
-            frame="organic"
-            ratio="1 / 1"
-          />
+          <BaseSlider :images="printImages" label="Schlüsselanhänger aus dem 3D-Drucker" ratio="1 / 1" />
         </template>
 
         <BaseHeading eyebrow="Print" title="Schlüsselanhänger aus dem 3D-Drucker">
@@ -168,12 +203,7 @@ const recyclingSteps = [
     <BaseSection id="handwerk" tone="light" class="anchor">
       <BaseMediaText reverse>
         <template #media>
-          <BaseImage
-            src="/images/artefakt/handwerk-uebersicht-gross.jpg"
-            alt="Holzprodukte der BBS II vor einer weißen Wand: Garderobe in Pinguinform, Regale und ein Tablett"
-            frame="organic"
-            ratio="4 / 3"
-          />
+          <BaseSlider :images="handwerkImages" label="Holzprodukte aus der BBS II" ratio="4 / 3" />
         </template>
 
         <BaseHeading eyebrow="Handwerk" title="Holzprodukte aus der BBS&nbsp;II">
@@ -188,31 +218,34 @@ const recyclingSteps = [
 
     <!-- Bite: the one dark band of the page -->
     <BaseSection id="bite" tone="dark" class="anchor">
-      <div class="bite">
-        <div class="bite__copy">
-          <!-- Placeholder copy: replace once the team has confirmed varieties and details -->
-          <BaseHeading eyebrow="Bite" title="Pizzaschnecken und Brezeln" highlight="selbst gebacken." inverse>
-            <p>
-              Unsere Pizzaschnecken machen wir komplett selbst: Teig ausrollen, belegen, aufrollen und
-              frisch backen. Es gibt sie in verschiedenen Sorten, zum Beispiel klassisch mit Käse und
-              Schinken oder vegetarisch.
-            </p>
-          </BaseHeading>
+      <!-- Same media + text layout as Print and Handwerk, image left, so the three product
+           sections alternate left / right / left -->
+      <BaseMediaText>
+        <template #media>
+          <!-- BaseFrame inside media-text on purpose (user wish): the round frame suits the
+               cut-out pizza snail better than a calm photo frame. Photo on white blends into
+               the passe-partout. -->
+          <BaseFrame
+            src="/images/artefakt/bite-pizzaschnecke.jpg"
+            alt="Selbst gebackene Pizzaschnecke mit Käse und Schinken"
+            plate="terracotta"
+            class="bite__frame"
+          />
+        </template>
+
+        <!-- Placeholder copy: replace once the team has confirmed varieties and details -->
+        <BaseHeading eyebrow="Bite" title="Pizzaschnecken und Brezeln" highlight="selbst gebacken." inverse>
           <p>
-            Dazu verkaufen wir Brezeln. Was es gerade gibt, wechselt von Stand zu Stand, also lohnt
-            sich das Vorbeischauen immer wieder.
+            Unsere Pizzaschnecken machen wir komplett selbst: Teig ausrollen, belegen, aufrollen und
+            frisch backen. Es gibt sie in verschiedenen Sorten, zum Beispiel klassisch mit Käse und
+            Schinken oder vegetarisch.
           </p>
-        </div>
-        <!-- BaseFrame outside the hero on purpose (user wish): one round frame fills the empty
-             right half of the dark band. Cut-out photo on white, blends into the passe-partout. -->
-        <BaseFrame
-          src="/images/artefakt/bite-pizzaschnecke.jpg"
-          alt="Selbst gebackene Pizzaschnecke mit Käse und Schinken"
-          plate="terracotta"
-          tilt="right"
-          class="bite__frame"
-        />
-      </div>
+        </BaseHeading>
+        <p>
+          Dazu verkaufen wir Brezeln. Was es gerade gibt, wechselt von Stand zu Stand, also lohnt
+          sich das Vorbeischauen immer wieder.
+        </p>
+      </BaseMediaText>
     </BaseSection>
 
     <!-- Upcoming events as a list with large dates -->
@@ -381,34 +414,11 @@ const recyclingSteps = [
   font-size: var(--text-sm);
 }
 
-/* Bite: text first, round frame below on phones, beside it on desktop */
-.bite {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-xl);
-}
-
-.bite__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-lg);
-}
-
+/* Bite: the circle fills most of the media column, so it weighs about as much as the
+   photos in Print and Handwerk; the margin leaves room for the tilted plate */
 .bite__frame {
-  justify-self: center;
-  max-width: 16rem;
-}
-
-@media (min-width: 64rem) {
-  .bite {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .bite__frame {
-    max-width: 20rem;
-  }
+  max-width: 26rem;
+  margin: var(--space-sm) auto;
 }
 
 /* About us */
