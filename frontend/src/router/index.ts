@@ -20,12 +20,6 @@ const devRoutes: RouteRecordRaw[] = import.meta.env.DEV
         name: 'styleguide',
         component: () => import('../views/dev/StyleguideView.vue'),
       },
-      {
-        // Second front page design, only for comparing designs
-        path: '/startseite-2',
-        name: 'startseite-2',
-        component: () => import('../views/dev/FrontpageAltView.vue'),
-      },
     ]
   : []
 

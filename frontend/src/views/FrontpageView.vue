@@ -1,23 +1,26 @@
 <script setup lang="ts">
 /**
- * Front page, built only from the design system (tokens + Base components).
- * Sections: hero, products, sustainability (with quiz teaser), upcoming events, about us.
+ * Front page. Calm and readable: left-aligned text, short lines, one strong shape in the
+ * hero and quiet sections after it. Colours, fonts and Base components come from the
+ * design system; the composition is the page's own.
+ * Sections: hero, #produkte (three areas), #print, #handwerk, #bite, #termine, #ueber-uns.
+ * Header and footer link to #produkte and #ueber-uns, so keep those ids.
  */
 import { computed } from 'vue'
-import { CalendarDays } from '@lucide/vue'
+import { CalendarDays, Croissant, Hammer, Printer } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
-import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
 import BaseFrame from '@/components/base/BaseFrame.vue'
+import BaseSticker from '@/components/base/BaseSticker.vue'
+import BaseEventList from '@/components/base/BaseEventList.vue'
+import BaseCard from '@/components/base/BaseCard.vue'
+import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
 import BaseInfoCard from '@/components/base/BaseInfoCard.vue'
 import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
-import BaseEventList from '@/components/base/BaseEventList.vue'
-import BaseSticker from '@/components/base/BaseSticker.vue'
 import BaseTag from '@/components/base/BaseTag.vue'
 import { events } from '@/data/events'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
@@ -27,164 +30,197 @@ const upcomingEvents = computed(() => getUpcomingEvents(events, new Date()))
 
 const nextEvent = computed(() => upcomingEvents.value[0])
 
+
 const recyclingSteps = [
-  {
-    step: 'Schritt 1',
-    title: 'Reste sammeln',
-    text: 'Fehldrucke und andere Kunststoffreste aus dem 3D-Druck werden gesammelt.',
-  },
-  {
-    step: 'Schritt 2',
-    title: 'Zu Granulat aufbereiten',
-    text: 'Das Material wird sortiert und zerkleinert, damit es weiterverarbeitet werden kann.',
-  },
-  {
-    step: 'Schritt 3',
-    title: 'Neues Filament drucken',
-    text: 'Aus dem Granulat entsteht neues Filament, und daraus drucken wir unsere Produkte.',
-  },
+  { title: 'Sammeln', text: 'Fehldrucke und Kunststoffreste aus dem 3D-Druck werden gesammelt.' },
+  { title: 'Aufbereiten', text: 'Sortiert und zerkleinert wird daraus Granulat.' },
+  { title: 'Drucken', text: 'Aus dem Granulat entsteht neues Filament für unsere Anhänger.' },
 ]
 </script>
 
 <template>
-  <main class="home">
-    <!-- Hero -->
-    <BaseSection as="header" tone="cream" class="hero">
-      <div class="hero__grid">
+  <main class="alt">
+    <!-- Hero: text left, one large blob photo right (stacked on phones, text first) -->
+    <BaseSection as="header" tone="cream">
+      <div class="hero">
         <div class="hero__copy enter">
           <BaseHeading
             :level="1"
             eyebrow="Schülerunternehmen der BBS&nbsp;I Lüneburg"
-            title="3D-Druck, Holz und Snacks"
-            highlight="aus der Klasse HA26B."
+            title="Gedruckt, gebaut"
+            highlight="und gebacken."
           >
             <p>
-              Bei PRINT&amp;BITE drucken wir Schlüsselanhänger aus recyceltem Filament, verkaufen
-              Holzprodukte aus der BBS&nbsp;II und backen Pizzaschnecken. Alles gibt es an unseren
-              Verkaufsständen.
+              Die Klasse HA26B verkauft als PRINT&amp;BITE Schlüsselanhänger aus dem
+              3D&#8209;Drucker, Holzprodukte aus der BBS&nbsp;II und selbst gebackene Pizzaschnecken.
             </p>
           </BaseHeading>
 
+          <div class="hero__actions">
+            <BaseButton variant="primary" href="#termine" arrow>Nächsten Stand finden</BaseButton>
+            <BaseButton variant="secondary" href="#produkte">Bereiche ansehen</BaseButton>
+          </div>
+
           <BaseInfoCard v-if="nextEvent" as="p" label="Nächster Stand" :icon="CalendarDays">
             <time :datetime="nextEvent.iso">{{ nextEvent.label }}</time>
-            <template #detail>{{ nextEvent.name }}</template>
+            <template #detail>{{ nextEvent.name }}, {{ nextEvent.location }}</template>
           </BaseInfoCard>
-
-          <div class="hero__actions">
-            <BaseButton variant="primary" href="#produkte" arrow>Produkte ansehen</BaseButton>
-            <BaseButton variant="secondary" to="/termine">Termine ansehen</BaseButton>
-          </div>
         </div>
 
+        <!-- Collage like on the main front page, but larger: big round frame top left,
+             smaller one overlapping its lower right, sticker top left, star top right -->
         <div class="hero__art enter enter--delay">
+          <!-- The graffiti is cut out on white and padded to a square, so it fits inside the
+               round frame in full; the keychain photo is a plain square crop, cut at the edges -->
           <BaseFrame
-            src="/images/artefakt/print-anhaenger-zusammengesteckt.jpg"
-            alt="Herz-Schlüsselanhänger aus dem 3D-Drucker, zwei Hälften zusammengesteckt"
+            src="/images/artefakt/graffiti-print-bite.jpg"
+            alt="Schriftzug PRINT&BITE als orangefarbenes Graffiti, von Hand mit Marker gezeichnet"
             plate="blue"
-            label="Print"
-            label-tone="terracotta"
             class="hero__frame-main"
           />
           <BaseFrame
-            src="/images/artefakt/handwerk-uebersicht-hoch.jpg"
-            alt="Holzprodukte der BBS II: Garderobe in Pinguinform, Regale und ein Tablett"
+            src="/images/artefakt/print-herz-anhaenger-reihe.jpg"
+            alt="Herz-Schlüsselanhänger aus dem 3D-Drucker in verschiedenen Farben"
             plate="terracotta"
             tilt="right"
+            label="Print"
+            label-tone="terracotta"
             class="hero__frame-side"
           />
-          <BaseDecor kind="star" spin class="hero__star" />
+          <BaseDecor kind="star" spin size="lg" class="hero__star" />
           <BaseSticker tilt="right" class="hero__sticker">Aus recyceltem Filament</BaseSticker>
         </div>
       </div>
     </BaseSection>
 
-    <!-- Products -->
-    <BaseSection id="produkte" tone="light">
-      <BaseHeading eyebrow="Produkte" title="Gedruckt, gebaut" highlight="und frisch gebacken.">
-        <p>
-          PRINT&amp;BITE hat drei Bereiche: 3D-Druck, Handwerk aus Holz und Snacks. Kaufen kannst du
-          alles an unseren Verkaufsständen in der Schule und auf Veranstaltungen.
-        </p>
+    <!-- The three areas as cards with an icon on cream; each whole card jumps to its section -->
+    <BaseSection id="produkte" tone="light" class="anchor">
+      <BaseHeading eyebrow="Unser Stand" title="Drei Bereiche an einem Stand">
+        <p>Kaufen kannst du alles an unseren Verkaufsständen in der Schule und auf Veranstaltungen.</p>
       </BaseHeading>
 
-      <BaseCardGrid :columns="2" class="products">
-        <BaseCard tag="Print" title="Schlüsselanhänger aus dem 3D-Drucker">
-          <template #media>
-            <BaseImage
-              src="/images/artefakt/print-herz-anhaenger.jpg"
-              alt="Roter Herz-Schlüsselanhänger aus dem 3D-Drucker"
-              ratio="4 / 3"
-            />
-          </template>
-          <p>
-            Zum Beispiel Freundschaftsherzen zum Teilen. Gedruckt wird nur mit recyceltem Filament.
-          </p>
-        </BaseCard>
-
-        <BaseCard tag="Handwerk" title="Holzprodukte aus der BBS&nbsp;II">
-          <template #media>
-            <BaseImage
-              src="/images/artefakt/handwerk-uebersicht.jpg"
-              alt="Holzprodukte der BBS II vor einer weißen Wand"
-              ratio="4 / 3"
-            />
-          </template>
-          <p>Handgefertigt von der BBS&nbsp;II. Wir verkaufen sie in Kooperation an unseren Ständen.</p>
-        </BaseCard>
-
-        <BaseCard tag="Bite" title="Pizzaschnecken und Brezeln" class="products__bite">
-          <p>Die Pizzaschnecken backen wir selbst, dazu gibt es Brezeln für zwischendurch.</p>
-        </BaseCard>
-      </BaseCardGrid>
-    </BaseSection>
-
-    <!-- Sustainability -->
-    <BaseSection id="nachhaltigkeit" tone="cream">
-      <BaseHeading
-        eyebrow="Nachhaltigkeit"
-        title="Recyceltes Filament"
-        highlight="für jeden Druck."
-      >
-        <p>
-          Unsere Print-Produkte entstehen aus Kunststoff, der schon einmal benutzt wurde. Wie aus
-          Resten neues Filament wird, zeigt zum Beispiel die Recyclingfabrik in Braunschweig.
-        </p>
-      </BaseHeading>
-
-      <BaseCardGrid as="ol" class="steps">
-        <li v-for="item in recyclingSteps" :key="item.step">
-          <BaseCard :tag="item.step" :title="item.title">
-            <p>{{ item.text }}</p>
+      <BaseCardGrid as="ul" :columns="3" class="areas">
+        <li>
+          <BaseCard tag="Print" title="Schlüsselanhänger" href="#print" :icon="Printer">
+            <p>Aus dem 3D-Drucker, gedruckt mit recyceltem Filament.</p>
+          </BaseCard>
+        </li>
+        <li>
+          <BaseCard tag="Handwerk" title="Holzprodukte" href="#handwerk" :icon="Hammer">
+            <p>Aus der BBS&nbsp;II, verkauft in Kooperation an unseren Ständen.</p>
+          </BaseCard>
+        </li>
+        <li>
+          <BaseCard tag="Bite" title="Pizzaschnecken" href="#bite" :icon="Croissant">
+            <p>Selbst gebacken, für zwischendurch am Stand.</p>
           </BaseCard>
         </li>
       </BaseCardGrid>
+    </BaseSection>
 
-      <div class="sustainability__footer">
-        <BaseButton
-          variant="text"
-          href="https://www.recyclingfabrik.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          arrow
-        >
-          Recyclingfabrik ansehen
-        </BaseButton>
+    <!-- Print, with the recycling steps -->
+    <BaseSection id="print" tone="cream" class="anchor">
+      <BaseMediaText>
+        <template #media>
+          <BaseImage
+            src="/images/artefakt/print-anhaenger-haelften.jpg"
+            alt="Acht Hälften von Freundschafts-Schlüsselanhängern aus dem 3D-Drucker in Beige, Orange, Rosa und Rot, je zwei passen zusammen"
+            frame="organic"
+            ratio="1 / 1"
+          />
+        </template>
 
-        <p class="quiz-note">
-          <BaseTag tone="terracotta">Bald hier</BaseTag>
-          <span>Unser Quiz zu Plastik im Wasser: Teste, wie gut du dich auskennst.</span>
-        </p>
+        <BaseHeading eyebrow="Print" title="Schlüsselanhänger aus dem 3D-Drucker">
+          <p>
+            Zum Beispiel Freundschaftsherzen zum Teilen. Wir drucken nur mit recyceltem Filament, also
+            mit Kunststoff, der schon einmal benutzt wurde.
+          </p>
+        </BaseHeading>
+
+        <div class="steps">
+          <BaseHeading :level="3" title="So wird aus Resten neues Filament" />
+          <ol class="steps__list">
+            <li v-for="step in recyclingSteps" :key="step.title" class="steps__item">
+              <strong>{{ step.title }}:</strong> {{ step.text }}
+            </li>
+          </ol>
+        </div>
+
+        <div class="print__links">
+          <BaseButton
+            variant="text"
+            href="https://www.recyclingfabrik.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            arrow
+          >
+            Recyclingfabrik Braunschweig (neues Fenster)
+          </BaseButton>
+          <p class="quiz-note">
+            <BaseTag tone="terracotta">Bald hier</BaseTag>
+            <span>Unser Quiz zu Plastik im Wasser.</span>
+          </p>
+        </div>
+      </BaseMediaText>
+    </BaseSection>
+
+    <!-- Handwerk -->
+    <BaseSection id="handwerk" tone="light" class="anchor">
+      <BaseMediaText reverse>
+        <template #media>
+          <BaseImage
+            src="/images/artefakt/handwerk-uebersicht-gross.jpg"
+            alt="Holzprodukte der BBS II vor einer weißen Wand: Garderobe in Pinguinform, Regale und ein Tablett"
+            frame="organic"
+            ratio="4 / 3"
+          />
+        </template>
+
+        <BaseHeading eyebrow="Handwerk" title="Holzprodukte aus der BBS&nbsp;II">
+          <p>
+            Garderoben, Regale, Koffer und Tabletts fertigt die BBS&nbsp;II von Hand. Wir verkaufen sie
+            in Kooperation an unseren Ständen.
+          </p>
+        </BaseHeading>
+        <BaseTag tone="sage">Kooperation mit der BBS&nbsp;II</BaseTag>
+      </BaseMediaText>
+    </BaseSection>
+
+    <!-- Bite: the one dark band of the page -->
+    <BaseSection id="bite" tone="dark" class="anchor">
+      <div class="bite">
+        <div class="bite__copy">
+          <!-- Placeholder copy: replace once the team has confirmed varieties and details -->
+          <BaseHeading eyebrow="Bite" title="Pizzaschnecken und Brezeln" highlight="selbst gebacken." inverse>
+            <p>
+              Unsere Pizzaschnecken machen wir komplett selbst: Teig ausrollen, belegen, aufrollen und
+              frisch backen. Es gibt sie in verschiedenen Sorten, zum Beispiel klassisch mit Käse und
+              Schinken oder vegetarisch.
+            </p>
+          </BaseHeading>
+          <p>
+            Dazu verkaufen wir Brezeln. Was es gerade gibt, wechselt von Stand zu Stand, also lohnt
+            sich das Vorbeischauen immer wieder.
+          </p>
+        </div>
+        <!-- BaseFrame outside the hero on purpose (user wish): one round frame fills the empty
+             right half of the dark band. Cut-out photo on white, blends into the passe-partout. -->
+        <BaseFrame
+          src="/images/artefakt/bite-pizzaschnecke.jpg"
+          alt="Selbst gebackene Pizzaschnecke mit Käse und Schinken"
+          plate="terracotta"
+          tilt="right"
+          class="bite__frame"
+        />
       </div>
     </BaseSection>
 
-    <!-- Upcoming events -->
-    <BaseSection id="termine" tone="dark">
+    <!-- Upcoming events as a list with large dates -->
+    <BaseSection id="termine" tone="cream" class="anchor">
       <BaseSectionHead>
-        <BaseHeading eyebrow="Termine" title="Unsere nächsten Verkaufsstände" inverse>
-          <p>Hier triffst du PRINT&amp;BITE als Nächstes, mit allen drei Bereichen.</p>
-        </BaseHeading>
+        <BaseHeading eyebrow="Termine" title="Hier steht unser Stand als Nächstes" />
         <template #action>
-          <BaseButton variant="accent" to="/termine" arrow>Alle Termine ansehen</BaseButton>
+          <BaseButton variant="secondary" to="/termine" arrow>Alle Termine</BaseButton>
         </template>
       </BaseSectionHead>
 
@@ -195,30 +231,27 @@ const recyclingSteps = [
       </BaseEventList>
     </BaseSection>
 
-    <!-- About us (never dark: it is the last section before the footer) -->
-    <BaseSection id="ueber-uns" tone="light">
+    <!-- About us (last section, so never dark) -->
+    <BaseSection id="ueber-uns" tone="light" class="anchor">
       <BaseMediaText>
         <template #media>
           <BaseImage
-            src="/images/artefakt/team-ha26b.jpg"
+            src="/images/artefakt/team-ha26b-gross.jpg"
             alt="Die Klasse HA26B, das Team hinter PRINT&BITE, auf einer Wiese unter Bäumen"
             ratio="4 / 3"
           />
         </template>
 
-        <BaseHeading eyebrow="Über uns" title="Die Klasse HA26B" highlight="führt PRINT&amp;BITE.">
+        <BaseHeading eyebrow="Über uns" title="Die Klasse HA26B führt PRINT&amp;BITE">
           <p>
             Wir sind die einjährige Berufsfachschule Wirtschaft mit Schwerpunkt Handel und IT an der
-            BBS&nbsp;I Lüneburg. Wirtschaft lernen wir hier im eigenen Unternehmen: 3D-Druck, Backen,
-            Verkauf und Marketing liegen komplett in unserer Hand.
+            BBS&nbsp;I Lüneburg. Wirtschaft lernen wir hier im eigenen Unternehmen.
           </p>
         </BaseHeading>
-
-        <p>
-          Dabei kalkulieren wir Produkte, planen Verkaufsstände und übernehmen als Team echte
-          Verantwortung. Probiert unsere Produkte, wir freuen uns auf euch.
+        <p class="about__text">
+          3D-Druck, Backen, Verkauf und Marketing liegen komplett in unserer Hand. Dabei kalkulieren wir
+          Produkte, planen Stände und übernehmen als Team Verantwortung.
         </p>
-
         <BaseButton variant="primary" to="/kontakt" arrow>Kontakt aufnehmen</BaseButton>
       </BaseMediaText>
     </BaseSection>
@@ -226,10 +259,15 @@ const recyclingSteps = [
 </template>
 
 <style scoped>
-/* Hero: copy and collage stacked on phones, side by side from desktop */
-.hero__grid {
+/* The header is sticky, so jump targets keep a gap below it */
+.anchor {
+  scroll-margin-top: calc(var(--space-xl) * 2);
+}
+
+/* Hero */
+.hero {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: var(--space-xl);
 }
@@ -238,43 +276,45 @@ const recyclingSteps = [
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-md);
+  gap: var(--space-lg);
 }
 
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: var(--space-sm);
 }
 
-/* Collage: large round frame top left, smaller round frame overlapping its lower right */
+/* Bottom/right padding leaves room for the smaller frame overlapping the big one */
 .hero__art {
   position: relative;
   width: 100%;
-  max-width: 26rem;
+  max-width: 28rem;
   margin: 0 auto;
   padding: var(--space-md) var(--space-lg) var(--space-xl) 0;
 }
 
 .hero__frame-main {
-  width: 72%;
+  width: 74%;
 }
 
 .hero__frame-side {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 44%;
+  width: 42%;
 }
 
+/* Star in the free upper right corner; smaller on phones, where the collage is small */
 .hero__star {
   position: absolute;
   top: 0;
-  right: var(--space-md);
+  right: 0;
+  width: 4rem;
+  height: 4rem;
 }
 
-/* Inside the collage on phones; sticks out to the left once there is room */
+/* Stays inside the collage at every width, so it keeps clear of the headline */
 .hero__sticker {
   position: absolute;
   top: var(--space-lg);
@@ -282,37 +322,55 @@ const recyclingSteps = [
 }
 
 @media (min-width: 64rem) {
-  .hero__grid {
-    grid-template-columns: 1.1fr 1fr;
+  .hero {
+    /* Text column exactly as wide as the headline (stays on two lines), the photo gets the rest */
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-lg);
   }
 
+  /* Photo ends exactly on the right content edge, like every other block */
   .hero__art {
+    justify-self: end;
+    max-width: 40rem;
     margin-right: 0;
   }
 
-  .hero__sticker {
-    left: calc(var(--space-sm) * -1);
+  .hero__star {
+    width: 8rem;
+    height: 8rem;
   }
+
 }
 
-.products,
-.steps,
+.areas,
 .events {
   margin-top: var(--space-lg);
 }
 
-/* Bite spans the whole row below the two photo cards */
-.products__bite {
-  grid-column: 1 / -1;
+/* Print: recycling steps as a plain numbered list */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
 }
 
-/* Sustainability */
-.sustainability__footer {
+.steps__list {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-left: var(--space-md);
+}
+
+.steps__item::marker {
+  color: var(--color-blue);
+  font-weight: var(--weight-bold);
+}
+
+.print__links {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-md);
-  margin-top: var(--space-lg);
+  gap: var(--space-sm);
 }
 
 .quiz-note {
@@ -323,11 +381,38 @@ const recyclingSteps = [
   font-size: var(--text-sm);
 }
 
-@media (min-width: 48rem) {
-  .sustainability__footer {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+/* Bite: text first, round frame below on phones, beside it on desktop */
+.bite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.bite__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.bite__frame {
+  justify-self: center;
+  max-width: 16rem;
+}
+
+@media (min-width: 64rem) {
+  .bite {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+
+  .bite__frame {
+    max-width: 20rem;
+  }
+}
+
+/* About us */
+.about__text {
+  max-width: 36rem;
 }
 </style>
