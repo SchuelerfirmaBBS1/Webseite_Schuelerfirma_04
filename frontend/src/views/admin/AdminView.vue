@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import BaseButton from '@/components/base/BaseButton.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -28,6 +29,7 @@ async function logout() {
 
       <section class="admin-placeholder" aria-label="Verwaltung">
         <p>Platzhalter für die Verwaltung (Termine, Kontaktanfragen, Einstellungen).</p>
+        <BaseButton variant="text" :to="{ name: 'admin-change-password' }">Passwort ändern</BaseButton>
       </section>
     </div>
   </main>
@@ -60,7 +62,7 @@ async function logout() {
 }
 
 .admin-placeholder p {
-  margin: 0;
+  margin: 0 0 1rem;
 }
 
 @media (max-width: 700px) {

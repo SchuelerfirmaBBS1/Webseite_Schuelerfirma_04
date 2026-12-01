@@ -22,7 +22,7 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
           und gemeinsames Engagement.
         </p>
 
-        <BaseButton variant="secondary" size="sm" to="/admin/login" arrow class="footer-login">
+        <BaseButton variant="secondary" size="sm" to="/admin/login" class="footer-login">
           Team-Login
         </BaseButton>
       </div>
@@ -64,7 +64,6 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
             <BaseButton
               variant="text"
               size="sm"
-              arrow
               href="https://www.google.com/maps/dir/?api=1&destination=BBS+I+L%C3%BCneburg%2C+Spillbrunnenweg+1%2C+21337+L%C3%BCneburg"
               target="_blank"
               rel="noopener noreferrer"

@@ -61,27 +61,23 @@ describe('BaseButton', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it('shows the plain arrow for arrow and the curl arrow only for curl', () => {
-    expect(mountButton({ arrow: true }).find('.base-curl-arrow').exists()).toBe(false)
-    expect(mountButton({ arrow: true }).find('.base-button__arrow').exists()).toBe(true)
+  it('shows the curl arrow on secondary and text buttons', () => {
     expect(mountButton({ curl: true, variant: 'secondary' }).find('.base-curl-arrow').exists()).toBe(true)
     expect(mountButton({ curl: true, variant: 'text' }).find('.base-curl-arrow').exists()).toBe(true)
   })
 
-  it('falls back to the plain arrow on primary and accent, which already move on hover', () => {
+  it('shows no arrow at all on primary and accent, which already move on hover', () => {
     for (const variant of ['primary', 'accent'] as const) {
-      const wrapper = mountButton({ curl: true, variant })
-      expect(wrapper.find('.base-curl-arrow').exists()).toBe(false)
-      expect(wrapper.find('.base-button__arrow').exists()).toBe(true)
+      expect(mountButton({ curl: true, variant }).find('svg').exists()).toBe(false)
     }
   })
 
   it('marks the button busy and disabled while loading', () => {
-    const wrapper = mountButton({ loading: true, arrow: true })
+    const wrapper = mountButton({ loading: true, curl: true, variant: 'secondary' })
     const button = wrapper.get('button')
     expect(button.attributes('aria-busy')).toBe('true')
     expect(button.attributes('disabled')).toBeDefined()
-    expect(wrapper.find('.base-button__arrow').exists()).toBe(false)
+    expect(wrapper.find('.base-curl-arrow').exists()).toBe(false)
   })
 
   it('uses the given native type, e.g. for submit buttons', () => {

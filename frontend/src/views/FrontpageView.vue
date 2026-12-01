@@ -96,7 +96,7 @@ const recyclingSteps = [
           </BaseHeading>
 
           <div class="hero__actions">
-            <BaseButton variant="primary" href="#termine" arrow>Nächsten Stand finden</BaseButton>
+            <BaseButton variant="primary" href="#termine">Nächsten Stand finden</BaseButton>
             <BaseButton variant="secondary" href="#produkte">Bereiche ansehen</BaseButton>
           </div>
 
@@ -299,7 +299,7 @@ const recyclingSteps = [
           3D-Druck, Backen, Verkauf und Marketing liegen komplett in unserer Hand. Dabei kalkulieren wir
           Produkte, planen Stände und übernehmen als Team Verantwortung.
         </p>
-        <BaseButton variant="primary" to="/kontakt" arrow>Kontakt aufnehmen</BaseButton>
+        <BaseButton variant="primary" to="/kontakt">Kontakt aufnehmen</BaseButton>
       </BaseMediaText>
     </BaseSection>
   </main>

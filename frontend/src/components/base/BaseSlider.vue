@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ArrowLeft, ArrowRight } from '@lucide/vue'
+import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import BaseIcon from './BaseIcon.vue'
 import BaseImage from './BaseImage.vue'
 
@@ -12,7 +12,7 @@ export interface SliderImage {
 
 /**
  * Image slider for media-text blocks: one image at a time in the usual BaseImage frame,
- * round arrow buttons on the left and right edge. The track is a native horizontal
+ * round buttons with chevrons (< >) on the left and right edge. The track is a native horizontal
  * scroller with snap points, so touch swipe and trackpads work without extra code.
  * Endless: a copy of the last image sits before the first and a copy of the first after
  * the last. When scrolling comes to rest on a copy, the track jumps without animation to the
@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
         aria-label="Vorheriges Bild"
         @click="go(-1)"
       >
-        <BaseIcon :icon="ArrowLeft" />
+        <BaseIcon :icon="ChevronLeft" />
       </button>
       <button
         type="button"
@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
         aria-label="Nächstes Bild"
         @click="go(1)"
       >
-        <BaseIcon :icon="ArrowRight" />
+        <BaseIcon :icon="ChevronRight" />
       </button>
       <p class="sr-only" aria-live="polite">Bild {{ current + 1 }} von {{ count }}</p>
     </template>

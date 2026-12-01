@@ -37,7 +37,7 @@ withDefaults(
         <BaseIconBadge :icon="item.icon" tone="cream" shape="blob" size="lg" />
         <component :is="`h${level}`" class="base-feature-list__title">{{ item.title }}</component>
         <p>{{ item.text }}</p>
-        <BaseButton v-if="item.href && item.linkLabel" variant="text" size="sm" :href="item.href" arrow>
+        <BaseButton v-if="item.href && item.linkLabel" variant="text" size="sm" :href="item.href">
           {{ item.linkLabel }}
         </BaseButton>
       </li>

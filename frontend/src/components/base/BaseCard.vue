@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import { ArrowRight, type LucideIcon } from '@lucide/vue'
-import BaseIcon from './BaseIcon.vue'
+import type { LucideIcon } from '@lucide/vue'
 import BaseIconBadge from './BaseIconBadge.vue'
 
 /**
@@ -10,7 +9,8 @@ import BaseIconBadge from './BaseIconBadge.vue'
  * and an optional footer (slot `footer`, e.g. a tag).
  * With `to` or `href` the whole card is one link: the title is the link text and its hit
  * area is stretched over the card, so screen readers hear one clear link. Then the card
- * lifts on hover, the photo zooms slightly and an arrow follows the title. Never put another
+ * lifts on hover and the photo zooms slightly (no arrow: user rule, arrows only as the curl
+ * arrow on standalone buttons). Never put another
  * link or button inside a linked card.
  * Without a photo, `icon` shows a blue icon badge on a cream area in the media place,
  * so cards with and without photos keep the same shape.
@@ -57,7 +57,7 @@ const link = computed(() => {
       <p v-if="tag" class="base-card__tag">{{ tag }}</p>
       <component :is="`h${level}`" class="base-card__title">
         <component :is="link.is" v-if="link" v-bind="link.attrs" class="base-card__link">
-          {{ title }}<BaseIcon :icon="ArrowRight" class="base-card__arrow" />
+          {{ title }}
         </component>
         <template v-else>{{ title }}</template>
       </component>
@@ -129,22 +129,11 @@ const link = computed(() => {
   box-shadow: var(--focus-ring);
 }
 
-.base-card__arrow {
-  display: inline-block;
-  margin-left: var(--space-xs);
-  vertical-align: middle;
-  transition: transform var(--duration-normal) var(--ease-out);
-}
-
 .base-card__media :deep(img) {
   transition: transform var(--duration-normal) var(--ease-out);
 }
 
 @media (hover: hover) {
-  .base-card--link:hover .base-card__arrow {
-    transform: translateX(var(--space-xs));
-  }
-
   .base-card--link:hover .base-card__media :deep(img) {
     transform: scale(1.03);
   }

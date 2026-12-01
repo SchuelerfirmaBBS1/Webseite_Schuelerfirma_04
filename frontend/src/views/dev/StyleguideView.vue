@@ -11,6 +11,7 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import BaseTextarea from '@/components/base/BaseTextarea.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
@@ -32,9 +33,12 @@ import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   ArrowUpRight,
   CalendarDays,
   Check,
+  CircleAlert,
   Clock,
   Croissant,
   Hammer,
@@ -117,14 +121,17 @@ const spacing = [
 
 // The agreed icon set: pick new icons on lucide.dev and add them here first
 const iconSet = [
-  { icon: ArrowRight, name: 'ArrowRight', use: 'Weiter, Buttons' },
+  { icon: ArrowRight, name: 'ArrowRight', use: 'Weiter (nur in Texten, nicht an Buttons oder Karten)' },
   { icon: ArrowLeft, name: 'ArrowLeft', use: 'Zurück' },
+  { icon: ChevronLeft, name: 'ChevronLeft', use: 'Slider: vorheriges Bild' },
+  { icon: ChevronRight, name: 'ChevronRight', use: 'Slider: nächstes Bild' },
   { icon: ArrowUpRight, name: 'ArrowUpRight', use: 'Externer Link' },
   { icon: X, name: 'X', use: 'Schließen' },
   { icon: Menu, name: 'Menu', use: 'Menü (mobil)' },
   { icon: Search, name: 'Search', use: 'Suche' },
   { icon: Check, name: 'Check', use: 'Erledigt, Auswahl' },
   { icon: Info, name: 'Info', use: 'Hinweis' },
+  { icon: CircleAlert, name: 'CircleAlert', use: 'Fehlermeldung (BaseNotice)' },
   { icon: Mail, name: 'Mail', use: 'E-Mail, Kontakt' },
   { icon: Phone, name: 'Phone', use: 'Telefon' },
   { icon: MapPin, name: 'MapPin', use: 'Ort, Anfahrt' },
@@ -516,8 +523,8 @@ function fakeSubmit() {
           <strong>Nur Lucide über <code>BaseIcon</code>:</strong> keine anderen Icon-Sets, keine
           eigenen SVG-Icons, keine Emojis und keine Unicode-Zeichen (→ ↗ × ✉). Ausnahmen: Schnecke und Salz
           sind Deko (<code>BaseDecor</code>), keine Icons; einzelne Links dürfen unseren
-          Kringel-Pfeil tragen (<code>BaseButton curl</code>, Regeln siehe Buttons). Sonst, und immer in
-          Header, Footer, Karten und Slidern, der Lucide-Pfeil.
+          Kringel-Pfeil tragen (<code>BaseButton curl</code>, Regeln siehe Buttons); andere Buttons und Karten
+          haben keinen Pfeil, Slider blättern mit Chevrons.
         </li>
         <li>
           <strong>Fester Satz:</strong> Neue Icons auf <code>lucide.dev</code> aussuchen und zuerst hier
@@ -670,10 +677,10 @@ function fakeSubmit() {
       </BaseHeading>
       <div class="demo-rows">
         <div class="demo-row">
-          <BaseButton variant="primary" arrow>Primary</BaseButton>
-          <BaseButton variant="accent" arrow>Accent</BaseButton>
+          <BaseButton variant="primary">Primary</BaseButton>
+          <BaseButton variant="accent">Accent</BaseButton>
           <BaseButton variant="secondary">Secondary</BaseButton>
-          <BaseButton variant="text" arrow>Text-Link</BaseButton>
+          <BaseButton variant="text" curl>Text-Link</BaseButton>
         </div>
         <div class="demo-row">
           <BaseButton variant="primary" size="sm">Primary sm</BaseButton>
@@ -683,20 +690,20 @@ function fakeSubmit() {
         <div class="demo-row">
           <BaseButton variant="primary" disabled>Deaktiviert</BaseButton>
           <BaseButton variant="primary" loading>Wird gesendet</BaseButton>
-          <BaseButton variant="secondary" to="/termine" arrow>Als Router-Link</BaseButton>
+          <BaseButton variant="secondary" to="/termine" curl>Als Router-Link</BaseButton>
         </div>
         <div class="demo-row demo-row--dark">
-          <BaseButton variant="primary" arrow>Primary</BaseButton>
-          <BaseButton variant="accent" arrow>Accent</BaseButton>
+          <BaseButton variant="primary">Primary</BaseButton>
+          <BaseButton variant="accent">Accent</BaseButton>
           <BaseButton variant="secondary">Secondary</BaseButton>
-          <BaseButton variant="text" arrow>Text-Link</BaseButton>
+          <BaseButton variant="text" curl>Text-Link</BaseButton>
           <span class="note">Auf dunklen Flächen (Header, Footer, <code>tone="dark"</code>)</span>
         </div>
       </div>
 
       <h3 id="kringelpfeil" class="sub-title">Kringel-Pfeil: BaseButton curl</h3>
       <p class="note">
-        Unser eigener Pfeil, eingeschaltet mit <code>curl</code> statt <code>arrow</code>: in Ruhe wie eine
+        Der einzige Pfeil an Buttons, eingeschaltet mit <code>curl</code>: in Ruhe wie eine
         Pizzaschnecke eingerollt. Beim Hover oder Fokus zieht er sich wie ein Maßband lang: Die Schnecke
         bleibt stehen und wird kleiner, die Linie läuft gerade nach rechts heraus, nichts schwingt herum.
         Auf Touch-Geräten passiert das einmal, sobald er ins Bild kommt; bei reduzierter Bewegung springt
@@ -709,17 +716,17 @@ function fakeSubmit() {
           bekommen beide den normalen Pfeil.
         </li>
         <li>
-          <strong>Nur ohne eigenen Hover-Effekt:</strong> an Secondary-Buttons und Textlinks.
-          Primary und Accent drücken sich beim Hover schon ein, zwei Bewegungen sind zu viel; dort zeigt
-          <code>curl</code> automatisch den normalen Pfeil.
+          <strong>Buttons haben sonst keinen Pfeil:</strong> entweder Kringel-Pfeil oder gar keiner.
+          Primary und Accent drücken sich beim Hover schon ein und bekommen nie einen Pfeil
+          (<code>curl</code> wird dort ignoriert); Secondary-Buttons und Textlinks nur, wenn sie allein
+          stehen.
         </li>
         <li>
-          <strong>Nie in Header und Footer:</strong> dort bleibt es beim normalen Pfeil
-          (<code>arrow</code>).
+          <strong>Nie in Header und Footer:</strong> dort haben Buttons und Links keinen Pfeil.
         </li>
         <li>
-          <strong>Nie auf Karten und nie in Bilder-Slidern:</strong> <code>BaseCard</code> und die
-          Pfeile von <code>BaseSlider</code> behalten den normalen Lucide-Pfeil. Ein Kringel ohne Text
+          <strong>Nie auf Karten und nie in Bilder-Slidern:</strong> Karten haben gar keinen Pfeil,
+          <code>BaseSlider</code> blättert mit Chevrons (&lt; &gt;). Ein Kringel ohne Text
           liest sich nicht als „weiter“.
         </li>
         <li>
@@ -730,7 +737,7 @@ function fakeSubmit() {
         <div class="demo-row">
           <BaseButton variant="secondary" curl>Alle Termine</BaseButton>
           <BaseButton variant="text" curl>Recyclingfabrik Braunschweig</BaseButton>
-          <BaseButton variant="primary" curl>Primary: normaler Pfeil</BaseButton>
+          <BaseButton variant="primary" curl>Primary: kein Pfeil</BaseButton>
         </div>
         <div class="demo-row demo-row--dark">
           <BaseButton variant="secondary" curl>Alle Termine</BaseButton>
@@ -748,6 +755,11 @@ function fakeSubmit() {
               <code>BaseField</code> liefert Label, Hinweis und Fehler und verknüpft sie automatisch mit
               <code>BaseInput</code>, <code>BaseTextarea</code> oder <code>BaseSelect</code>.
               <code>BaseCheckbox</code> für Einwilligungen.
+            </p>
+            <p>
+              <code>BaseNotice</code> ist die Meldung für ein ganzes Formular (z. B. „Anmeldung zurzeit nicht
+              möglich“), <code>tone</code> info oder error. Fehler an einem einzelnen Feld gehören in
+              <code>BaseField error</code>.
             </p>
           </BaseHeading>
         </template>
@@ -770,7 +782,9 @@ function fakeSubmit() {
           <BaseCheckbox v-model="form.consent" required>
             Ich bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage gespeichert werden.
           </BaseCheckbox>
-          <BaseButton type="submit" variant="primary" arrow :loading="submitting" class="demo-form__submit">
+          <BaseNotice>Passwort geändert. Bitte melde dich mit dem neuen Passwort an.</BaseNotice>
+          <BaseNotice tone="error">Anmeldung zurzeit nicht möglich. Bitte später erneut versuchen.</BaseNotice>
+          <BaseButton type="submit" variant="primary" :loading="submitting" class="demo-form__submit">
             Absenden
           </BaseButton>
         </form>
@@ -903,7 +917,7 @@ function fakeSubmit() {
             zusätzlich auf einen <code>BaseBlob</code> legen: zwei Umrisse übereinander passen nie genau.
           </p>
         </BaseHeading>
-        <BaseButton variant="primary" arrow to="/">Zu den Produkten</BaseButton>
+        <BaseButton variant="primary" to="/">Zu den Produkten</BaseButton>
       </BaseMediaText>
     </BaseSection>
 
@@ -954,7 +968,7 @@ function fakeSubmit() {
       </BaseCardGrid>
       <p class="note">
         Mit <code>href</code> oder <code>to</code> ist die ganze Karte ein Link: Der Titel ist der Linktext,
-        die Karte hebt sich beim Hover, das Foto zoomt leicht und ein Pfeil folgt dem Titel. In einer
+        die Karte hebt sich beim Hover und das Foto zoomt leicht (kein Pfeil). In einer
         verlinkten Karte steht kein weiterer Link oder Button. Fehlt ein Foto, hält eine Creme-Fläche mit
         <code>BaseIconBadge</code> die Karten gleich hoch: dafür die Prop <code>icon</code> nutzen. Mehrere Karten
         stehen immer in <code>BaseCardGrid</code> (<code>columns</code> auto/2/3, <code>as</code> div/ul/ol): auf dem
@@ -1007,7 +1021,7 @@ function fakeSubmit() {
       <BaseSectionHead>
         <BaseHeading eyebrow="Termine" title="Kopf mit Aktion" :level="3" />
         <template #action>
-          <BaseButton variant="secondary" to="/termine" arrow>Alle Termine</BaseButton>
+          <BaseButton variant="secondary" to="/termine" curl>Alle Termine</BaseButton>
         </template>
       </BaseSectionHead>
       <p class="note">
@@ -1047,7 +1061,7 @@ function fakeSubmit() {
           </p>
         </BaseHeading>
         <div class="demo-row">
-          <BaseButton variant="accent" arrow to="/kontakt">Kontakt aufnehmen</BaseButton>
+          <BaseButton variant="accent" to="/kontakt">Kontakt aufnehmen</BaseButton>
           <BaseSticker tone="cream" tilt="right">Kommt vorbei!</BaseSticker>
         </div>
         <BaseDecor kind="swirl" class="dark-demo__rays" />

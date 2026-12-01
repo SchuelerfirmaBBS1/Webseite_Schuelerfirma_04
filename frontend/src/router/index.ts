@@ -58,6 +58,12 @@ const router = createRouter({
       component: () => import('../views/admin/AdminView.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/admin/passwort-aendern',
+      name: 'admin-change-password',
+      component: () => import('../views/admin/ChangePasswordView.vue'),
+      meta: { requiresAuth: true },
+    },
     ...devRoutes,
   ],
 })
@@ -78,6 +84,10 @@ router.beforeEach(async (to) => {
 
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
     return { name: 'admin-login', query: { redirect: to.fullPath } }
+  }
+  // A temporary password must be changed first; the backend answers 403 to everything else anyway
+  if (to.meta.requiresAuth && auth.mustChangePassword && to.name !== 'admin-change-password') {
+    return { name: 'admin-change-password' }
   }
   if (to.name === 'admin-login' && auth.isLoggedIn) {
     return { name: 'admin' }

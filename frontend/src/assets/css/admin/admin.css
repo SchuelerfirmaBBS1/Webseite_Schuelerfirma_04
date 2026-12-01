@@ -1,4 +1,5 @@
-/* Shared styles for the admin pages, following the look of the public subpages (Termine, Archiv) */
+/* Old styles of the admin overview (AdminView), following the look of the public subpages (Termine, Archiv).
+   Login and change password are on the design system; migrate AdminView, then delete this file. */
 .admin-page {
   --navy: #202d43;
   --navy-hover: #394b64;
@@ -48,81 +49,7 @@
   line-height: 1.8;
 }
 
-/* Form fields */
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.form-group label {
-  color: var(--navy);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.form-group input {
-  width: 100%;
-  min-height: 48px;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0;
-  outline: none;
-  background: #ffffff;
-  color: var(--navy);
-  font: inherit;
-  font-size: 0.85rem;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.form-group input:focus-visible {
-  border-color: #858b70;
-  box-shadow: 0 0 0 2px rgb(133 139 112 / 25%);
-}
-
-.form-error {
-  margin: 0;
-  padding: 0.8rem 1rem;
-  border-left: 3px solid var(--error);
-  background: #f7ebe8;
-  color: var(--error);
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
 /* Buttons */
-.submit-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  align-self: flex-start;
-  min-width: 210px;
-  padding: 1rem 1.3rem;
-  border: 1px solid var(--navy);
-  background: var(--navy);
-  color: #ffffff;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    gap 0.2s ease;
-}
-
-.submit-button:hover:not(:disabled) {
-  gap: 2.5rem;
-  background: var(--navy-hover);
-}
-
-.submit-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
 .secondary-button {
   padding: 0.85rem 1.3rem;
   border: 1px solid var(--navy);
@@ -142,7 +69,6 @@
   color: #ffffff;
 }
 
-.submit-button:focus-visible,
 .secondary-button:focus-visible {
   outline: 2px solid #d9a477;
   outline-offset: 3px;
@@ -155,8 +81,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .form-group input,
-  .submit-button,
   .secondary-button {
     transition: none;
   }

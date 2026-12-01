@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import { ArrowRight } from '@lucide/vue'
 import BaseCurlArrow from './BaseCurlArrow.vue'
-import BaseIcon from './BaseIcon.vue'
 
 /**
  * The one button of the site. Renders a RouterLink (`to`), a plain link (`href`)
@@ -23,12 +21,10 @@ const props = withDefaults(
     disabled?: boolean
     /** Shows a busy state and blocks clicks, e.g. while a form submits */
     loading?: boolean
-    /** Show the plain trailing arrow (Lucide) */
-    arrow?: boolean
-    /** Show our curl arrow instead (rolled up like a pizza snail, stretches out on hover).
-     *  Sparingly: only on a link that stands alone, never in header or footer, never on cards
-     *  or sliders. Only for secondary and text buttons: primary/accent already press in on
-     *  hover, two motions at once is too much, so they always show the plain arrow. */
+    /** Show our curl arrow (rolled up like a pizza snail, stretches out on hover). The only
+     *  arrow a button can have; buttons without it have no arrow at all. Sparingly: only on a
+     *  link that stands alone, never in header or footer. Only for secondary and text buttons:
+     *  primary/accent already press in on hover, so they never show an arrow. */
     curl?: boolean
   }>(),
   {
@@ -37,7 +33,6 @@ const props = withDefaults(
     type: 'button',
     disabled: false,
     loading: false,
-    arrow: false,
     curl: false,
   },
 )
@@ -48,7 +43,7 @@ const inactive = computed(() => props.disabled || props.loading)
 const showCurl = computed(
   () => props.curl && !props.loading && (props.variant === 'secondary' || props.variant === 'text'),
 )
-const showArrow = computed(() => !showCurl.value && (props.arrow || props.curl) && !props.loading)
+
 
 // One element for all three cases; a disabled or loading link falls back to a disabled button
 const element = computed(() => {
@@ -80,7 +75,6 @@ const element = computed(() => {
     <span v-if="loading" class="base-button__spinner" aria-hidden="true"></span>
     <slot />
     <BaseCurlArrow v-if="showCurl" class="base-button__curl" />
-    <BaseIcon v-else-if="showArrow" :icon="ArrowRight" :size="size" class="base-button__arrow" />
   </component>
 </template>
 
@@ -197,16 +191,6 @@ const element = computed(() => {
   .base-button--text:hover {
     background-size: 100% 2px;
     color: inherit;
-  }
-}
-
-.base-button__arrow {
-  transition: transform var(--duration-normal) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .base-button:hover .base-button__arrow {
-    transform: translateX(4px);
   }
 }
 

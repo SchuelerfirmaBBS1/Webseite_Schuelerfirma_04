@@ -46,7 +46,7 @@ function toggleLanguage() {
           {{ t('navigation.about') }}
         </a>
 
-        <BaseButton variant="secondary" size="sm" to="/kontakt" arrow>
+        <BaseButton variant="secondary" size="sm" to="/kontakt">
           {{ t('navigation.contact') }}
         </BaseButton>
 
