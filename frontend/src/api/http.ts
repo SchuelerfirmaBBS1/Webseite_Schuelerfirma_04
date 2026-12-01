@@ -9,6 +9,15 @@ const CSRF_PROBLEM_TITLE = 'Sicherheitstoken fehlt oder ist ungültig'
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'TRACE'])
 
+/** Requests fail after this long instead of hanging (an unreachable backend can leave the connection open). */
+export const REQUEST_TIMEOUT_MS = 10_000
+
+/** The caller's abort signal (if any) combined with the request timeout. */
+function withTimeout(signal: AbortSignal | null | undefined): AbortSignal {
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+  return signal ? AbortSignal.any([signal, timeout]) : timeout
+}
+
 /** RFC 9457 problem details as the backend sends them (ValidationProblemDetails adds `errors`). */
 export interface ProblemDetails {
   title?: string
@@ -43,7 +52,7 @@ export function readCsrfToken(): string | null {
 
 /** Asks the backend for a new CSRF token; it arrives as the XSRF-TOKEN cookie. */
 export async function refreshCsrfToken(): Promise<void> {
-  const response = await fetch('/api/auth/csrf')
+  const response = await fetch('/api/auth/csrf', { signal: withTimeout(null) })
   if (!response.ok) {
     throw new Error(`Loading the CSRF token failed with status ${response.status}`)
   }
@@ -77,7 +86,7 @@ async function isCsrfRejection(response: Response): Promise<boolean> {
 }
 
 function send(path: string, init: ApiRequestInit, method: string): Promise<Response> {
-  const { json, headers: initHeaders, ...rest } = init
+  const { json, headers: initHeaders, signal, ...rest } = init
   const headers = new Headers(initHeaders)
 
   if (json !== undefined) {
@@ -94,6 +103,7 @@ function send(path: string, init: ApiRequestInit, method: string): Promise<Respo
     ...rest,
     method,
     headers,
+    signal: withTimeout(signal),
     body: json === undefined ? undefined : JSON.stringify(json),
   })
 }

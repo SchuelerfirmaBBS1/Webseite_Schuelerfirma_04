@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import router from '../index'
+import { useAuthStore } from '@/stores/auth'
 
 const me = {
   userId: 1,
@@ -32,10 +33,17 @@ describe('router', () => {
   })
 
   it('keeps the admin area behind requiresAuth', () => {
-    for (const name of ['admin', 'admin-change-password']) {
-      const route = router.getRoutes().find((candidate) => candidate.name === name)
-      expect(route?.meta.requiresAuth).toBe(true)
+    // resolve() merges the meta of parent routes, as the guard sees it
+    for (const path of ['/admin', '/admin/passwort-aendern']) {
+      expect(router.resolve(path).meta.requiresAuth).toBe(true)
     }
+  })
+
+  it('renders the dashboard inside the admin shell, login and password pages outside', () => {
+    expect(router.resolve('/admin').name).toBe('admin')
+    expect(router.resolve('/admin').meta.adminShell).toBe(true)
+    expect(router.resolve('/admin/login').meta.adminShell).toBeUndefined()
+    expect(router.resolve('/admin/passwort-aendern').meta.adminShell).toBeUndefined()
   })
 
   describe('guard', () => {
@@ -82,8 +90,20 @@ describe('router', () => {
       expect(router.currentRoute.value.name).toBe('admin-change-password')
     })
 
-    it('sends logged-in users away from the login page', async () => {
+    it('opens the login page without waiting for the session check', async () => {
+      // An unreachable backend can leave the request open; the navigation must not hang on it
+      const fetchMock = vi.fn().mockReturnValue(new Promise(() => {}))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await router.push('/admin/login')
+
+      expect(router.currentRoute.value.name).toBe('admin-login')
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('sends users known to be logged in away from the login page', async () => {
       mockMe(me)
+      await useAuthStore().loadUser()
 
       await router.push('/admin/login')
 

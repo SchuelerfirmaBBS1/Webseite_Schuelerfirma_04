@@ -126,6 +126,19 @@ describe('api/http', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('gives every request a timeout signal, so an unreachable backend cannot block forever', async () => {
+    setCsrfCookie('token-1')
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await apiFetch('/api/auth/me')
+    await apiFetch('/api/auth/logout', { method: 'POST' })
+
+    for (const call of fetchMock.mock.calls) {
+      expect((call[1] as RequestInit).signal).toBeInstanceOf(AbortSignal)
+    }
+  })
+
   it('reads Retry-After in seconds', () => {
     expect(retryAfterSeconds(new Response(null, { status: 429, headers: { 'Retry-After': '42' } }))).toBe(42)
     expect(retryAfterSeconds(new Response(null, { status: 429 }))).toBeNull()

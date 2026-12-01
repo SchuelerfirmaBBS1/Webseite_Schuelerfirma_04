@@ -8,6 +8,8 @@ import { useAuthStore } from '@/stores/auth'
 declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
+    /** Rendered inside the admin shell instead of the public header and footer */
+    adminShell?: boolean
   }
 }
 
@@ -53,10 +55,17 @@ const router = createRouter({
       component: () => import('../views/admin/LoginView.vue'),
     },
     {
+      // Admin shell; every management page is a child route (meta is inherited)
       path: '/admin',
-      name: 'admin',
-      component: () => import('../views/admin/AdminView.vue'),
-      meta: { requiresAuth: true },
+      component: () => import('../components/admin/AdminLayout.vue'),
+      meta: { requiresAuth: true, adminShell: true },
+      children: [
+        {
+          path: '',
+          name: 'admin',
+          component: () => import('../views/admin/AdminDashboardView.vue'),
+        },
+      ],
     },
     {
       path: '/admin/passwort-aendern',
@@ -72,13 +81,17 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
 
-  if (to.meta.requiresAuth || to.name === 'admin-login') {
-    if (!auth.loaded) {
-      try {
-        await auth.loadUser()
-      } catch {
-        // Backend unreachable: treat as logged out, the login page shows the error on submit
-      }
+  // The login page never waits for the session check: it opens at once and forwards
+  // already logged-in users itself once the check is done (LoginView)
+  if (to.name === 'admin-login') {
+    return auth.loaded && auth.isLoggedIn ? { name: 'admin' } : true
+  }
+
+  if (to.meta.requiresAuth && !auth.loaded) {
+    try {
+      await auth.loadUser()
+    } catch {
+      // Backend unreachable or timed out: treat as logged out, the login page shows the error on submit
     }
   }
 
@@ -88,9 +101,6 @@ router.beforeEach(async (to) => {
   // A temporary password must be changed first; the backend answers 403 to everything else anyway
   if (to.meta.requiresAuth && auth.mustChangePassword && to.name !== 'admin-change-password') {
     return { name: 'admin-change-password' }
-  }
-  if (to.name === 'admin-login' && auth.isLoggedIn) {
-    return { name: 'admin' }
   }
 })
 

@@ -97,6 +97,16 @@ describe('auth store', () => {
     expect(store.isLoggedIn).toBe(false)
   })
 
+  it('shares one /me request between parallel session checks', async () => {
+    const fetchMock = mockFetch(Response.json(me))
+    const store = useAuthStore()
+
+    await Promise.all([store.loadUser(), store.loadUser()])
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(store.isLoggedIn).toBe(true)
+  })
+
   it('clears the user on logout', async () => {
     mockFetch(Response.json(me), noContent())
     const store = useAuthStore()

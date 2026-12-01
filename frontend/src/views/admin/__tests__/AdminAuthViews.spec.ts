@@ -53,6 +53,11 @@ afterEach(() => {
 })
 
 describe('LoginView', () => {
+  beforeEach(() => {
+    // Session already checked and logged out, so mounting does not call /me
+    useAuthStore().loaded = true
+  })
+
   async function submitLogin(wrapper: Awaited<ReturnType<typeof mountView>>) {
     const [username, password] = wrapper.findAll('input')
     await username!.setValue('admin')
@@ -97,6 +102,26 @@ describe('LoginView', () => {
     await submitLogin(wrapper)
 
     expect(wrapper.find('[role="alert"]').text()).toContain('in 45 Sekunden')
+  })
+
+  it('checks the session on its own and forwards users who are still logged in', async () => {
+    useAuthStore().loaded = false
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json(me)))
+
+    await mountView(LoginView, '/admin/login?redirect=/admin/passwort-aendern')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('admin-change-password')
+  })
+
+  it('stays on the login page when the backend is unreachable', async () => {
+    useAuthStore().loaded = false
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+
+    await mountView(LoginView, '/admin/login')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('admin-login')
   })
 
   it('goes to the admin area after a successful login', async () => {

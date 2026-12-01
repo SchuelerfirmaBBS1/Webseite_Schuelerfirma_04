@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore, type LoginNotice } from '@/stores/auth'
 import type { LoginRequest } from '@/api/auth'
@@ -36,6 +36,22 @@ function redirectTarget(): string {
   }
   return '/admin'
 }
+
+// The router does not wait for the session check on this page (an unreachable backend would block
+// the navigation), so the check runs here: whoever is still logged in moves on to the admin area
+onMounted(async () => {
+  if (auth.loaded) {
+    return
+  }
+  try {
+    await auth.loadUser()
+  } catch {
+    return // Backend unreachable: stay here, submitting shows the error
+  }
+  if (auth.isLoggedIn && !submitting.value) {
+    await router.replace(redirectTarget())
+  }
+})
 
 async function submit() {
   error.value = ''

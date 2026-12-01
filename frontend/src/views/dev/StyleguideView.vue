@@ -43,15 +43,22 @@ import {
   Croissant,
   Hammer,
   Images,
+  Inbox,
   Info,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
   Mail,
   MapPin,
   Menu,
   MoonStar,
+  Package,
   Phone,
   Printer,
   Search,
+  Settings,
   Sun,
+  Users,
   X,
 } from '@lucide/vue'
 
@@ -143,6 +150,13 @@ const iconSet = [
   { icon: Croissant, name: 'Croissant', use: 'Bite (Snacks)' },
   { icon: Sun, name: 'Sun', use: 'Heller Modus' },
   { icon: MoonStar, name: 'MoonStar', use: 'Dunkler Modus' },
+  { icon: LayoutDashboard, name: 'LayoutDashboard', use: 'Admin: Übersicht' },
+  { icon: Package, name: 'Package', use: 'Admin: Produkte' },
+  { icon: Inbox, name: 'Inbox', use: 'Admin: Kontaktanfragen' },
+  { icon: Settings, name: 'Settings', use: 'Admin: Einstellungen' },
+  { icon: Users, name: 'Users', use: 'Admin: Benutzer' },
+  { icon: KeyRound, name: 'KeyRound', use: 'Admin: Passwort ändern' },
+  { icon: LogOut, name: 'LogOut', use: 'Admin: Abmelden' },
 ]
 
 const logoAlt = 'PRINT&BITE – ein Schülerunternehmen der BBS I Lüneburg'
@@ -965,12 +979,16 @@ function fakeSubmit() {
         <BaseCard title="Mit Icon statt Foto" tag="Bite" href="#karten" :icon="Croissant">
           <p>Fehlt ein Foto, zeigt <code>icon</code> ein Icon auf Creme in Fotogröße.</p>
         </BaseCard>
+        <BaseCard title="Kompakt mit Icon" tag="Verwaltung" href="#karten" :icon="Croissant" compact>
+          <p>Mit <code>compact</code> steht das Icon klein über dem Titel, z. B. im Admin-Dashboard.</p>
+        </BaseCard>
       </BaseCardGrid>
       <p class="note">
         Mit <code>href</code> oder <code>to</code> ist die ganze Karte ein Link: Der Titel ist der Linktext,
         die Karte hebt sich beim Hover und das Foto zoomt leicht (kein Pfeil). In einer
         verlinkten Karte steht kein weiterer Link oder Button. Fehlt ein Foto, hält eine Creme-Fläche mit
-        <code>BaseIconBadge</code> die Karten gleich hoch: dafür die Prop <code>icon</code> nutzen. Mehrere Karten
+        <code>BaseIconBadge</code> die Karten gleich hoch: dafür die Prop <code>icon</code> nutzen. Für dichte Raster
+        vieler kurzer Karten (Admin-Dashboard) setzt <code>compact</code> das Icon klein über den Titel. Mehrere Karten
         stehen immer in <code>BaseCardGrid</code> (<code>columns</code> auto/2/3, <code>as</code> div/ul/ol): auf dem
         Handy untereinander, ab 48rem eigener Breite nebeneinander, alle gleich hoch.
       </p>

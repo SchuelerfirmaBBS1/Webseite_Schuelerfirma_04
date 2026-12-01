@@ -30,8 +30,13 @@ const props = withDefaults(
     href?: string
     /** Lucide icon shown on a cream area instead of a photo (ignored when slot media is used) */
     icon?: LucideIcon
+    /**
+     * Small icon badge above the title instead of the photo-sized cream area. For dense grids of
+     * many short cards (e.g. the admin dashboard), not for product or content cards
+     */
+    compact?: boolean
   }>(),
-  { level: 3, interactive: false },
+  { level: 3, interactive: false, compact: false },
 )
 
 const link = computed(() => {
@@ -49,11 +54,12 @@ const link = computed(() => {
     <div v-if="$slots.media" class="base-card__media">
       <slot name="media" />
     </div>
-    <div v-else-if="icon" class="base-card__media base-card__media--icon">
+    <div v-else-if="icon && !compact" class="base-card__media base-card__media--icon">
       <BaseIconBadge :icon="icon" size="lg" />
     </div>
 
     <div class="base-card__body">
+      <BaseIconBadge v-if="icon && compact && !$slots.media" :icon="icon" tone="cream" class="base-card__badge" />
       <p v-if="tag" class="base-card__tag">{{ tag }}</p>
       <component :is="`h${level}`" class="base-card__title">
         <component :is="link.is" v-if="link" v-bind="link.attrs" class="base-card__link">
@@ -151,6 +157,10 @@ const link = computed(() => {
   flex-direction: column;
   gap: var(--space-xs);
   padding: var(--space-md);
+}
+
+.base-card__badge {
+  margin-bottom: var(--space-xs);
 }
 
 .base-card__tag {

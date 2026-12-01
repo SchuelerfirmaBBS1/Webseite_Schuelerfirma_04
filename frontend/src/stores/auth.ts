@@ -23,9 +23,21 @@ export const useAuthStore = defineStore('auth', () => {
     return user.value?.permissions.includes(permission) ?? false
   }
 
-  async function loadUser() {
-    user.value = await authApi.fetchMe()
-    loaded.value = true
+  // Running /me request, shared so parallel callers (router guard, login page) wait for the same one
+  let pendingLoad: Promise<void> | null = null
+
+  /** Checks the session against the backend. Concurrent calls share one request. */
+  function loadUser(): Promise<void> {
+    pendingLoad ??= authApi
+      .fetchMe()
+      .then((me) => {
+        user.value = me
+        loaded.value = true
+      })
+      .finally(() => {
+        pendingLoad = null
+      })
+    return pendingLoad
   }
 
   async function login(request: LoginRequest): Promise<authApi.LoginResult> {
