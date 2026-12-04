@@ -260,8 +260,7 @@ public sealed class ProductCatalogService(
 
         if (input.Price is { } price && !ProductRules.IsValidPrice(price))
         {
-            return CatalogResult<Product>.Invalid(
-                nameof(ProductInput.Price), "Der Preis muss mindestens 0 sein und darf höchstens zwei Nachkommastellen haben.");
+            return CatalogResult<Product>.Invalid(nameof(ProductInput.Price), ProductRules.InvalidPriceMessage);
         }
 
         if (await categories.GetByIdAsync(input.CategoryId, cancellationToken) is null)

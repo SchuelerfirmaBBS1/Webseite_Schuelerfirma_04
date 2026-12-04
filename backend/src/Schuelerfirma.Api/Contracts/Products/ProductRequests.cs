@@ -8,7 +8,7 @@ namespace Schuelerfirma.Api.Contracts.Products;
 /// <param name="CategoryId">Id of an existing category.</param>
 /// <param name="Name">Name, at most 200 characters.</param>
 /// <param name="Description">Optional description, at most 4000 characters.</param>
-/// <param name="Price">Price in euros (at least 0, at most two decimal places), or <c>null</c>.</param>
+/// <param name="Price">Price in euros (0 to 99,999,999.99, at most two decimal places), or <c>null</c>.</param>
 /// <param name="IsPriceVisible">Whether visitors see the price; default <c>true</c>.</param>
 /// <param name="IsActive">Whether visitors see the product; default <c>true</c>.</param>
 public sealed record CreateProductRequest(
@@ -27,7 +27,7 @@ public sealed record CreateProductRequest(
 /// <param name="CategoryId">Id of an existing category.</param>
 /// <param name="Name">Name, at most 200 characters.</param>
 /// <param name="Description">Optional description, at most 4000 characters; <c>null</c> removes it.</param>
-/// <param name="Price">Price in euros (at least 0, at most two decimal places); <c>null</c> removes it.</param>
+/// <param name="Price">Price in euros (0 to 99,999,999.99, at most two decimal places); <c>null</c> removes it.</param>
 /// <param name="IsPriceVisible">Whether visitors see the price.</param>
 /// <param name="IsActive">Whether visitors see the product.</param>
 public sealed record UpdateProductRequest(

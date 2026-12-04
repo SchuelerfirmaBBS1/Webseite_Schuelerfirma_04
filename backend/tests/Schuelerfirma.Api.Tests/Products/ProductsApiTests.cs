@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Schuelerfirma.Api.Application.Products;
 using Schuelerfirma.Api.Tests.Auth;
 using Schuelerfirma.Api.Tests.Integration;
 
@@ -260,7 +261,8 @@ public class ProductsApiTests : IDisposable
     [Theory]
     [InlineData(1.234)]
     [InlineData(-1)]
-    public async Task AnInvalidPrice_Is400AtThePriceField(double price)
+    [InlineData(100_000_000)]
+    public async Task AnInvalidPrice_Is400AtThePriceField_WithAMessageNamingTheLimits(double price)
     {
         var admin = await AdminAsync();
         var drinks = await CreateCategoryAsync(admin, "Getränke");
@@ -268,7 +270,9 @@ public class ProductsApiTests : IDisposable
         var response = await admin.PostAsJsonAsync("/api/admin/products", new { categoryId = drinks, name = "Wasser", price });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.True((await JsonAsync(response)).GetProperty("errors").TryGetProperty("Price", out _));
+        var message = (await JsonAsync(response)).GetProperty("errors").GetProperty("Price")[0].GetString();
+        Assert.Equal(ProductRules.InvalidPriceMessage, message);
+        Assert.Contains("99.999.999,99", message);
     }
 
     [Fact]

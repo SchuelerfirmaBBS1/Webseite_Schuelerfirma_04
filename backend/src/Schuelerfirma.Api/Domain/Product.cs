@@ -37,7 +37,7 @@ public class Product
     /// <summary>Optional description; plain text, never HTML.</summary>
     public string? Description { get; set; }
 
-    /// <summary>Price in euros (at least 0, at most two decimal places), or <c>null</c> if there is none.</summary>
+    /// <summary>Price in euros (0 to <see cref="PriceMaxValue"/>, at most two decimal places), or <c>null</c> if there is none.</summary>
     public decimal? Price { get; set; }
 
     /// <summary>Whether visitors see the price. If not, the public API answers with <c>price: null</c>.</summary>
