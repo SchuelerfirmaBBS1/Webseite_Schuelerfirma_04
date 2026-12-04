@@ -138,6 +138,7 @@ Ausführliche Anleitung mit Testfällen und Fehlersuche: [documentation/API-Test
 | `Images:MaxFilesPerRequest` | 10 | Höchstzahl Dateien pro Upload |
 | `Images:MaxDimension` | 2000 | Längste Kante eines gespeicherten Bilds in Pixeln; größere Bilder werden verkleinert |
 | `Images:MaxSourcePixels` | 40000000 | Höchstzahl Pixel (Breite × Höhe) eines hochgeladenen Bilds; schützt vor „Dekompressionsbomben“ |
+| `Images:MaxConcurrentProcessing` | 1 | Wie viele Bilder gleichzeitig verarbeitet werden (über alle Anfragen, 1–16). Ein dekodiertes Bild braucht etwa 4 Byte pro Pixel, bei 40 Megapixeln also rund 160 MB; weitere Bilder warten. |
 
 ### Login-API
 
@@ -198,7 +199,7 @@ Besucher sehen die Produkte ohne Anmeldung (Produktseite #23). Das Team pflegt P
 
 - `GET /api/public/products` (optional `?categoryId=`) und `GET /api/public/products/{id}` → `id`, `categoryId`, `categoryName`, `name`, `description`, `price`, `images` (`url`, `description`, `isPrimary`, sortiert). Liste nach Name sortiert.
 - `GET /api/public/categories` → `id`, `name`, nur sichtbare Kategorien, nach Name sortiert.
-- `GET /api/public/products/{id}/images/{imageId}/file` → die Bilddatei (`url` in `images`), mit `Cache-Control: public, max-age=31536000, immutable`. Nur für sichtbare Produkte; sonst, bei unbekannter ID oder bei einem Bild eines anderen Produkts `404`.
+- `GET /api/public/products/{id}/images/{imageId}/file` → die Bilddatei (`url` in `images`), mit `Cache-Control: public, max-age=86400` (ein Tag: Ausblenden oder Löschen erreicht so spätestens nach einem Tag auch Besucher, die das Bild schon geladen haben). Nur für sichtbare Produkte; sonst, bei unbekannter ID oder bei einem Bild eines anderen Produkts `404`.
 - Regeln, alle serverseitig in der Repository-Abfrage: Es erscheinen nur aktive Produkte aus sichtbaren Kategorien. Ausgeblendete und unbekannte Produkte antworten gleich mit `404`. Bei ausgeblendetem Preis steht in der Antwort `"price": null`; der echte Preis verlässt den Server nicht. Interne Felder wie `isActive` oder `isPriceVisible` sind nicht enthalten.
 
 **Verwaltung:**
@@ -217,17 +218,17 @@ Besucher sehen die Produkte ohne Anmeldung (Produktseite #23). Das Team pflegt P
 - Die Rolle User hat standardmäßig `products.read` und `products.toggle-price-visibility`: Sie darf also nur den Preis ein- und ausblenden, sonst nichts ändern.
 - Validierung: Name Pflicht (Produkt max. 200, Kategorie max. 100 Zeichen), Beschreibung max. 4000 Zeichen, Preis optional, 0 bis 99.999.999,99 mit höchstens zwei Nachkommastellen, Kategorie muss existieren. Texte sind reiner Text und werden unverändert gespeichert; das Frontend gibt sie als Text aus (nie `v-html`).
 - Fehler: `400` bei ungültigen Eingaben (Meldung am Feld, z. B. `CategoryId` bei unbekannter Kategorie), `404` bei unbekannter ID, `409` bei doppeltem Kategorienamen (Groß-/Kleinschreibung zählt nicht) und beim Löschen einer Kategorie, die noch Produkte enthält.
-- Bild ändern: `{ "description": "...", "sortOrder": 0, "isPrimary": true }` (alle Felder werden ersetzt; Beschreibung max. 500 Zeichen, reiner Text; Reihenfolge ≥ 0). Wird ein Bild Hauptbild, verlieren die anderen Bilder des Produkts das Kennzeichen; es gibt höchstens eins.
+- Bild ändern: `{ "description": "...", "sortOrder": 0, "isPrimary": true }` (alle Felder werden ersetzt; Beschreibung max. 500 Zeichen, reiner Text; Reihenfolge 0 bis 1.000.000). Wird ein Bild Hauptbild, verlieren die anderen Bilder des Produkts das Kennzeichen; es gibt höchstens eins. Ein Produkt kann auch kein Hauptbild haben (Hauptbild gelöscht oder mit `"isPrimary": false` abgewählt); das Frontend zeigt dann das erste Bild der Reihenfolge.
 - Löschen eines Produkts löscht auch seine Bilder samt Bilddaten. Jede Änderung wird mit dem handelnden Benutzer geloggt.
 
 ### Bilder
 
 Bilder werden hochgeladen, geprüft, umgewandelt und **in der Datenbank** gespeichert, nie im Dateisystem. Es gibt **ein Bildmodell** (`Image`) für alle Besitzer. Ein Bild kennt seinen Besitzer nicht; Produkte verweisen über `ProductImages` (mit Reihenfolge und Hauptbild) auf ihre Bilder, Termine bekommen mit #14 ihre eigene Zuordnung. Wird der Besitzer gelöscht, verschwinden seine Bilder samt Daten. Umgesetzt sind bisher die Produktbilder; Terminbilder nutzen Modell, Speicher und Verarbeitung mit.
 
-- **Upload:** `multipart/form-data` mit einer oder mehreren Dateien im Feld `files` (in der Swagger UI direkt auswählbar). Neue Bilder kommen ans Ende der Reihenfolge; hat das Produkt noch kein Hauptbild, wird das erste neue Bild Hauptbild. Antwort `201` mit den neuen Bildern (`imageId`, `fileName`, `description`, `contentType`, `length`, `sortOrder`, `isPrimary`, `url`).
+- **Upload:** `multipart/form-data` mit einer oder mehreren Dateien im Feld `files` (in der Swagger UI direkt auswählbar). Neue Bilder kommen ans Ende der Reihenfolge; hat das Produkt noch kein Hauptbild, wird das erste neue Bild Hauptbild. Alle Dateien eines Uploads werden in einer Transaktion gespeichert: entweder alle oder keine. Gleichzeitige Uploads zum selben Produkt und das Löschen des Produkts laufen nacheinander (die Produktzeile wird gesperrt), sodass keine doppelten Positionen und keine Bilder ohne Besitzer entstehen. Antwort `201` mit den neuen Bildern (`imageId`, `fileName`, `description`, `contentType`, `length`, `sortOrder`, `isPrimary`, `url`).
 - **Prüfung:** Erlaubt sind nur JPEG, PNG und WebP, erkannt am **Dateiinhalt**, nicht an Endung oder `Content-Type`. SVG wird nie angenommen: Die Bilder kommen von derselben Domain wie der Verwaltungsbereich, ein Skript im SVG liefe mit der Session des Betrachters. Ist eine Datei ungültig, wird keine gespeichert (`400`, Meldung am Feld `files` mit dem Dateinamen).
 - **Umwandlung:** Das Bild wird nach der EXIF-Ausrichtung aufrecht gedreht, auf höchstens `Images:MaxDimension` Pixel verkleinert und im gleichen Format neu kodiert. Gespeichert wird nur das Ergebnis, ohne Metadaten: keine EXIF-Daten (GPS-Position aus Handyfotos!), kein XMP, keine Textfelder, kein Farbprofil (Farben werden nach sRGB umgerechnet).
-- **Grenzen:** siehe `Images:*` unter „Konfiguration“. Zu große Dateien oder Anfragen → `413`; zu viele Pixel, zu viele Dateien oder beschädigte Dateien → `400`.
+- **Grenzen:** siehe `Images:*` unter „Konfiguration“. Zu große Dateien oder Anfragen → `413`; zu viele Pixel, zu viele Dateien oder beschädigte Dateien → `400`. Damit mehrere Uploads den Speicher nicht vervielfachen, verarbeitet die API höchstens `Images:MaxConcurrentProcessing` Bilder gleichzeitig.
 - **Dateiname:** Der Name vom Client wird nur als Text für die Anzeige gespeichert (ohne Pfadanteile und Steuerzeichen, max. 255 Zeichen) und nie als Pfad verwendet.
 - **Bibliothek:** [SkiaSharp](https://github.com/mono/SkiaSharp) (MIT-Lizenz) mit `SkiaSharp.NativeAssets.Linux.NoDependencies`; die native Bibliothek kommt mit dem Paket, das Docker-Image braucht keine zusätzlichen Pakete. ImageSharp wurde bewusst nicht genommen: Es bricht Release-Builds ohne Lizenzschlüssel von Six Labors ab.
 
