@@ -1,0 +1,130 @@
+/*
+ * Minimal global base: reset, default typography and accessibility rules.
+ * Everything else is styled inside the components (scoped CSS).
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display), serif;
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+p {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--color-blue);
+  text-underline-offset: 0.2em;
+}
+
+/* Hover effects only for devices with a real pointer: on touch screens a tapped element
+   would keep its hover state. Every component wraps its :hover rules the same way */
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-ink);
+  }
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* One consistent focus indicator for keyboard users. The transparent outline is invisible
+   normally, but forced-colors mode (Windows high contrast) removes box shadows and paints
+   the outline in a system colour, so the focus stays visible there */
+:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+/* Enlarges the tap area of a small control to --tap-min without changing its look:
+   an invisible ::after reaches out where the control is smaller than 44px.
+   Do not use it on elements that need their own ::after */
+.tap-target {
+  position: relative;
+}
+
+.tap-target::after {
+  position: absolute;
+  inset: min(0px, calc((100% - var(--tap-min)) / 2));
+  content: '';
+}
+
+/* One-time entrance for the hero of a page (fade up on load). Only for the first screen,
+   never on scroll; .enter--delay lets a second element (e.g. the hero photo) follow.
+   Reduced motion: the global rule below shortens it to nothing */
+.enter {
+  animation: enter calc(var(--duration-normal) * 3) var(--ease-out) both;
+}
+
+.enter--delay {
+  animation-delay: var(--duration-normal);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-sm));
+  }
+}
+
+/* Visually hidden but available to screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
