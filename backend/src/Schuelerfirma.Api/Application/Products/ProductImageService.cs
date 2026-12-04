@@ -12,7 +12,8 @@ namespace Schuelerfirma.Api.Application.Products;
 /// </summary>
 /// <remarks>
 /// Every uploaded file goes through <see cref="IImageProcessor"/>, and only its result is stored. An upload with
-/// several files is checked completely first: if one file is rejected, none is stored.
+/// several files is checked completely first and then stored in one transaction: if one file is rejected or storing
+/// fails, none is stored.
 /// </remarks>
 public sealed class ProductImageService(
     IProductRepository products,
@@ -44,8 +45,8 @@ public sealed class ProductImageService(
     {
         ArgumentNullException.ThrowIfNull(files);
 
-        var product = await products.GetByIdAsync(productId, cancellationToken);
-        if (product is null)
+        // Checked before the files are processed; the repository checks again while storing.
+        if (await products.GetByIdAsync(productId, cancellationToken) is null)
         {
             return CatalogResult<IReadOnlyList<ProductImage>>.NotFound;
         }
@@ -61,7 +62,7 @@ public sealed class ProductImageService(
                 FilesField, $"Es können höchstens {settings.MaxFilesPerRequest} Bilder auf einmal hochgeladen werden.");
         }
 
-        var accepted = new List<(string FileName, ProcessedImage Image)>(files.Count);
+        var accepted = new List<NewImage>(files.Count);
         foreach (var file in files)
         {
             var fileName = CleanFileName(file.FileName);
@@ -74,42 +75,29 @@ public sealed class ProductImageService(
                 return CatalogResult<IReadOnlyList<ProductImage>>.Invalid(FilesField, RejectionMessage(fileName, result.Rejection));
             }
 
-            accepted.Add((fileName, result.Image));
+            var processed = result.Image;
+            accepted.Add(new NewImage(
+                new Image { FileName = fileName, ContentType = processed.ContentType, Length = processed.Data.Length },
+                processed.Data));
         }
 
-        var nextSortOrder = product.Images.Count == 0 ? 0 : product.Images.Max(i => i.SortOrder) + 1;
-        var needsMainImage = !product.Images.Any(i => i.IsPrimary);
-        var saved = new List<ProductImage>(accepted.Count);
-        foreach (var (fileName, processed) in accepted)
+        IReadOnlyList<ProductImage> saved;
+        try
         {
-            var image = new Image
-            {
-                FileName = fileName,
-                ContentType = processed.ContentType,
-                Length = processed.Data.Length,
-            };
-            var assignment = new ProductImage
-            {
-                ProductId = productId,
-                Image = image,
-                SortOrder = nextSortOrder++,
-                IsPrimary = needsMainImage && saved.Count == 0,
-            };
+            // One transaction for all files: either the whole upload is stored or nothing.
+            saved = await productImages.AddAsync(productId, accepted, cancellationToken);
+        }
+        catch (ReferencedEntityNotFoundException)
+        {
+            // The product was deleted in the meantime.
+            return CatalogResult<IReadOnlyList<ProductImage>>.NotFound;
+        }
 
-            try
-            {
-                await productImages.AddAsync(assignment, image, processed.Data, cancellationToken);
-            }
-            catch (ReferencedEntityNotFoundException)
-            {
-                // The product was deleted in the meantime.
-                return CatalogResult<IReadOnlyList<ProductImage>>.NotFound;
-            }
-
-            saved.Add(assignment);
+        foreach (var assignment in saved)
+        {
             logger.LogInformation(
                 "User {ActorId} uploaded image {ImageId} ({FileName}, {Length} bytes) to product {ProductId}",
-                actingUserId, image.ImageId, LogText.Safe(fileName), image.Length, productId);
+                actingUserId, assignment.ImageId, LogText.Safe(assignment.Image?.FileName), assignment.Image?.Length, productId);
         }
 
         return CatalogResult<IReadOnlyList<ProductImage>>.Success(saved);

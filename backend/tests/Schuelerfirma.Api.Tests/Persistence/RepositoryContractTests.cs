@@ -1,4 +1,5 @@
 using Schuelerfirma.Api.Application.Abstractions;
+using Schuelerfirma.Api.Application.Images;
 using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Tests.Persistence;
@@ -78,17 +79,23 @@ public abstract class RepositoryContractTests
     protected static readonly byte[] ImageData = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4];
 
     /// <summary>
-    /// Stores a new image of <paramref name="productId"/> with <paramref name="data"/> (default <see cref="ImageData"/>);
-    /// returns the assignment with <see cref="ProductImage.Image"/> set.
+    /// Stores a new image of <paramref name="productId"/> with <paramref name="data"/> (default <see cref="ImageData"/>)
+    /// and then gives it <paramref name="sortOrder"/> and <paramref name="isPrimary"/> (setting the main image takes
+    /// the flag from the others); returns the assignment with <see cref="ProductImage.Image"/> set.
     /// </summary>
+    /// <remarks>
+    /// <c>AddAsync</c> appends and chooses the main image itself; tests that need a given position use this helper,
+    /// tests of <c>AddAsync</c> call it directly.
+    /// </remarks>
     protected static async Task<ProductImage> AddImageAsync(
         Repositories repos, int productId, int sortOrder, bool isPrimary = false, byte[]? data = null)
     {
         data ??= ImageData;
-        var image = NewImage(sortOrder, data.Length);
-        var assignment = new ProductImage { ProductId = productId, Image = image, SortOrder = sortOrder, IsPrimary = isPrimary };
-        await repos.ProductImages.AddAsync(assignment, image, data);
-        return assignment;
+        var added = (await repos.ProductImages.AddAsync(productId, [new NewImage(NewImage(sortOrder, data.Length), data)])).Single();
+        added.SortOrder = sortOrder;
+        added.IsPrimary = isPrimary;
+        Assert.True(await repos.ProductImages.UpdateAsync(added));
+        return added;
     }
 
     protected static Image NewImage(int number, long length) => new()

@@ -1,4 +1,5 @@
 using Schuelerfirma.Api.Application.Abstractions;
+using Schuelerfirma.Api.Application.Images;
 using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Tests.Persistence;
@@ -14,18 +15,24 @@ public abstract class ProductImageRepositoryContractTests : RepositoryContractTe
         return (repos, category, product);
     }
 
+    private static NewImage Upload(int number, byte[]? data = null)
+    {
+        data ??= ImageData;
+        return new NewImage(NewImage(number, data.Length), data);
+    }
+
     [Fact]
     public async Task Add_StoresImageDataAndAssignment_AndGetReturnsThemTogether()
     {
         var (repos, _, product) = await ProductAsync();
 
-        var added = await AddImageAsync(repos, product.ProductId, sortOrder: 3, isPrimary: true);
+        var added = (await repos.ProductImages.AddAsync(product.ProductId, [Upload(3)])).Single();
         var loaded = await repos.ProductImages.GetAsync(product.ProductId, added.ImageId);
         var file = await repos.Images.GetFileAsync(added.ImageId);
 
         Assert.True(added.ImageId > 0);
         Assert.Equal(added.ImageId, added.Image!.ImageId);
-        Assert.Equal((3, true), (loaded!.SortOrder, loaded.IsPrimary));
+        Assert.Equal((0, true), (loaded!.SortOrder, loaded.IsPrimary));
         Assert.Equal(("bild-3.jpg", "Bild 3", "image/jpeg", (long)ImageData.Length),
             (loaded.Image!.FileName, loaded.Image.Description, loaded.Image.ContentType, loaded.Image.Length));
         Assert.Equal("image/jpeg", file!.ContentType);
@@ -33,17 +40,59 @@ public abstract class ProductImageRepositoryContractTests : RepositoryContractTe
     }
 
     [Fact]
+    public async Task Add_SeveralImages_AppendsThemInOrder_AndOnlyTheFirstBecomesTheMainImage()
+    {
+        var (repos, _, product) = await ProductAsync();
+
+        var added = await repos.ProductImages.AddAsync(product.ProductId, [Upload(1), Upload(2), Upload(3)]);
+
+        var loaded = (await repos.Products.GetByIdAsync(product.ProductId))!.Images;
+        Assert.Equal(added.Select(a => a.ImageId), loaded.Select(i => i.ImageId));
+        Assert.Equal(["bild-1.jpg", "bild-2.jpg", "bild-3.jpg"], loaded.Select(i => i.Image!.FileName));
+        Assert.Equal([0, 1, 2], loaded.Select(i => i.SortOrder));
+        Assert.Equal([true, false, false], loaded.Select(i => i.IsPrimary));
+        Assert.Equal([0, 1, 2], added.Select(a => a.SortOrder));
+        Assert.Equal([true, false, false], added.Select(a => a.IsPrimary));
+    }
+
+    [Fact]
+    public async Task Add_ContinuesAfterTheHighestPosition_AndKeepsAnExistingMainImage()
+    {
+        var (repos, _, product) = await ProductAsync();
+        var main = await AddImageAsync(repos, product.ProductId, sortOrder: 0, isPrimary: true);
+        await AddImageAsync(repos, product.ProductId, sortOrder: 5);
+
+        var added = await repos.ProductImages.AddAsync(product.ProductId, [Upload(6), Upload(7)]);
+
+        Assert.Equal([6, 7], added.Select(a => a.SortOrder));
+        Assert.All(added, a => Assert.False(a.IsPrimary));
+        Assert.True((await repos.ProductImages.GetAsync(product.ProductId, main.ImageId))!.IsPrimary);
+    }
+
+    [Fact]
+    public async Task Add_ToAProductWithoutMainImage_MakesTheFirstNewImageTheMainImage()
+    {
+        var (repos, _, product) = await ProductAsync();
+        var old = await AddImageAsync(repos, product.ProductId, sortOrder: 0, isPrimary: false);
+
+        var added = await repos.ProductImages.AddAsync(product.ProductId, [Upload(1), Upload(2)]);
+
+        Assert.Equal([true, false], added.Select(a => a.IsPrimary));
+        Assert.False((await repos.ProductImages.GetAsync(product.ProductId, old.ImageId))!.IsPrimary);
+    }
+
+    [Fact]
     public async Task Add_ToUnknownProduct_Throws_AndStoresNothing()
     {
         var repos = CreateRepositories();
-        var image = NewImage(1, ImageData.Length);
 
-        var exception = await Assert.ThrowsAsync<ReferencedEntityNotFoundException>(() => repos.ProductImages.AddAsync(
-            new ProductImage { ProductId = 9999, Image = image, SortOrder = 0 }, image, ImageData));
+        var exception = await Assert.ThrowsAsync<ReferencedEntityNotFoundException>(
+            () => repos.ProductImages.AddAsync(9999, [Upload(1), Upload(2)]));
         Assert.Equal(nameof(Product), exception.Entity);
 
-        // The transaction keeps image and assignment together: no image without owner is left behind.
+        // The transaction keeps images and assignments together: no image without owner is left behind.
         Assert.Null(await repos.Images.GetFileAsync(1));
+        Assert.Null(await repos.Images.GetFileAsync(2));
     }
 
     [Fact]
@@ -65,7 +114,7 @@ public abstract class ProductImageRepositoryContractTests : RepositoryContractTe
     }
 
     [Fact]
-    public async Task AddingAMainImage_TakesTheFlagFromTheOtherImagesOfTheProduct()
+    public async Task MakingAnImageTheMainImage_TakesTheFlagOnlyFromTheOtherImagesOfTheSameProduct()
     {
         var (repos, category, product) = await ProductAsync();
         var other = await AddProductAsync(repos, category.CategoryId, "Orangensaft");

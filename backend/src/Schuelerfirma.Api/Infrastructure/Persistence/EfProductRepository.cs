@@ -125,20 +125,23 @@ public sealed class EfProductRepository(IDbContextFactory<SchuelerfirmaDbContext
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
+        // Locked first, so an upload to this product either finished before (and its images are deleted below) or
+        // waits and then finds no product; it can never store images between the two deletes, which would leave
+        // image data without owner (see ProductRowLock).
+        if (!await ProductRowLock.TryLockAsync(db, productId, cancellationToken))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return false;
+        }
+
         // Images do not point to their owner, so the database would only remove the assignments: delete the images
         // first (their data and assignments go with them, ON DELETE CASCADE), then the product.
         await db.Images
             .Where(i => db.ProductImages.Any(p => p.ImageId == i.ImageId && p.ProductId == productId))
             .ExecuteDeleteAsync(cancellationToken);
-        var deleted = await db.Products
+        await db.Products
             .Where(p => p.ProductId == productId)
             .ExecuteDeleteAsync(cancellationToken);
-
-        if (deleted == 0)
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            return false;
-        }
 
         await transaction.CommitAsync(cancellationToken);
         return true;

@@ -1,65 +1,69 @@
 using Microsoft.EntityFrameworkCore;
 using Schuelerfirma.Api.Application.Abstractions;
+using Schuelerfirma.Api.Application.Images;
 using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Infrastructure.Persistence;
 
 /// <summary>
-/// EF Core / MySQL implementation of <see cref="IProductImageRepository"/>. Image, image data and assignment are
-/// written in one transaction.
+/// EF Core / MySQL implementation of <see cref="IProductImageRepository"/>. All images of an upload (records, data and
+/// assignments) are written in one transaction while the product is locked (<see cref="ProductRowLock"/>).
 /// </summary>
 public sealed class EfProductImageRepository(IDbContextFactory<SchuelerfirmaDbContext> contextFactory) : IProductImageRepository
 {
     /// <inheritdoc />
-    public async Task AddAsync(ProductImage assignment, Image image, byte[] data, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ProductImage>> AddAsync(
+        int productId, IReadOnlyList<NewImage> images, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(assignment);
-        ArgumentNullException.ThrowIfNull(image);
-        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(images);
+        if (images.Count == 0)
+        {
+            return [];
+        }
 
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        // Copies without navigations, so EF does not try to insert the product.
-        var imageEntity = new Image
+        if (!await ProductRowLock.TryLockAsync(db, productId, cancellationToken))
         {
-            FileName = image.FileName,
-            Description = image.Description,
-            ContentType = image.ContentType,
-            Length = image.Length,
-        };
-        var assignmentEntity = new ProductImage
-        {
-            Image = imageEntity,
-            ProductId = assignment.ProductId,
-            SortOrder = assignment.SortOrder,
-            IsPrimary = assignment.IsPrimary,
-        };
+            throw new ReferencedEntityNotFoundException(nameof(Product));
+        }
 
-        try
-        {
-            if (assignmentEntity.IsPrimary)
+        // Read under the lock, so a parallel upload cannot take the same positions or also claim the main image.
+        var existing = db.ProductImages.Where(p => p.ProductId == productId);
+        var nextSortOrder = (await existing.MaxAsync(p => (int?)p.SortOrder, cancellationToken) ?? -1) + 1;
+        var needsMainImage = !await existing.AnyAsync(p => p.IsPrimary, cancellationToken);
+
+        // Copies without navigations to the product, so EF does not try to insert it.
+        List<ProductImage> assignments =
+        [
+            .. images.Select((image, index) => new ProductImage
             {
-                await ClearPrimaryAsync(db, assignmentEntity.ProductId, cancellationToken);
-            }
+                ProductId = productId,
+                SortOrder = nextSortOrder + index,
+                IsPrimary = needsMainImage && index == 0,
+                Image = new Image
+                {
+                    FileName = image.Image.FileName,
+                    Description = image.Image.Description,
+                    ContentType = image.Image.ContentType,
+                    Length = image.Image.Length,
+                },
+            }),
+        ];
+        db.ProductImages.AddRange(assignments);
+        await db.SaveChangesAsync(cancellationToken);
 
-            db.ProductImages.Add(assignmentEntity);
-            await db.SaveChangesAsync(cancellationToken);
-
-            // The content has no navigation to its image (see ImageContentConfiguration), so it needs the generated
-            // id; the transaction keeps all rows together.
-            db.ImageContents.Add(new ImageContent { ImageId = imageEntity.ImageId, Data = data });
-            await db.SaveChangesAsync(cancellationToken);
-
-            await transaction.CommitAsync(cancellationToken);
-        }
-        catch (DbUpdateException ex)
+        // The content has no navigation to its image (see ImageContentConfiguration), so it needs the generated id.
+        // One image per statement: several large images in one batch could exceed max_allowed_packet.
+        for (var i = 0; i < assignments.Count; i++)
         {
-            throw MySqlExceptionTranslator.TranslateProductImageException(ex);
+            db.ImageContents.Add(new ImageContent { ImageId = assignments[i].ImageId, Data = images[i].Data });
+            await db.SaveChangesAsync(cancellationToken);
         }
 
-        image.ImageId = imageEntity.ImageId;
-        assignment.ImageId = imageEntity.ImageId;
+        await transaction.CommitAsync(cancellationToken);
+        return [.. assignments.Select(Detached)];
     }
 
     /// <inheritdoc />
@@ -131,6 +135,22 @@ public sealed class EfProductImageRepository(IDbContextFactory<SchuelerfirmaDbCo
 
     private static IQueryable<ProductImage> Assignment(SchuelerfirmaDbContext db, int productId, int imageId) =>
         db.ProductImages.Where(p => p.ImageId == imageId && p.ProductId == productId);
+
+    private static ProductImage Detached(ProductImage assignment) => new()
+    {
+        ImageId = assignment.ImageId,
+        ProductId = assignment.ProductId,
+        SortOrder = assignment.SortOrder,
+        IsPrimary = assignment.IsPrimary,
+        Image = new Image
+        {
+            ImageId = assignment.Image!.ImageId,
+            FileName = assignment.Image.FileName,
+            Description = assignment.Image.Description,
+            ContentType = assignment.Image.ContentType,
+            Length = assignment.Image.Length,
+        },
+    };
 
     private static Task<int> ClearPrimaryAsync(SchuelerfirmaDbContext db, int productId, CancellationToken cancellationToken) =>
         db.ProductImages

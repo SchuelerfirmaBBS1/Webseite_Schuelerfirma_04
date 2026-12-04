@@ -1,3 +1,4 @@
+using Schuelerfirma.Api.Application.Images;
 using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Application.Abstractions;
@@ -21,13 +22,19 @@ namespace Schuelerfirma.Api.Application.Abstractions;
 public interface IProductImageRepository
 {
     /// <summary>
-    /// Saves a new image with its data and assigns it to <see cref="ProductImage.ProductId"/> of
-    /// <paramref name="assignment"/> (position and main-image flag from there), all in one transaction. Sets
-    /// <see cref="Image.ImageId"/> on <paramref name="image"/> and <see cref="ProductImage.ImageId"/> on
-    /// <paramref name="assignment"/>.
+    /// Saves new images with their data as images of the product, all in one transaction: either every image is
+    /// stored or none. They are appended in the given order after the existing images (positions continue after the
+    /// highest one), and if the product has no main image yet, the first new image becomes it.
     /// </summary>
-    /// <exception cref="ReferencedEntityNotFoundException">The product does not exist.</exception>
-    Task AddAsync(ProductImage assignment, Image image, byte[] data, CancellationToken cancellationToken = default);
+    /// <remarks>
+    /// The product stays locked until the images are stored, so two uploads to the same product get different
+    /// positions, and deleting the product at the same time either waits for the upload (and deletes its images too)
+    /// or makes it fail with <see cref="ReferencedEntityNotFoundException"/>.
+    /// </remarks>
+    /// <returns>The new assignments in the given order, each with its <see cref="ProductImage.Image"/> (id set).</returns>
+    /// <exception cref="ReferencedEntityNotFoundException">The product does not exist; nothing is stored.</exception>
+    Task<IReadOnlyList<ProductImage>> AddAsync(
+        int productId, IReadOnlyList<NewImage> images, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Returns the assignment with <see cref="ProductImage.Image"/> loaded, or <c>null</c> if the product has no such

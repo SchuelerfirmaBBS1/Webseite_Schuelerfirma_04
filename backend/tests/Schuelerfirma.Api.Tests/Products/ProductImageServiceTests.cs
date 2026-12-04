@@ -26,12 +26,15 @@ public class ProductImageServiceTests
         return product.ProductId;
     }
 
-    private ProductImageService ServiceFailingWith(Exception failure)
+    private ProductImageService ServiceFailingWith(Exception? failure) => Service(new RecordingProductImageRepository(
+        new InMemoryProductImageRepository(store), failure));
+
+    private ProductImageService Service(IProductImageRepository productImages)
     {
         var options = Options.Create(new ImageUploadOptions());
         return new ProductImageService(
             new InMemoryProductRepository(store),
-            new FailingProductImageRepository(new InMemoryProductImageRepository(store), failure),
+            productImages,
             new InMemoryImageRepository(store),
             new SkiaImageProcessor(options),
             options,
@@ -39,6 +42,23 @@ public class ProductImageServiceTests
     }
 
     private static ImageUpload[] OneJpeg() => [new("foto.jpg", TestImages.Jpeg())];
+
+    [Fact]
+    public async Task Upload_StoresAllFilesWithOneCall_SoTheRepositoryCanStoreThemInOneTransaction()
+    {
+        var productId = await ProductIdAsync();
+        var recording = new RecordingProductImageRepository(new InMemoryProductImageRepository(store), failure: null);
+        ImageUpload[] files = [new("eins.jpg", TestImages.Jpeg()), new("zwei.png", TestImages.Png()), new("drei.webp", TestImages.Webp())];
+
+        var result = await Service(recording).UploadAsync(Actor, productId, files);
+
+        Assert.Equal(CatalogError.None, result.Error);
+        var call = Assert.Single(recording.Calls);
+        Assert.Equal(["eins.jpg", "zwei.png", "drei.webp"], call.Select(i => i.Image.FileName));
+        Assert.Equal(["image/jpeg", "image/png", "image/webp"], call.Select(i => i.Image.ContentType));
+        Assert.Equal([0, 1, 2], result.Value!.Select(a => a.SortOrder));
+        Assert.Equal([true, false, false], result.Value!.Select(a => a.IsPrimary));
+    }
 
     [Fact]
     public async Task Upload_WhenTheProductIsGoneWhileSaving_IsNotFound()
@@ -62,11 +82,22 @@ public class ProductImageServiceTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.UploadAsync(Actor, productId, OneJpeg()));
     }
 
-    /// <summary>Image repository whose <see cref="AddAsync"/> fails; everything else goes to the real one.</summary>
-    private sealed class FailingProductImageRepository(IProductImageRepository inner, Exception failure) : IProductImageRepository
+    /// <summary>
+    /// Image repository that records the calls of <see cref="AddAsync"/> and fails them with <c>failure</c> if one is
+    /// given; everything else goes to the real one.
+    /// </summary>
+    private sealed class RecordingProductImageRepository(IProductImageRepository inner, Exception? failure) : IProductImageRepository
     {
-        public Task AddAsync(ProductImage assignment, Image image, byte[] data, CancellationToken cancellationToken = default) =>
-            Task.FromException(failure);
+        public List<IReadOnlyList<NewImage>> Calls { get; } = [];
+
+        public Task<IReadOnlyList<ProductImage>> AddAsync(
+            int productId, IReadOnlyList<NewImage> images, CancellationToken cancellationToken = default)
+        {
+            Calls.Add(images);
+            return failure is null
+                ? inner.AddAsync(productId, images, cancellationToken)
+                : Task.FromException<IReadOnlyList<ProductImage>>(failure);
+        }
 
         public Task<ProductImage?> GetAsync(int productId, int imageId, CancellationToken cancellationToken = default) =>
             inner.GetAsync(productId, imageId, cancellationToken);

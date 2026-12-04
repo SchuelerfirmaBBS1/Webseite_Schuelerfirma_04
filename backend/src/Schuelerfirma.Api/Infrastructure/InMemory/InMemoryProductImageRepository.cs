@@ -1,4 +1,5 @@
 using Schuelerfirma.Api.Application.Abstractions;
+using Schuelerfirma.Api.Application.Images;
 using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Infrastructure.InMemory;
@@ -7,35 +8,43 @@ namespace Schuelerfirma.Api.Infrastructure.InMemory;
 public sealed class InMemoryProductImageRepository(InMemoryStore store) : IProductImageRepository
 {
     /// <inheritdoc />
-    public Task AddAsync(ProductImage assignment, Image image, byte[] data, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<ProductImage>> AddAsync(
+        int productId, IReadOnlyList<NewImage> images, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(assignment);
-        ArgumentNullException.ThrowIfNull(image);
-        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(images);
 
+        // The lock plays the part of the transaction and of the locked product row.
         lock (store.Sync)
         {
-            if (!store.Products.Exists(p => p.ProductId == assignment.ProductId))
+            if (!store.Products.Exists(p => p.ProductId == productId))
             {
                 throw new ReferencedEntityNotFoundException(nameof(Product));
             }
 
-            var storedImage = InMemoryStore.Copy(image);
-            storedImage.ImageId = ++store.LastImageId;
-            var storedAssignment = InMemoryStore.Copy(assignment);
-            storedAssignment.ImageId = storedImage.ImageId;
-            if (storedAssignment.IsPrimary)
+            var existing = store.ProductImages.Where(p => p.ProductId == productId).ToList();
+            var nextSortOrder = existing.Count == 0 ? 0 : existing.Max(p => p.SortOrder) + 1;
+            var needsMainImage = !existing.Exists(p => p.IsPrimary);
+
+            var added = new List<ProductImage>(images.Count);
+            foreach (var (image, data) in images)
             {
-                ClearPrimary(storedAssignment.ProductId);
+                var storedImage = InMemoryStore.Copy(image);
+                storedImage.ImageId = ++store.LastImageId;
+                var storedAssignment = new ProductImage
+                {
+                    ImageId = storedImage.ImageId,
+                    ProductId = productId,
+                    SortOrder = nextSortOrder + added.Count,
+                    IsPrimary = needsMainImage && added.Count == 0,
+                };
+
+                store.Images.Add(storedImage);
+                store.ImageContents[storedImage.ImageId] = new ImageContent { ImageId = storedImage.ImageId, Data = [.. data] };
+                store.ProductImages.Add(storedAssignment);
+                added.Add(store.Materialize(storedAssignment));
             }
 
-            store.Images.Add(storedImage);
-            store.ImageContents[storedImage.ImageId] = new ImageContent { ImageId = storedImage.ImageId, Data = [.. data] };
-            store.ProductImages.Add(storedAssignment);
-
-            image.ImageId = storedImage.ImageId;
-            assignment.ImageId = storedImage.ImageId;
-            return Task.CompletedTask;
+            return Task.FromResult<IReadOnlyList<ProductImage>>(added);
         }
     }
 
