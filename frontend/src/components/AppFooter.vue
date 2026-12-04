@@ -39,6 +39,7 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
             <a href="/#produkte">Produkte</a>
             <RouterLink to="/termine">Termine</RouterLink>
             <RouterLink to="/archiv">Archiv</RouterLink>
+            <RouterLink to="/ueber-uns">Über uns</RouterLink>
             <RouterLink to="/kontakt">Kontakt</RouterLink>
           </nav>
         </div>

@@ -28,6 +28,13 @@ describe('router', () => {
     expect(router.hasRoute('styleguide')).toBe(true)
   })
 
+  it('serves the about page at /ueber-uns, outside the admin shell', () => {
+    const route = router.resolve('/ueber-uns')
+    expect(route.name).toBe('ueber-uns')
+    expect(route.meta.requiresAuth).toBeUndefined()
+    expect(route.meta.adminShell).toBeUndefined()
+  })
+
   it('keeps the admin area behind requiresAuth', () => {
     // resolve() merges the meta of parent routes, as the guard sees it
     for (const path of ['/admin', '/admin/passwort-aendern']) {
