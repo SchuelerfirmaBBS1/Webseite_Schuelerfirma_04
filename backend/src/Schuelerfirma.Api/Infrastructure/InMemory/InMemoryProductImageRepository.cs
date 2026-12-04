@@ -17,7 +17,7 @@ public sealed class InMemoryProductImageRepository(InMemoryStore store) : IProdu
         {
             if (!store.Products.Exists(p => p.ProductId == assignment.ProductId))
             {
-                throw new InvalidOperationException("Referenced product does not exist.");
+                throw new ReferencedEntityNotFoundException(nameof(Product));
             }
 
             var storedImage = InMemoryStore.Copy(image);

@@ -118,7 +118,7 @@ public sealed class InMemoryProductRepository(InMemoryStore store) : IProductRep
     {
         if (!store.Categories.Exists(c => c.CategoryId == categoryId))
         {
-            throw new InvalidOperationException("Referenced category does not exist.");
+            throw new ReferencedEntityNotFoundException(nameof(Category));
         }
     }
 

@@ -15,7 +15,7 @@ namespace Schuelerfirma.Api.Application.Abstractions;
 /// </para>
 /// <para>
 /// EF Core: foreign key to <see cref="Category"/> without cascading delete (a missing category is reported as
-/// <see cref="InvalidOperationException"/>), the images of a product (records, data and assignments) are deleted together with it.
+/// <see cref="ReferencedEntityNotFoundException"/>), the images of a product (records, data and assignments) are deleted together with it.
 /// </para>
 /// </remarks>
 public interface IProductRepository
@@ -38,7 +38,7 @@ public interface IProductRepository
     /// <summary>
     /// Saves a new product (without images) and sets <see cref="Product.ProductId"/> on <paramref name="product"/>.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The category does not exist.</exception>
+    /// <exception cref="ReferencedEntityNotFoundException">The category does not exist.</exception>
     Task AddAsync(Product product, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -47,7 +47,7 @@ public interface IProductRepository
     /// Images are left alone.
     /// </summary>
     /// <exception cref="KeyNotFoundException">The product does not exist.</exception>
-    /// <exception cref="InvalidOperationException">The category does not exist.</exception>
+    /// <exception cref="ReferencedEntityNotFoundException">The category does not exist.</exception>
     Task UpdateAsync(Product product, CancellationToken cancellationToken = default);
 
     /// <summary>Changes only <see cref="Product.IsPriceVisible"/>.</summary>

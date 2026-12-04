@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Schuelerfirma.Api.Application.Abstractions;
 using Schuelerfirma.Api.Application.Products;
 using Schuelerfirma.Api.Domain;
 using Schuelerfirma.Api.Infrastructure.InMemory;
@@ -21,6 +23,9 @@ public class ProductCatalogServiceTests
         var loggerFactory = LoggerFactory.Create(builder => builder.AddProvider(logs));
         service = new ProductCatalogService(products, new InMemoryCategoryRepository(store), loggerFactory.CreateLogger<ProductCatalogService>());
     }
+
+    private ProductCatalogService ServiceWith(IProductRepository productRepository) =>
+        new(productRepository, new InMemoryCategoryRepository(store), NullLogger<ProductCatalogService>.Instance);
 
     private async Task<Category> CategoryAsync(string name = "Getränke", bool isVisible = true) =>
         (await service.CreateCategoryAsync(Actor, name, isVisible)).Value!;
@@ -153,6 +158,35 @@ public class ProductCatalogServiceTests
     }
 
     [Fact]
+    public async Task CreateAndUpdateProduct_WhenTheCategoryIsGoneWhileSaving_AreInvalidAtTheCategoryField()
+    {
+        var drinks = await CategoryAsync();
+        var product = (await service.CreateProductAsync(Actor, Input(drinks.CategoryId))).Value!;
+        var failing = new FailingProductRepository(products) { Failure = new ReferencedEntityNotFoundException(nameof(Category)) };
+        var racing = ServiceWith(failing);
+
+        var created = await racing.CreateProductAsync(Actor, Input(drinks.CategoryId));
+        var updated = await racing.UpdateProductAsync(Actor, product.ProductId, Input(drinks.CategoryId));
+
+        Assert.Equal(nameof(ProductInput.CategoryId), created.Field);
+        Assert.Equal(nameof(ProductInput.CategoryId), updated.Field);
+    }
+
+    [Fact]
+    public async Task CreateAndUpdateProduct_DoNotHideOtherErrorsOfTheRepository()
+    {
+        var drinks = await CategoryAsync();
+        var product = (await service.CreateProductAsync(Actor, Input(drinks.CategoryId))).Value!;
+        // EF Core throws InvalidOperationException for programming errors, too; they must reach the error handler (500).
+        var failing = new FailingProductRepository(products) { Failure = new InvalidOperationException("Bug") };
+        var broken = ServiceWith(failing);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => broken.CreateProductAsync(Actor, Input(drinks.CategoryId)));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => broken.UpdateProductAsync(Actor, product.ProductId, Input(drinks.CategoryId)));
+    }
+
+    [Fact]
     public async Task SetPriceVisibility_ChangesTheFlag_AndUnknownIsNotFound()
     {
         var drinks = await CategoryAsync();
@@ -234,5 +268,32 @@ public class ProductCatalogServiceTests
         Assert.Contains("Produkte", withProducts.Message);
         Assert.Equal(CatalogError.None, deleted.Error);
         Assert.Equal(CatalogError.NotFound, unknown.Error);
+    }
+
+    /// <summary>Product repository whose writes fail with <see cref="Failure"/>; reads go to the real one.</summary>
+    private sealed class FailingProductRepository(IProductRepository inner) : IProductRepository
+    {
+        public required Exception Failure { get; init; }
+
+        public Task<IReadOnlyList<Product>> GetAllAsync(int? categoryId = null, CancellationToken cancellationToken = default) =>
+            inner.GetAllAsync(categoryId, cancellationToken);
+
+        public Task<Product?> GetByIdAsync(int productId, CancellationToken cancellationToken = default) =>
+            inner.GetByIdAsync(productId, cancellationToken);
+
+        public Task<IReadOnlyList<Product>> GetVisibleProductsAsync(int? categoryId = null, CancellationToken cancellationToken = default) =>
+            inner.GetVisibleProductsAsync(categoryId, cancellationToken);
+
+        public Task<Product?> GetVisibleProductByIdAsync(int productId, CancellationToken cancellationToken = default) =>
+            inner.GetVisibleProductByIdAsync(productId, cancellationToken);
+
+        public Task AddAsync(Product product, CancellationToken cancellationToken = default) => Task.FromException(Failure);
+
+        public Task UpdateAsync(Product product, CancellationToken cancellationToken = default) => Task.FromException(Failure);
+
+        public Task<bool> SetPriceVisibilityAsync(int productId, bool isPriceVisible, CancellationToken cancellationToken = default) =>
+            Task.FromException<bool>(Failure);
+
+        public Task<bool> DeleteAsync(int productId, CancellationToken cancellationToken = default) => Task.FromException<bool>(Failure);
     }
 }
