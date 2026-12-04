@@ -138,8 +138,8 @@ Ausführliche Anleitung mit Testfällen und Fehlersuche: [documentation/API-Test
 | `Images:MaxFilesPerRequest` | 10 | Höchstzahl Dateien pro Upload |
 | `Images:MaxDimension` | 2000 | Längste Kante eines gespeicherten Bilds in Pixeln; größere Bilder werden verkleinert |
 | `Images:MaxSourcePixels` | 40000000 | Höchstzahl Pixel (Breite × Höhe) eines hochgeladenen Bilds; schützt vor „Dekompressionsbomben“ |
-| `Smtp:Host` | – | Mailserver für die Benachrichtigungen über Kontaktanfragen. **Außerhalb von Development Pflicht**; ohne ihn werden die Mails in Development nur geloggt (Empfänger auf `Information`, Inhalt auf `Debug`). |
-| `Smtp:Port` / `Smtp:Security` | 587 / `StartTls` | Port und Verschlüsselung: `StartTls` (meist 587), `SslOnConnect` (meist 465) oder `None` (nur für einen lokalen Test-Mailserver) |
+| `Smtp:Host` | – | Mailserver für die Benachrichtigungen über Kontaktanfragen. **Außerhalb von Development Pflicht**; ohne ihn werden die Mails in Development nur geloggt (Empfänger und Textlänge; Betreff, Text und Adresse des Besuchers nie). |
+| `Smtp:Port` / `Smtp:Security` | 587 / `StartTls` | Port und Verschlüsselung: `StartTls` (meist 587), `SslOnConnect` (meist 465) oder `None` (nur in Development für einen lokalen Test-Mailserver; außerhalb startet die API damit nicht, sonst gingen Passwort und Anfragen im Klartext über das Netz) |
 | `Smtp:Username` / `Smtp:Password` | – | Zugangsdaten des Mailservers; nur über user-secrets bzw. `Smtp__Username`/`Smtp__Password`, nie in `appsettings.json` |
 | `Smtp:From` / `Smtp:FromName` | – / „Webseite Schülerfirma“ | Fester Absender jeder Mail (eine Adresse der Schülerfirma, von der der Mailserver senden darf); Pflicht, sobald `Smtp:Host` gesetzt ist |
 | `Smtp:Timeout` | `00:00:30` | Zeitlimit für Verbindung und Versand |
@@ -249,7 +249,8 @@ Jede neue Kontaktanfrage geht als Mail an die Adresse der Schülerfirma, die im 
 - Die Anfrage wird zusammen mit ihrem Versandstatus (`ContactRequestEmails`, Status `Pending`) in einer Transaktion gespeichert. Der Besucher bekommt sofort seine Antwort; auf den Mailserver wartet niemand.
 - Ein Hintergrunddienst verschickt fällige Mails. Er wird bei jeder neuen Anfrage geweckt und sieht zusätzlich regelmäßig nach (`Email:Outbox:*`). Der Versandstatus enthält **keine personenbezogenen Daten**: Der Mailtext wird erst beim Versand aus der gespeicherten Anfrage gebaut, und Empfänger ist die **zu diesem Zeitpunkt** eingestellte Kontaktadresse.
 - Die Mail ist reiner Text. Absender ist immer `Smtp:From`, die Adresse des Besuchers steht nur als `Reply-To`; eine Antwort im Mailprogramm geht also direkt an ihn. **Der Besucher bekommt keine Bestätigungsmail**, sonst könnte jeder über das Formular Mails an fremde Adressen auslösen.
-- Ist der Mailserver nicht erreichbar, wird es mit wachsenden Pausen erneut versucht. Nach `Email:Outbox:MaxAttempts` Versuchen wird die Mail `Failed` und bleibt mit der letzten Fehlermeldung gespeichert, bis ein Admin sie neu startet. Solange keine Kontaktadresse eingestellt ist, werden Mails sofort `Failed` („Keine Kontaktadresse eingestellt.“), und im Log steht eine Warnung.
+- Ist der Mailserver nicht erreichbar, wird es mit wachsenden Pausen erneut versucht. Nach `Email:Outbox:MaxAttempts` Versuchen wird die Mail `Failed` und bleibt mit der letzten Fehlermeldung gespeichert, bis ein Admin sie neu startet. Solange keine Kontaktadresse eingestellt ist, werden Mails sofort `Failed` („Keine Kontaktadresse eingestellt.“), und im Log steht eine Warnung. Sobald ein Admin die Adresse speichert, werden genau diese Mails automatisch neu eingereiht und verschickt; aus anderen Gründen gescheiterte Mails bleiben `Failed`.
+- Zustellung „mindestens einmal“: Eine Mail geht nie verloren, kann aber in seltenen Fällen doppelt ankommen, etwa wenn die Datenbank direkt nach dem Versand nicht erreichbar ist und der Versandstatus deshalb nicht gespeichert wird.
 - Die Logs enthalten nur die ID der Anfrage, nie Namen, Adressen oder Text des Besuchers.
 - Annahme: Die API läuft als **eine** Instanz. Zwei Instanzen könnten dieselbe Mail doppelt verschicken.
 
@@ -258,15 +259,15 @@ Jede neue Kontaktanfrage geht als Mail an die Adresse der Schülerfirma, die im 
 | Endpunkt | Berechtigung |
 |---|---|
 | `GET /api/admin/settings` → `{ "contactEmail": "..." }` (`null`, solange keine gesetzt ist) | `settings.manage` |
-| `PUT /api/admin/settings` mit `{ "contactEmail": "info@example.org" }` → `200`; `400` bei ungültiger Adresse (nur die reine Adresse, ohne Anzeigenamen). Jede Änderung wird mit Benutzer, alter und neuer Adresse geloggt. | `settings.manage` |
-| `GET /api/admin/contact-request-emails` (optional `?status=Pending\|Sent\|Failed`) → Versandstatus je Anfrage: `contactRequestId`, `status`, `attemptCount`, `nextAttemptAt` (nur bei `Pending`), `sentAt`, `failedAt`, `lastError` | `emails.manage` |
+| `PUT /api/admin/settings` mit `{ "contactEmail": "info@example.org" }` → `200`; Antwort `{ "contactEmail": "...", "requeuedEmails": 2 }` (Mails, die auf eine Adresse gewartet haben und jetzt rausgehen; für einen Hinweis im Admin-Panel). `400` bei ungültiger Adresse: nur die reine Adresse, ohne Anzeigenamen, und so, dass der Mailversand sie unverändert lesen kann (z. B. nicht `info.@example.org` oder `info@example.org.`). Jede Änderung wird mit Benutzer, alter und neuer Adresse geloggt. | `settings.manage` |
+| `GET /api/admin/contact-request-emails` (optional `?status=Pending\|Sent\|Failed`) → Versandstatus je Anfrage: `contactRequestId`, `status`, `attemptCount`, `nextAttemptAt` (nur bei `Pending`), `sentAt`, `failedAt`, `lastError`. Noch ohne Begrenzung; eine Paginierung kommt mit der Anfragenliste aus #15, damit beide Listen dasselbe Schema haben. | `emails.manage` |
 | `POST /api/admin/contact-request-emails/retry-failed` → `200` mit `{ "requeued": 2 }`: alle fehlgeschlagenen Mails neu starten, z. B. nachdem Mailserver oder Kontaktadresse korrigiert wurden | `emails.manage` |
 | `POST /api/admin/contact-requests/{id}/email` → `202`: die Mail einer Anfrage (erneut) senden, egal ob sie verschickt oder fehlgeschlagen ist (z. B. nicht angekommen oder im Postfach gelöscht); `404` bei unbekannter Anfrage, `409`, wenn sie schon auf den Versand wartet | `emails.manage` |
 | `POST /api/admin/personal-data/erase` mit `{ "email": "besucher@example.org" }` → `200` mit `{ "deletedContactRequests": 2 }`: Recht auf Löschung, siehe unten | `personal-data.erase` |
 
 Die Rolle User hat standardmäßig keine dieser Berechtigungen (`403`).
 
-**Recht auf Löschung:** `POST /api/admin/personal-data/erase` löscht alle Kontaktanfragen, die von dieser Adresse kamen (Groß-/Kleinschreibung egal), samt Versandstatus. Die Adresse steht im Body statt in der URL, damit sie nicht in Access-Logs landet, und auch das Log der API nennt nur die Anzahl, nie die Adresse. **Bereits zugestellte Mails** liegen im Postfach der Schülerfirma, außerhalb der Webseite: Sie müssen dort von Hand gelöscht werden (für die Datenschutzerklärung, #9).
+**Recht auf Löschung:** `POST /api/admin/personal-data/erase` löscht alle Kontaktanfragen, die von dieser Adresse kamen (Groß-/Kleinschreibung egal), samt Versandstatus. Die Adresse steht im Body statt in der URL, damit sie nicht in Access-Logs landet, und auch das Log der API nennt nur die Anzahl, nie die Adresse. **Bereits zugestellte Mails** liegen im Postfach der Schülerfirma, außerhalb der Webseite: Sie müssen dort von Hand gelöscht werden (für die Datenschutzerklärung, #9). Wird gelöscht, während die Mail zu genau dieser Anfrage gerade verschickt wird, kann sie noch zugestellt werden; dann liegt sie ebenfalls im Postfach. Besucheradressen werden ohne führende und folgende Leerzeichen gespeichert, damit die Löschung sie findet.
 
 **Mailserver:** [MailKit](https://github.com/jstedfast/MailKit) (MIT-Lizenz), eine Verbindung pro Mail.
 
@@ -313,7 +314,7 @@ docker compose -f deploy/compose.yaml ps        # migrate: "Exited (0)", alle an
 
 Die Secrets stehen nur in `deploy/.env` (in `.gitignore`); `deploy/.env.example` zeigt alle Variablen mit Platzhaltern. Datenbank-Passwörter mit `openssl rand -hex 24` erzeugen (kein `;`, das würde den Connection-String zerschneiden). Werte mit `$` in einfache Anführungszeichen setzen. Fehlt ein Pflichtwert, bricht `docker compose` mit einer Meldung ab.
 
-Der Mailserver für die Kontaktanfragen kommt aus `SMTP_HOST`, `SMTP_FROM` (beide Pflicht) und den übrigen `SMTP_*`-Werten. Die API verbindet sich über das Netz `edge` nach außen. Nach dem ersten Login im Admin-Panel unter „Einstellungen“ die Kontaktadresse eintragen; bis dahin warten neue Anfragen als „fehlgeschlagen“ und lassen sich danach gesammelt neu senden.
+Der Mailserver für die Kontaktanfragen kommt aus `SMTP_HOST`, `SMTP_FROM` (beide Pflicht) und den übrigen `SMTP_*`-Werten. Die API verbindet sich über das Netz `edge` nach außen. `SMTP_SECURITY=None` ist auf dem Server nicht erlaubt, die API startet damit nicht. Nach dem ersten Login im Admin-Panel unter „Einstellungen“ die Kontaktadresse eintragen; bis dahin warten neue Anfragen als „fehlgeschlagen“ und gehen beim Speichern der Adresse automatisch raus.
 
 Der erste Admin kommt aus `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` und `BOOTSTRAP_ADMIN_PASSWORD` (Regeln wie unter „Ersten Admin einrichten“). Nach dem ersten Login und dem Passwortwechsel `BOOTSTRAP_ADMIN_PASSWORD` in `deploy/.env` leeren und `docker compose -f deploy/compose.yaml up -d` ausführen.
 
