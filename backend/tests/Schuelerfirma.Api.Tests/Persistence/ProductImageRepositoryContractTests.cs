@@ -1,3 +1,4 @@
+using Schuelerfirma.Api.Application.Abstractions;
 using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Tests.Persistence;
@@ -37,8 +38,9 @@ public abstract class ProductImageRepositoryContractTests : RepositoryContractTe
         var repos = CreateRepositories();
         var image = NewImage(1, ImageData.Length);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => repos.ProductImages.AddAsync(
+        var exception = await Assert.ThrowsAsync<ReferencedEntityNotFoundException>(() => repos.ProductImages.AddAsync(
             new ProductImage { ProductId = 9999, Image = image, SortOrder = 0 }, image, ImageData));
+        Assert.Equal(nameof(Product), exception.Entity);
 
         // The transaction keeps image and assignment together: no image without owner is left behind.
         Assert.Null(await repos.Images.GetFileAsync(1));

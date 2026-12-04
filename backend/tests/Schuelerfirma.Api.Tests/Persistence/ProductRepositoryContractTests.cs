@@ -34,7 +34,9 @@ public abstract class ProductRepositoryContractTests : RepositoryContractTests
     [Fact]
     public async Task Add_WithUnknownCategory_Throws()
     {
-        await Assert.ThrowsAsync<InvalidOperationException>(() => AddProductAsync(CreateRepositories(), categoryId: 9999));
+        var exception = await Assert.ThrowsAsync<ReferencedEntityNotFoundException>(
+            () => AddProductAsync(CreateRepositories(), categoryId: 9999));
+        Assert.Equal(nameof(Category), exception.Entity);
     }
 
     [Fact]
@@ -189,8 +191,9 @@ public abstract class ProductRepositoryContractTests : RepositoryContractTests
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
             repos.Products.UpdateAsync(new Product { ProductId = 9999, CategoryId = drinks.CategoryId, Name = "X" }));
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        var exception = await Assert.ThrowsAsync<ReferencedEntityNotFoundException>(() =>
             repos.Products.UpdateAsync(new Product { ProductId = product.ProductId, CategoryId = 9999, Name = "X" }));
+        Assert.Equal(nameof(Category), exception.Entity);
     }
 
     [Fact]

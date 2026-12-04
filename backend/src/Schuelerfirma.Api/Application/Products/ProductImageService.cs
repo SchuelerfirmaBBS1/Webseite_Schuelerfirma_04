@@ -100,7 +100,7 @@ public sealed class ProductImageService(
             {
                 await productImages.AddAsync(assignment, image, processed.Data, cancellationToken);
             }
-            catch (InvalidOperationException)
+            catch (ReferencedEntityNotFoundException)
             {
                 // The product was deleted in the meantime.
                 return CatalogResult<IReadOnlyList<ProductImage>>.NotFound;

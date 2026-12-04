@@ -26,7 +26,7 @@ public interface IProductImageRepository
     /// <see cref="Image.ImageId"/> on <paramref name="image"/> and <see cref="ProductImage.ImageId"/> on
     /// <paramref name="assignment"/>.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The product does not exist.</exception>
+    /// <exception cref="ReferencedEntityNotFoundException">The product does not exist.</exception>
     Task AddAsync(ProductImage assignment, Image image, byte[] data, CancellationToken cancellationToken = default);
 
     /// <summary>
