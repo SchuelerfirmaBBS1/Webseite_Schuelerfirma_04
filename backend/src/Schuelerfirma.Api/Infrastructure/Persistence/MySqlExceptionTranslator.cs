@@ -31,7 +31,7 @@ internal static class MySqlExceptionTranslator
         var mysqlEx = FindMySqlException(exception);
         if (mysqlEx?.Number == ForeignKeyConstraintErrorNumber)
         {
-            return new InvalidOperationException("Referenced category does not exist.", exception);
+            return new ReferencedEntityNotFoundException(nameof(Category), exception);
         }
 
         return exception;

@@ -72,7 +72,7 @@ public sealed class ProductCatalogService(
         {
             await products.AddAsync(product, cancellationToken);
         }
-        catch (InvalidOperationException)
+        catch (ReferencedEntityNotFoundException)
         {
             // The category was deleted between the check and the insert.
             return CatalogResult<Product>.Invalid(nameof(ProductInput.CategoryId), UnknownCategory);
@@ -107,7 +107,7 @@ public sealed class ProductCatalogService(
         {
             return CatalogResult<Product>.NotFound;
         }
-        catch (InvalidOperationException)
+        catch (ReferencedEntityNotFoundException)
         {
             return CatalogResult<Product>.Invalid(nameof(ProductInput.CategoryId), UnknownCategory);
         }
@@ -260,8 +260,7 @@ public sealed class ProductCatalogService(
 
         if (input.Price is { } price && !ProductRules.IsValidPrice(price))
         {
-            return CatalogResult<Product>.Invalid(
-                nameof(ProductInput.Price), "Der Preis muss mindestens 0 sein und darf höchstens zwei Nachkommastellen haben.");
+            return CatalogResult<Product>.Invalid(nameof(ProductInput.Price), ProductRules.InvalidPriceMessage);
         }
 
         if (await categories.GetByIdAsync(input.CategoryId, cancellationToken) is null)

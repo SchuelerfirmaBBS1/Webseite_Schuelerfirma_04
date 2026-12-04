@@ -34,7 +34,9 @@ public abstract class ProductRepositoryContractTests : RepositoryContractTests
     [Fact]
     public async Task Add_WithUnknownCategory_Throws()
     {
-        await Assert.ThrowsAsync<InvalidOperationException>(() => AddProductAsync(CreateRepositories(), categoryId: 9999));
+        var exception = await Assert.ThrowsAsync<ReferencedEntityNotFoundException>(
+            () => AddProductAsync(CreateRepositories(), categoryId: 9999));
+        Assert.Equal(nameof(Category), exception.Entity);
     }
 
     [Fact]
@@ -52,6 +54,23 @@ public abstract class ProductRepositoryContractTests : RepositoryContractTests
 
         Assert.Equal(["Apfelsaft", "Kekse", "wasser"], all.Select(p => p.Name));
         Assert.Equal(["Apfelsaft", "wasser"], onlyDrinks.Select(p => p.Name));
+    }
+
+    [Fact]
+    public async Task GetAll_AndGetVisible_SortUmlautsLikeTheirBaseLetter()
+    {
+        var repos = CreateRepositories();
+        var fruit = await AddCategoryAsync(repos, "Obst");
+        await AddProductAsync(repos, fruit.CategoryId, "Zitrone");
+        await AddProductAsync(repos, fruit.CategoryId, "Äpfel");
+        await AddProductAsync(repos, fruit.CategoryId, "Birne");
+        await AddProductAsync(repos, fruit.CategoryId, "aprikose");
+
+        var all = await repos.Products.GetAllAsync();
+        var visible = await repos.Products.GetVisibleProductsAsync();
+
+        Assert.Equal(["Äpfel", "aprikose", "Birne", "Zitrone"], all.Select(p => p.Name));
+        Assert.Equal(["Äpfel", "aprikose", "Birne", "Zitrone"], visible.Select(p => p.Name));
     }
 
     [Fact]
@@ -145,7 +164,9 @@ public abstract class ProductRepositoryContractTests : RepositoryContractTests
 
         Assert.Equal([0, 1, 2], loaded!.Images.Select(i => i.SortOrder));
         Assert.True(loaded.Images.First().IsPrimary);
+        Assert.Equal(["bild-0.jpg", "bild-1.jpg", "bild-2.jpg"], loaded.Images.Select(i => i.Image!.FileName));
         Assert.Equal([0, 1, 2], visible.Single().Images.Select(i => i.SortOrder));
+        Assert.All(visible.Single().Images, i => Assert.NotNull(i.Image));
     }
 
     [Fact]
@@ -187,8 +208,9 @@ public abstract class ProductRepositoryContractTests : RepositoryContractTests
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
             repos.Products.UpdateAsync(new Product { ProductId = 9999, CategoryId = drinks.CategoryId, Name = "X" }));
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        var exception = await Assert.ThrowsAsync<ReferencedEntityNotFoundException>(() =>
             repos.Products.UpdateAsync(new Product { ProductId = product.ProductId, CategoryId = 9999, Name = "X" }));
+        Assert.Equal(nameof(Category), exception.Entity);
     }
 
     [Fact]
@@ -233,7 +255,8 @@ public abstract class ProductRepositoryContractTests : RepositoryContractTests
         var image = await AddImageAsync(repos, product.ProductId, sortOrder: 0);
 
         Assert.True(await repos.Products.DeleteAsync(product.ProductId));
-        Assert.Null(await repos.GetProductImageData(image.ProductImageId));
+        // The image itself is gone, not only its assignment.
+        Assert.Null(await repos.Images.GetFileAsync(image.ImageId));
         Assert.Null(await repos.Products.GetByIdAsync(product.ProductId));
         Assert.False(await repos.Products.DeleteAsync(product.ProductId));
 
@@ -250,12 +273,9 @@ public abstract class ProductRepositoryContractTests : RepositoryContractTests
         // 1 MiB: a plain BLOB column (64 KiB) would cut it off, MEDIUMBLOB holds it.
         var data = new byte[1024 * 1024];
         Random.Shared.NextBytes(data);
-        var image = NewImage(product.ProductId, sortOrder: 0);
-        image.Length = data.Length;
+        var image = await AddImageAsync(repos, product.ProductId, sortOrder: 0, data: data);
 
-        await repos.AddProductImage(image, data);
-
-        Assert.Equal(data, await repos.GetProductImageData(image.ProductImageId));
-        Assert.Equal(data.Length, (await repos.Products.GetByIdAsync(product.ProductId))!.Images.Single().Length);
+        Assert.Equal(data, (await repos.Images.GetFileAsync(image.ImageId))?.Data);
+        Assert.Equal(data.Length, (await repos.Products.GetByIdAsync(product.ProductId))!.Images.Single().Image!.Length);
     }
 }

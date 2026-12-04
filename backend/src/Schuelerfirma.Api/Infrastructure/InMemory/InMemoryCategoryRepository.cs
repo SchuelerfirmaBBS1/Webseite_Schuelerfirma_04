@@ -82,7 +82,7 @@ public sealed class InMemoryCategoryRepository(InMemoryStore store) : ICategoryR
             [
                 .. store.Categories
                     .Where(filter)
-                    .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(c => c.Name, InMemoryStore.NameOrder)
                     .ThenBy(c => c.CategoryId)
                     .Select(InMemoryStore.Copy),
             ];

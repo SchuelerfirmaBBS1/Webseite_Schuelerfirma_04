@@ -76,12 +76,11 @@ public sealed class InMemoryProductRepository(InMemoryStore store) : IProductRep
                 return Task.FromResult(false);
             }
 
-            foreach (var image in store.ProductImages.Where(i => i.ProductId == productId))
+            // Deleting the product deletes its images; nothing else uses them.
+            foreach (var imageId in store.ProductImages.Where(p => p.ProductId == productId).Select(p => p.ImageId).ToList())
             {
-                store.ProductImageContents.Remove(image.ProductImageId);
+                store.RemoveImage(imageId);
             }
-
-            store.ProductImages.RemoveAll(i => i.ProductId == productId);
             return Task.FromResult(true);
         }
     }
@@ -98,7 +97,7 @@ public sealed class InMemoryProductRepository(InMemoryStore store) : IProductRep
             [
                 .. store.Products
                     .Where(filter)
-                    .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(p => p.Name, InMemoryStore.NameOrder)
                     .ThenBy(p => p.ProductId)
                     .Select(store.Materialize),
             ];
@@ -119,7 +118,7 @@ public sealed class InMemoryProductRepository(InMemoryStore store) : IProductRep
     {
         if (!store.Categories.Exists(c => c.CategoryId == categoryId))
         {
-            throw new InvalidOperationException("Referenced category does not exist.");
+            throw new ReferencedEntityNotFoundException(nameof(Category));
         }
     }
 

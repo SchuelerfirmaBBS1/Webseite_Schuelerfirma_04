@@ -17,7 +17,8 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(product => product.ProductId)
             .ValueGeneratedOnAdd();
 
-        // Case-insensitive like the in-memory repository, so both sort the lists the same way.
+        // Case-insensitive with Unicode rules; the in-memory repository sorts with InMemoryStore.NameOrder, which comes
+        // close (umlauts included, see the contract tests).
         builder.Property(product => product.Name)
             .HasMaxLength(Product.NameMaxLength)
             .UseCollation(Collations.CaseInsensitive)

@@ -33,6 +33,20 @@ public abstract class CategoryRepositoryContractTests : RepositoryContractTests
     }
 
     [Fact]
+    public async Task GetAll_SortsUmlautsLikeTheirBaseLetter()
+    {
+        var repos = CreateRepositories();
+        await AddCategoryAsync(repos, "Zubehör");
+        await AddCategoryAsync(repos, "Öko");
+        await AddCategoryAsync(repos, "Obst");
+        await AddCategoryAsync(repos, "Pflanzen");
+
+        var categories = await repos.Categories.GetAllAsync();
+
+        Assert.Equal(["Obst", "Öko", "Pflanzen", "Zubehör"], categories.Select(c => c.Name));
+    }
+
+    [Fact]
     public async Task GetVisible_ReturnsOnlyVisibleCategories_OrderedByName()
     {
         var repos = CreateRepositories();

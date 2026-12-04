@@ -32,7 +32,7 @@ public sealed class InMemoryUserRepository(InMemoryStore store) : IUserRepositor
             IReadOnlyList<User> users =
             [
                 .. store.Users
-                    .OrderBy(u => u.Username, StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(u => u.Username, InMemoryStore.NameOrder)
                     .Select(store.Materialize),
             ];
             return Task.FromResult(users);
