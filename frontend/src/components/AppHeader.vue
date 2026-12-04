@@ -17,7 +17,7 @@ function toggleLanguage() {
     <div class="header-inner">
 
       <!-- Brand -->
-      <RouterLink to="/" class="brand" aria-label="PRINT&BITE – Startseite">
+      <RouterLink to="/" class="brand" aria-label="PRINT&BITE - Startseite">
         <img
           src="/images/logo-header.png"
           alt="PRINT&BITE"
