@@ -70,35 +70,19 @@ function handleContactSubmit() {
   <main class="home">
 
 
-
-
-<!-- Hero section -->
 <section class="hero">
   <div class="hero-content">
 
-    <!-- Left side: Introduction -->
+    <!-- LEFT SIDE -->
     <div class="hero-copy">
-
-      <div class="hero-logo-frame">
-       <img
-          src="/images/white_logo.png"
-          alt="PRINT&BITE"
-          class="hero-logo"
-        />
-</div>
-
-      <h1>
-        Aus Ideen wird
-        <span>etwas Besonderes.</span>
-      </h1>
-
-      <p class="hero-description">
-        Von nachhaltigen 3D-Druckideen über handwerkliche Holzprodukte
-        bis hin zu frisch gebackenen Snacks: Bei PRINT&BITE verbinden
-        wir Kreativität, Handwerk und Genuss. Als Schülerunternehmen
-        der BBS I Lüneburg machen wir aus unseren Ideen echte Produkte.
-      </p>
-
+    <div class="hero-heading-row">
+      <div class="hero-heading">
+        <span class="headline-one">GUTE</span>
+        <span class="headline-two">IDEEN.</span>
+        <span class="headline-three">SELBST</span>
+        <span class="headline-four">GEMACHT.</span>
+      </div>
+    </div>
       <div class="hero-actions">
         <a href="#produkte" class="primary-link">
           Unsere Produkte entdecken
@@ -110,63 +94,21 @@ function handleContactSubmit() {
         </a>
       </div>
 
-      <div class="hero-bottom-note">
-        <span>HA26B</span>
-        <span class="hero-bottom-line"></span>
-        <span>Gemeinsam kreativ. Gemeinsam erfolgreich.</span>
+      <div class="hero-visual">
+        <div class="hero-shapes">
+          <div class="hero-shape hero-shape-main"></div>
       </div>
 
+      <img
+        src="/images/hero_image.png"
+        alt="Produkte von PRINT&BITE"
+        class="hero-image"
+     />
     </div>
-
-    <!-- Right side: Creative product collage -->
-    <div class="hero-visual" aria-label="Einblicke in die Produkte von PRINT&BITE">
-
-      <div class="hero-collage">
-
-        <!-- Decorative elements -->
-        <div class="collage-circle"></div>
-        <div class="collage-sparkle" aria-hidden="true">✳</div>
-        <div class="collage-small-note">Mit Ideen gemacht!</div>
-
-        <!-- PRINT -->
-        <div class="collage-print">
-          <img
-            src="\images\3D-Druck.png"
-          />
-          <span class="collage-label">PRINT</span>
-        </div>
-
-        <!-- HANDWERK -->
-        <div class="collage-wood">
-          <img
-            src="\images\Handwerk-Ente.png"
-            alt="Beispiel eines handgefertigten Holzbretts"
-          />
-          <span class="collage-label">HANDWERK</span>
-        </div>
-
-        <!-- BITE -->
-        <div class="collage-bite">
-          <img
-            src="https://static.spotapps.co/spots/ae/bfd00975a4485dac6078c470ba5be5/full"
-            alt="Beispiel von frisch gebackenen Pizzaschnecken"
-          />
-          <span class="collage-label">BITE</span>
-        </div>
-
-        <div class="collage-sticker">
-          <span>IDEEN</span>
-          <strong>WERDEN</strong>
-          <span>REAL.</span>
-        </div>
-
-      </div>
 
     </div>
   </div>
 </section>
-
-
 
 <!-- Product teaser -->
 <section id="produkte" class="products-section">
@@ -183,7 +125,7 @@ function handleContactSubmit() {
 
       <p>
         Von nachhaltigen 3D-Druck-Produkten bis zu handgefertigten
-        Holzarbeiten – bei uns treffen verschiedene Ideen und
+        Holzarbeiten - bei uns treffen verschiedene Ideen und
         Fähigkeiten aufeinander.
       </p>
     </div>
@@ -253,12 +195,6 @@ function handleContactSubmit() {
 
     <!-- BITE -->
     <div class="products-bite-note">
-      <img
-        class="bite-note-image"
-        src="https://images.unsplash.com/photo-1781722758469-975dd9e90643?auto=format&fit=crop&w=500&q=85"
-        alt="Gebackene herzhafte Röllchen"
-        loading="lazy"
-      />
 
       <div class="bite-note-copy">
         <span class="bite-note-label">UND NATÜRLICH AUCH BITE</span>

@@ -18,8 +18,7 @@ const archivBilder: ArchivBild[] = [
     titel: 'Unser Verkaufsstand',
     datum: '10. September 2026',
     jahr: 2026,
-    beschreibung:
-      'Ein Rückblick auf unseren Verkaufsstand in der Pausenhalle.',
+    beschreibung: 'Ein Rückblick auf unseren Verkaufsstand in der Pausenhalle.',
     bild: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85',
     alt: 'Produkte und Verkaufsfläche an einem Verkaufsstand',
   },
@@ -28,8 +27,7 @@ const archivBilder: ArchivBild[] = [
     titel: 'Ein Tag voller Begegnungen',
     datum: '15. Mai 2026',
     jahr: 2026,
-    beschreibung:
-      'Ein besonderer Tag mit vielen interessanten Begegnungen.',
+    beschreibung: 'Ein besonderer Tag mit vielen interessanten Begegnungen.',
     bild: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85',
     alt: 'Veranstaltung mit gedeckten Tischen',
   },
@@ -38,8 +36,7 @@ const archivBilder: ArchivBild[] = [
     titel: 'Gemeinsam anpacken',
     datum: '22. April 2026',
     jahr: 2026,
-    beschreibung:
-      'Teamarbeit und gemeinsame Ideen gehören zu unserer Schülerfirma.',
+    beschreibung: 'Teamarbeit und gemeinsame Ideen gehören zu unserer Schülerfirma.',
     bild: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85',
     alt: 'Gemeinsam an einem Tisch sitzen',
   },
@@ -51,28 +48,28 @@ const ausgewaehltesBild = ref<ArchivBild | null>(null)
 
 const jahre = [
   'Alle',
-  ...new Set(
-    archivBilder
-      .map((bild) => bild.jahr)
-      .sort((a, b) => b - a)
-      .map(String),
-  ),
-]
+  ...new Set(archivBilder.map((bild) => String(bild.jahr))),
+].sort((a, b) => {
+  if (a === 'Alle') return -1
+  if (b === 'Alle') return 1
+  return Number(b) - Number(a)
+})
 
 const gefilterteBilder = computed(() => {
-  const suchtext = suche.value.trim().toLocaleLowerCase('de-DE')
+  const suchbegriff = suche.value.toLowerCase().trim()
 
   return archivBilder.filter((bild) => {
-    const passtZurSuche =
-      bild.titel.toLocaleLowerCase('de-DE').includes(suchtext) ||
-      bild.beschreibung.toLocaleLowerCase('de-DE').includes(suchtext) ||
-      bild.datum.toLocaleLowerCase('de-DE').includes(suchtext)
-
     const passtZumJahr =
       ausgewaehltesJahr.value === 'Alle' ||
       String(bild.jahr) === ausgewaehltesJahr.value
 
-    return passtZurSuche && passtZumJahr
+    const passtZurSuche =
+      !suchbegriff ||
+      bild.titel.toLowerCase().includes(suchbegriff) ||
+      bild.beschreibung.toLowerCase().includes(suchbegriff) ||
+      bild.datum.toLowerCase().includes(suchbegriff)
+
+    return passtZumJahr && passtZurSuche
   })
 })
 
@@ -102,95 +99,140 @@ onUnmounted(() => {
 
 <template>
   <main class="archiv-seite">
-    <header class="seitenkopf">
-      <p class="seiten-label">BBS I · SCHÜLERFIRMA</p>
+    <div class="archiv-container">
+      <header class="seitenkopf">
+        <div class="archiv-kopftext">
+          <span class="bereich-label">
+            <span class="label-linie"></span>
+            RÜCKBLICKE & VERANSTALTUNGEN
+          </span>
 
-      <h1>Veranstaltungsarchiv</h1>
+          <h1><span>Unser</span> <span>Archiv.</span></h1>
+        </div>
+      </header>
 
-      <p class="beschreibung">
-        Erinnerungen, Begegnungen und besondere Momente –
-        hier findet ihr Einblicke in unsere vergangenen Veranstaltungen.
-      </p>
-    </header>
-
-    <section class="archiv-bereich" aria-labelledby="archiv-titel">
-      <div class="bereich-kopf">
-        <div>
-          <p class="bereich-label">Rückblicke & Erinnerungen</p>
-          <h2 id="archiv-titel">Unsere Bildergalerie</h2>
+      <section class="archiv-bereich" aria-label="Bildergalerie">
+        <div class="bereich-kopf">
+          <span class="ergebnis-anzahl" aria-live="polite">
+            {{ gefilterteBilder.length }}
+            {{ gefilterteBilder.length === 1 ? 'Beitrag gefunden' : 'Beiträge gefunden' }}
+          </span>
         </div>
 
-        <span class="bilder-anzahl">
-          {{ gefilterteBilder.length }}
-          {{ gefilterteBilder.length === 1 ? 'Bild' : 'Bilder' }}
-        </span>
-      </div>
+        <div class="filter-bereich">
+          <label class="suchfeld">
+            <span class="filter-label">Archiv durchsuchen</span>
 
-      <div class="filterbereich">
-        <label class="suche">
-          <span class="suchsymbol" aria-hidden="true">?</span>
+            <span class="suchfeld-eingabe">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m16 16 4 4"></path>
+              </svg>
 
-          <input
-            v-model="suche"
-            type="search"
-            placeholder="Veranstaltung suchen ..."
-            aria-label="Bilder nach Veranstaltung, Beschreibung oder Datum suchen"
-          />
-        </label>
-
-        <label class="jahresfilter">
-          <span>Jahr</span>
-
-          <select v-model="ausgewaehltesJahr" aria-label="Nach Jahr filtern">
-            <option v-for="jahr in jahre" :key="jahr" :value="jahr">
-              {{ jahr }}
-            </option>
-          </select>
-        </label>
-      </div>
-
-      <div v-if="gefilterteBilder.length > 0" class="bilderraster">
-        <button
-          v-for="bild in gefilterteBilder"
-          :key="bild.id"
-          class="galerie-karte"
-          type="button"
-          :aria-label="`${bild.titel}, ${bild.datum}. Bild vergrößern.`"
-          @click="ausgewaehltesBild = bild"
-        >
-          <div class="bildbereich">
-            <img :src="bild.bild" :alt="bild.alt" loading="lazy" />
-
-            <span class="bild-oeffnen" aria-hidden="true">
-              <span>?</span>
+              <input
+                v-model="suche"
+                type="search"
+                placeholder="Suchbegriff eingeben"
+                aria-label="Archiv durchsuchen"
+              />
             </span>
+          </label>
+
+          <label class="jahresfilter">
+            <span class="filter-label">Jahr auswählen</span>
+
+            <select v-model="ausgewaehltesJahr" aria-label="Nach Jahr filtern">
+              <option v-for="jahr in jahre" :key="jahr" :value="jahr">
+                {{ jahr === 'Alle' ? 'Alle Jahre' : jahr }}
+              </option>
+            </select>
+          </label>
+        </div>
+
+        <div v-if="gefilterteBilder.length" class="bilderraster">
+          <button
+            v-for="(bild, index) in gefilterteBilder"
+            :key="bild.id"
+            class="galerie-karte"
+            :class="{ 'karte-hervorgehoben': index === 0 }"
+            type="button"
+            :aria-label="`${bild.titel} – Bild vergrößern`"
+            @click="ausgewaehltesBild = bild"
+          >
+            <div class="bildbereich">
+              <img :src="bild.bild" :alt="bild.alt" loading="lazy" />
+
+              <span v-if="index === 0" class="bild-markierung">
+                EINBLICK
+              </span>
+
+              <span class="bild-oeffnen" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M7 17 17 7M7 7h10v10"></path>
+                </svg>
+              </span>
+            </div>
+
+            <div class="karten-inhalt">
+              <div class="karten-meta">
+                <span>{{ bild.datum }}</span>
+                <span class="meta-punkt"></span>
+                <span>{{ bild.jahr }}</span>
+              </div>
+
+              <h3>{{ bild.titel }}</h3>
+              <p>{{ bild.beschreibung }}</p>
+
+              <span class="mehr-erfahren">
+                Bild ansehen
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </span>
+            </div>
+          </button>
+        </div>
+
+        <div v-else class="leerzustand">
+          <div class="leer-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <path d="m21 15-5-5L5 21"></path>
+            </svg>
           </div>
 
-          <div class="bild-info">
-            <p class="bild-datum">{{ bild.datum }}</p>
-            <h3>{{ bild.titel }}</h3>
-            <p class="bild-beschreibung">{{ bild.beschreibung }}</p>
-          </div>
-        </button>
-      </div>
+          <h3>Keine Beiträge gefunden</h3>
+          <p>Versuche es mit einem anderen Suchbegriff oder Jahr.</p>
 
-      <div v-else class="keine-ergebnisse">
-        <span class="leer-symbol" aria-hidden="true">?</span>
-        <h3>Keine Bilder gefunden.</h3>
-        <p>
-          Versucht einen anderen Suchbegriff oder wählt ein anderes Jahr.
-        </p>
-      </div>
-    </section>
+          <button
+            class="filter-zuruecksetzen"
+            type="button"
+            @click="suche = ''; ausgewaehltesJahr = 'Alle'"
+          >
+            Filter zurücksetzen
+          </button>
+        </div>
+      </section>
 
-    <aside class="archiv-hinweis">
-      <div class="archiv-symbol" aria-hidden="true">?</div>
+      <aside class="archiv-hinweis">
+        <div class="hinweis-text">
+          <span class="bereich-label">AUSBLICK</span>
+          <h2>Und was kommt als Nächstes?</h2>
+          <p>
+            Entdecke unsere kommenden Veranstaltungen und erfahre,
+            wo du PRINT&amp;BITE als Nächstes treffen kannst.
+          </p>
+        </div>
 
-      <p>
-        Ihr möchtet uns bei einer Veranstaltung besuchen?
-        <a href="/termine">Hier findet ihr unsere kommenden Termine.</a>
-      </p>
-    </aside>
+        <RouterLink to="/termine" class="hinweis-link">
+          Alle Termine ansehen
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </RouterLink>
+      </aside>
+    </div>
 
     <Teleport to="body">
       <div
@@ -198,27 +240,28 @@ onUnmounted(() => {
         class="lightbox"
         role="dialog"
         aria-modal="true"
-        :aria-label="`Bildansicht: ${ausgewaehltesBild.titel}`"
+        :aria-label="ausgewaehltesBild.titel"
         @click.self="lightboxSchliessen"
       >
-       <button
-        class="lightbox-schliessen"
-        type="button"
-        aria-label="Bildansicht schließen"
-        @click.stop="lightboxSchliessen"
-       >
-        <span aria-hidden="true">×</span>
-       </button>
+        <button
+          class="lightbox-schliessen"
+          type="button"
+          aria-label="Bildansicht schließen"
+          @click="lightboxSchliessen"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m18 6-12 12M6 6l12 12"></path>
+          </svg>
+        </button>
 
         <div class="lightbox-inhalt">
           <img
-            class="grosses-bild"
             :src="ausgewaehltesBild.bild"
             :alt="ausgewaehltesBild.alt"
           />
 
-          <div class="lightbox-info">
-            <p class="bild-datum">{{ ausgewaehltesBild.datum }}</p>
+          <div class="lightbox-text">
+            <span>{{ ausgewaehltesBild.datum }}</span>
             <h2>{{ ausgewaehltesBild.titel }}</h2>
             <p>{{ ausgewaehltesBild.beschreibung }}</p>
           </div>
@@ -230,206 +273,236 @@ onUnmounted(() => {
 
 <style scoped>
 .archiv-seite {
-  --farbe-hintergrund: #141a26;
-  --farbe-karte: #202b3d;
-  --farbe-karte-hover: #25334a;
-  --farbe-akzent: #8badc9;
-  --farbe-akzent-dunkel: #405d85;
-  --farbe-text: #f2f4f8;
-  --farbe-text-hell: #c2ccdc;
-  --farbe-text-dezent: #a4b2c7;
-  --farbe-rand: #34445d;
-
   min-height: 100vh;
-  padding: 64px 24px 72px;
-  background-color: var(--farbe-hintergrund);
-  color: var(--farbe-text);
+  padding: 3rem 7% 5rem;
+  background: #f5f4ef;
+  color: #1e222c;
 }
 
-.archiv-seite,
-.archiv-seite * {
-  box-sizing: border-box;
-}
-
-.seitenkopf,
-.archiv-bereich,
-.archiv-hinweis {
+.archiv-container {
   width: 100%;
-  max-width: 850px;
-  margin-right: auto;
-  margin-left: auto;
+  max-width: 1250px;
+  margin: 0 auto;
 }
 
-.seitenkopf {
-  margin-bottom: 56px;
+/* Page introduction */
+
+.seitenkopf h1 {
+  margin: 1rem 0 0;
+  color: #1e222c;
+  font-size: clamp(3rem, 5vw, 4.7rem);
+  font-weight: 800;
+  letter-spacing: -0.075em;
+  line-height: 0.98;
+}
+.seitenkopf h1 span:first-child {
+  color: #1e222c;
 }
 
-.seiten-label {
-  margin: 0 0 16px;
-  color: var(--farbe-akzent);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2.5px;
-  line-height: 1.6;
-  text-transform: uppercase;
+.seitenkopf h1 span:last-child {
+  color: #4d648a;
+}
+.archiv-kopftext {
+  max-width: 750px;
 }
 
-.seitenkopf h1,
-.bereich-kopf h2,
-.keine-ergebnisse h3,
-.lightbox-info h2 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 400;
+.bereich-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #777659;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.label-linie {
+  width: 25px;
+  height: 2px;
+  background: #b98559;
 }
 
 .seitenkopf h1 {
-  margin: 0 0 18px;
-  font-size: clamp(42px, 6vw, 58px);
-  letter-spacing: -1.5px;
-  line-height: 1.15;
+  margin: 1rem 0 0;
+  color: #1e222c;
+  font-size: clamp(3rem, 5vw, 4.7rem);
+  font-weight: 800;
+  letter-spacing: -0.075em;
+  line-height: 0.98;
 }
 
-.beschreibung {
-  max-width: 580px;
-  margin: 0;
-  color: var(--farbe-text-hell);
-  font-size: 17px;
+.seitenkopf h1 span {
+  color: #4d648a;
+}
+
+.kopf-beschreibung {
+  max-width: 370px;
+  margin: 0 0 0.3rem;
+  color: #68717c;
+  font-size: 0.95rem;
   line-height: 1.8;
+}
+
+/* Gallery and result count */
+
+.archiv-bereich {
+  padding-top: 1.5rem;
+  border-top: 1px solid #e3e1d9;
 }
 
 .bereich-kopf {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 24px;
+  justify-content: flex-end;
+  margin-bottom: 1.3rem;
 }
 
-.bereich-label {
-  margin: 0 0 7px;
-  color: var(--farbe-akzent);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
-}
-
-.bereich-kopf h2 {
-  margin: 0;
-  font-size: clamp(25px, 4vw, 32px);
-  line-height: 1.3;
-}
-
-.bilder-anzahl {
-  flex-shrink: 0;
+.ergebnis-anzahl {
   padding: 8px 13px;
-  border: 1px solid var(--farbe-rand);
-  border-radius: 999px;
-  background-color: #1b2637;
-  color: var(--farbe-text-hell);
-  font-size: 12px;
-  white-space: nowrap;
+  border: 1px solid #e3e1d9;
+  border-radius: 30px;
+  color: #4d648a;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
-.filterbereich {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 24px;
+/* Filters */
+
+.filter-bereich {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 2rem;
 }
 
-.suche {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 0 14px;
-  border: 1px solid var(--farbe-rand);
-  border-radius: 12px;
-  background-color: #1b2637;
-}
-
-.suchsymbol {
-  flex-shrink: 0;
-  color: var(--farbe-akzent);
-  font-size: 22px;
-}
-
-.suche input {
-  width: 100%;
-  min-width: 0;
-  padding: 13px 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--farbe-text);
-  font: inherit;
-  font-size: 14px;
-}
-
-.suche input::placeholder {
-  color: var(--farbe-text-dezent);
-}
-
+.suchfeld,
 .jahresfilter {
   display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-label {
+  color: #1e222c;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.suchfeld-eingabe {
+  display: flex;
+  min-height: 54px;
   align-items: center;
-  gap: 10px;
-  color: var(--farbe-text-dezent);
-  font-size: 13px;
+  gap: 12px;
+  padding: 0 16px;
+  border: 1px solid #c9c7bc;
+  border-radius: 8px 18px 8px 18px;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.suchfeld-eingabe:focus-within {
+  border-color: #4d648a;
+  box-shadow: 0 0 0 3px rgb(77 100 138 / 18%);
+}
+
+.suchfeld-eingabe svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: #777659;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.suchfeld input {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #1e222c;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.suchfeld input::placeholder {
+  color: #777;
+  opacity: 1;
 }
 
 .jahresfilter select {
-  padding: 12px 13px;
-  border: 1px solid var(--farbe-rand);
-  border-radius: 10px;
-  background-color: #1b2637;
-  color: var(--farbe-text);
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 1px solid #c9c7bc;
+  border-radius: 8px 18px 8px 18px;
+  outline: none;
+  background: #fff;
+  color: #1e222c;
   font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
 }
+
+.jahresfilter select:focus-visible {
+  border-color: #4d648a;
+  box-shadow: 0 0 0 3px rgb(77 100 138 / 18%);
+}
+
+/* Gallery cards */
 
 .bilderraster {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 1.5rem;
 }
 
 .galerie-karte {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--farbe-rand);
-  border-radius: 17px;
-  background-color: var(--farbe-karte);
-  color: var(--farbe-text);
+  border: 1px solid #e3e1d9;
+  border-radius: 25px 8px 25px 8px;
+  background: #fff;
+  color: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    transform 180ms ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.galerie-karte:nth-child(even) {
+  border-radius: 8px 25px 8px 25px;
 }
 
 .galerie-karte:hover {
-  transform: translateY(-2px);
-  border-color: var(--farbe-akzent-dunkel);
-  background-color: var(--farbe-karte-hover);
+  transform: translateY(-5px);
+  box-shadow: 0 14px 30px rgb(30 34 44 / 9%);
 }
 
-.galerie-karte:focus-visible,
-.lightbox button:focus-visible,
-.suche input:focus-visible,
-.jahresfilter select:focus-visible {
-  outline: 3px solid var(--farbe-akzent);
-  outline-offset: 4px;
+.karte-hervorgehoben {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  align-items: center;
+  gap: 2rem;
+  padding: 1rem;
+}
+
+.karte-hervorgehoben .bildbereich {
+  border-radius: 18px 6px 18px 6px;
 }
 
 .bildbereich {
   position: relative;
-  height: 230px;
+  width: 100%;
+  aspect-ratio: 1.55 / 1;
   overflow: hidden;
-  background-color: var(--farbe-karte-hover);
+  background: #dce3ec;
 }
 
 .bildbereich img {
@@ -437,308 +510,463 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 250ms ease;
+  transition: transform 0.55s ease;
 }
 
-.galerie-karte:hover .bildbereich img {
-  transform: scale(1.035);
+.galerie-karte:hover .bildbereich img,
+.galerie-karte:focus-visible .bildbereich img {
+  transform: scale(1.045);
+}
+
+.bild-markierung {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #1e222c;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
 }
 
 .bild-oeffnen {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: flex;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #ffffff35;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
   border-radius: 50%;
-  background-color: #141a26dd;
-  color: var(--farbe-akzent);
-  font-size: 19px;
+  background: #fff;
+  color: #1e222c;
   opacity: 0;
-  transition: opacity 180ms ease;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.bild-oeffnen svg,
+.mehr-erfahren svg,
+.hinweis-link svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .galerie-karte:hover .bild-oeffnen,
 .galerie-karte:focus-visible .bild-oeffnen {
   opacity: 1;
+  transform: translateY(0);
 }
 
-.bild-info {
-  padding: 20px;
+.karten-inhalt {
+  padding: 1.3rem 1.4rem 1.5rem;
 }
 
-.bild-datum {
-  margin: 0 0 10px;
-  color: var(--farbe-akzent);
-  font-size: 12px;
+.karte-hervorgehoben .karten-inhalt {
+  padding: 1.2rem;
+}
+
+.karten-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #68717c;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 
-.bild-info h3 {
-  margin: 0 0 10px;
-  color: var(--farbe-text);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+.meta-punkt {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b98559;
 }
 
-.bild-beschreibung {
+.karten-inhalt h3 {
+  margin: 12px 0 8px;
+  color: #1e222c;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+
+.karte-hervorgehoben .karten-inhalt h3 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+
+.karten-inhalt p {
+  max-width: 440px;
   margin: 0;
-  color: var(--farbe-text-hell);
-  font-size: 14px;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
+  color: #68717c;
+  font-size: 0.9rem;
+  line-height: 1.7;
 }
 
-.keine-ergebnisse {
-  padding: 36px 24px;
-  border: 1px solid var(--farbe-rand);
-  border-radius: 17px;
-  background-color: var(--farbe-karte);
+.mehr-erfahren {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 20px;
+  color: #4d648a;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.mehr-erfahren svg,
+.hinweis-link svg {
+  transition: transform 0.2s ease;
+}
+
+.galerie-karte:hover .mehr-erfahren svg {
+  transform: translateX(4px);
+}
+
+.galerie-karte:focus-visible {
+  outline: 3px solid #4d648a;
+  outline-offset: 4px;
+}
+
+/* Empty state */
+
+.leerzustand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 65px 20px;
+  border: 1px dashed #d2d0c5;
+  border-radius: 20px 6px 20px 6px;
+  background: #fff;
   text-align: center;
 }
 
-.leer-symbol {
-  color: var(--farbe-akzent);
-  font-size: 28px;
+.leer-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 45% 55% 50% 50%;
+  background: #dce3ec;
+  color: #4d648a;
 }
 
-.keine-ergebnisse h3 {
-  margin: 12px 0 8px;
-  font-size: 23px;
+.leer-icon svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.keine-ergebnisse p {
+.leerzustand h3 {
+  margin: 20px 0 8px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.leerzustand p {
   margin: 0;
-  color: var(--farbe-text-hell);
-  font-size: 14px;
-  line-height: 1.7;
+  color: #68717c;
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
+
+.filter-zuruecksetzen {
+  min-height: 48px;
+  margin-top: 22px;
+  padding: 10px 18px;
+  border: 1px solid #4d648a;
+  border-radius: 8px 18px 8px 18px;
+  background: transparent;
+  color: #4d648a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filter-zuruecksetzen:hover {
+  background: #4d648a;
+  color: #fff;
+}
+
+.filter-zuruecksetzen:focus-visible,
+.hinweis-link:focus-visible,
+.lightbox-schliessen:focus-visible {
+  outline: 3px solid #4d648a;
+  outline-offset: 4px;
+}
+
+/* Bottom callout */
 
 .archiv-hinweis {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 32px;
-  padding: 20px 22px;
-  border: 1px solid var(--farbe-rand);
-  border-radius: 15px;
-  background-color: #192334;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 3.5rem;
+  padding: 2.2rem 2.4rem;
+  border: 1px solid #e3e1d9;
+  border-radius: 25px 8px 25px 8px;
+  background: #eeede6;
 }
 
-.archiv-symbol {
-  display: flex;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
+.hinweis-text {
+  flex: 1;
+}
+
+.hinweis-text h2 {
+  margin: 0.7rem 0 0.5rem;
+  color: #1e222c;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+
+.hinweis-text p {
+  max-width: 500px;
+  margin: 0;
+  color: #68717c;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.hinweis-link {
+  display: inline-flex;
+  min-height: 50px;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
-  background-color: #2b3d56;
-  color: var(--farbe-akzent);
-  font-size: 20px;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 13px 20px;
+  border: 1px solid #4d648a;
+  border-radius: 8px 18px 8px 18px;
+  background: #4d648a;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.archiv-hinweis p {
-  margin: 0;
-  color: var(--farbe-text-hell);
-  font-size: 14px;
-  line-height: 1.8;
+.hinweis-link:hover {
+  background: #3d5275;
+  transform: translateY(-2px);
 }
 
-.archiv-hinweis a {
-  color: var(--farbe-text);
-  font-weight: 600;
-  text-decoration-color: var(--farbe-akzent);
-  text-underline-offset: 4px;
+.hinweis-link:hover svg {
+  transform: translateX(4px);
 }
 
-.archiv-hinweis a:hover {
-  color: var(--farbe-akzent);
-}
-
-.archiv-seite a:focus-visible {
-  outline: 3px solid var(--farbe-akzent);
-  outline-offset: 4px;
-  border-radius: 3px;
-}
+/* Lightbox */
 
 .lightbox {
   position: fixed;
   z-index: 1000;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 56px 24px 24px;
-  overflow-y: auto;
-  background-color: rgb(8 12 20 / 94%);
-  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  background: rgb(20 24 29 / 92%);
+  backdrop-filter: blur(7px);
 }
 
 .lightbox-inhalt {
-  width: min(100%, 1000px);
-  margin: auto;
-  overflow: hidden;
-  border: 1px solid var(--farbe-rand);
-  border-radius: 16px;
-  background-color: var(--farbe-karte);
-  box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+  width: min(100%, 950px);
+  max-height: 90vh;
+  overflow: auto;
+  border-radius: 20px 6px 20px 6px;
+  background: #f5f4ef;
 }
 
-.grosses-bild {
+.lightbox-inhalt img {
   display: block;
   width: 100%;
   max-height: 68vh;
-  background-color: var(--farbe-hintergrund);
   object-fit: contain;
+  background: #1e222c;
 }
 
-.lightbox-info {
-  padding: 22px 26px 26px;
+.lightbox-text {
+  padding: 22px 28px 26px;
 }
 
-.lightbox-info h2 {
-  margin: 0 0 10px;
-  font-size: clamp(25px, 4vw, 34px);
-  line-height: 1.3;
+.lightbox-text span {
+  color: #4d648a;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
-.lightbox-info > p:last-child {
+.lightbox-text h2 {
+  margin: 8px 0;
+  color: #1e222c;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.lightbox-text p {
   margin: 0;
-  color: var(--farbe-text-hell);
-  font-size: 14px;
-  line-height: 1.8;
+  color: #68717c;
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
-
 
 .lightbox-schliessen {
   position: absolute;
-  z-index: 1002;
-  top: 16px;
-  right: 16px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 42px;
-  height: 42px;
-  padding: 0;
-
-  border: 1px solid #8badc9;
+  top: 24px;
+  right: 28px;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 55%);
   border-radius: 50%;
-  background-color: #202b3d;
-  color: #f2f4f8;
-
-  font-size: 28px;
-  line-height: 1;
+  background: transparent;
+  color: #fff;
   cursor: pointer;
 }
 
-.lightbox-schliessen:hover {
-  background-color: #405d85;
+.lightbox-schliessen svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 
-.lightbox-schliessen span {
-  display: block;
-  transform: translateY(-1px);
+/* Responsive */
+
+@media (max-width: 850px) {
+  .archiv-seite {
+    padding: 3rem 6% 4rem;
+  }
+
+  .seitenkopf {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .kopf-beschreibung {
+    max-width: 550px;
+  }
+
+  .karte-hervorgehoben {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .karte-hervorgehoben .karten-inhalt {
+    padding: 1.3rem 1rem 1rem;
+  }
+
+  .archiv-hinweis {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.3rem;
+  }
 }
 
 @media (max-width: 600px) {
   .archiv-seite {
-    padding: 40px 16px 48px;
+    padding: 2.5rem 1.25rem 3.5rem;
   }
 
   .seitenkopf {
-    margin-bottom: 40px;
+    margin-bottom: 1.8rem;
   }
 
   .seitenkopf h1 {
-    font-size: 42px;
+    font-size: clamp(2.8rem, 11vw, 4rem);
   }
 
-  .beschreibung {
-    font-size: 16px;
+  .kopf-beschreibung {
+    margin: 0;
   }
 
   .bereich-kopf {
-    align-items: flex-start;
-    gap: 12px;
+    align-items: center;
   }
 
-  .bereich-kopf h2 {
-    font-size: 26px;
-  }
-
-  .bilder-anzahl {
-    padding: 7px 10px;
-    font-size: 11px;
-  }
-
-  .filterbereich {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .jahresfilter {
-    justify-content: space-between;
-  }
-
-  .jahresfilter select {
-    flex: 1;
+  .filter-bereich {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 1.5rem;
   }
 
   .bilderraster {
     grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
+  .karte-hervorgehoben {
+    grid-column: auto;
   }
 
   .bildbereich {
-    height: 230px;
+    aspect-ratio: 1.35 / 1;
   }
 
-  .bild-oeffnen {
-    opacity: 1;
+  .karten-inhalt {
+    padding: 1.1rem 1.2rem 1.3rem;
+  }
+
+  .karte-hervorgehoben .karten-inhalt h3 {
+    font-size: 2rem;
   }
 
   .archiv-hinweis {
-    gap: 12px;
-    padding: 16px;
+    margin-top: 2.5rem;
+    padding: 1.5rem 1.2rem;
+  }
+
+  .hinweis-link {
+    width: 100%;
   }
 
   .lightbox {
-    padding: 64px 12px 16px;
-  }
-
-  .lightbox-info {
-    padding: 18px;
-  }
-
-  .grosses-bild {
-    max-height: 58vh;
+    padding: 70px 14px 20px;
   }
 
   .lightbox-schliessen {
-    top: 12px;
-    right: 12px;
+    top: 14px;
+    right: 16px;
+  }
+
+  .lightbox-text {
+    padding: 18px;
+  }
+
+  .lightbox-text h2 {
+    font-size: 1.6rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .galerie-karte,
-  .bildbereich img,
-  .bild-oeffnen {
-    transition: none;
-  }
-
-  .galerie-karte:hover,
-  .galerie-karte:hover .bildbereich img {
-    transform: none;
+  .archiv-seite *,
+  .archiv-seite *::before,
+  .archiv-seite *::after,
+  .lightbox *,
+  .lightbox *::before,
+  .lightbox *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 </style>
