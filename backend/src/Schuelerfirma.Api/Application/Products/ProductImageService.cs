@@ -118,9 +118,9 @@ public sealed class ProductImageService(
                 $"Die Beschreibung darf höchstens {Image.DescriptionMaxLength} Zeichen lang sein.");
         }
 
-        if (input.SortOrder < 0)
+        if (input.SortOrder is < 0 or > ImageInput.MaxSortOrder)
         {
-            return CatalogResult<ProductImage>.Invalid(nameof(ImageInput.SortOrder), "Die Reihenfolge darf nicht negativ sein.");
+            return CatalogResult<ProductImage>.Invalid(nameof(ImageInput.SortOrder), ImageInput.InvalidSortOrderMessage);
         }
 
         var assignment = new ProductImage

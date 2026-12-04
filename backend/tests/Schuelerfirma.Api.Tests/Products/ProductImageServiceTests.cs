@@ -82,6 +82,23 @@ public class ProductImageServiceTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.UploadAsync(Actor, productId, OneJpeg()));
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(ImageInput.MaxSortOrder + 1)]
+    [InlineData(int.MaxValue)]
+    public async Task Update_WithAPositionOutsideTheLimits_IsInvalid(int sortOrder)
+    {
+        var productId = await ProductIdAsync();
+        var service = ServiceFailingWith(failure: null);
+        var image = (await service.UploadAsync(Actor, productId, OneJpeg())).Value!.Single();
+
+        var result = await service.UpdateAsync(Actor, productId, image.ImageId, new ImageInput(null, sortOrder, IsPrimary: true));
+
+        Assert.Equal(CatalogError.Invalid, result.Error);
+        Assert.Equal(nameof(ImageInput.SortOrder), result.Field);
+        Assert.Equal(ImageInput.InvalidSortOrderMessage, result.Message);
+    }
+
     /// <summary>
     /// Image repository that records the calls of <see cref="AddAsync"/> and fails them with <c>failure</c> if one is
     /// given; everything else goes to the real one.

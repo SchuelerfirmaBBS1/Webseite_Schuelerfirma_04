@@ -307,6 +307,26 @@ public class ProductImagesApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_AcceptsPositionsUpToTheLimit_AndTheNextUploadStillComesLast()
+    {
+        var admin = await AdminAsync();
+        var productId = await CreateProductAsync(admin);
+        var imageId = (await UploadOkAsync(admin, productId, Jpeg()))[0].GetProperty("imageId").GetInt32();
+        var url = $"/api/admin/products/{productId}/images/{imageId}";
+
+        var tooHigh = await admin.PutAsJsonAsync(url, new { description = "x", sortOrder = int.MaxValue, isPrimary = true });
+        var highest = await admin.PutAsJsonAsync(url, new { description = "x", sortOrder = ImageInput.MaxSortOrder, isPrimary = true });
+        var next = await UploadOkAsync(admin, productId, Jpeg("neu.jpg"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, tooHigh.StatusCode);
+        Assert.Equal(
+            ImageInput.InvalidSortOrderMessage,
+            (await JsonAsync(tooHigh)).GetProperty("errors").GetProperty("SortOrder")[0].GetString());
+        Assert.Equal(HttpStatusCode.OK, highest.StatusCode);
+        Assert.Equal(ImageInput.MaxSortOrder + 1, next[0].GetProperty("sortOrder").GetInt32());
+    }
+
+    [Fact]
     public async Task Delete_RemovesTheImage_AndDeletingTheProductRemovesItsImages()
     {
         var admin = await AdminAsync();
