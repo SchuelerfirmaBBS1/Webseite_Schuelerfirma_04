@@ -226,6 +226,9 @@ Falls `EnableRetryOnFailure` aktiviert wird, müssen eigene Transaktionen in `db
 | 1062 auf Unique-Index Email | E-Mail vergeben | `DuplicateEntryException(nameof(User.Email))` |
 | 1062 auf PK `UserSession` | Hash schon vorhanden | `InvalidOperationException` |
 | 1452 (`ER_NO_REFERENCED_ROW_2`) | FK zeigt ins Leere (Rolle bzw. Benutzer existiert nicht) | `InvalidOperationException` |
+| 1452 bei Produkten und Produktbildern | Kategorie bzw. Produkt existiert nicht (inzwischen gelöscht) | `ReferencedEntityNotFoundException(nameof(Category))` bzw. `(nameof(Product))` |
+
+- Neue Repositories melden einen Fremdschlüssel, der ins Leere zeigt, mit `ReferencedEntityNotFoundException`, nicht mit `InvalidOperationException`. .NET und EF Core werfen `InvalidOperationException` auch bei Programmierfehlern. Ein Service, der sie abfängt, würde so einen Bug als `400`/`404` ausgeben statt als `500`, und es würde nichts geloggt. Die In-Memory-Repositories werfen dieselbe Exception; die Contract-Tests prüfen das.
 
 - Bei `SaveChangesAsync` steckt die `MySqlException` in `DbUpdateException.InnerException`. Bei `ExecuteUpdateAsync`/`ExecuteDeleteAsync` kommt sie **direkt** (ohne `DbUpdateException`). Beide Fälle abfangen.
 - Welcher Index verletzt wurde, steht in der Fehlermeldung (`… for key 'Users.UX_Users_Email'`). Deshalb den Unique-Indizes **feste Namen** geben (`HasDatabaseName("UX_Users_Username")` / `"UX_Users_Email"`) und daran unterscheiden.
