@@ -42,7 +42,8 @@ public sealed class ContactRequestService(
         {
             FirstName = input.FirstName,
             LastName = input.LastName,
-            Email = input.Email,
+            // Trimmed, so erasing by address (PersonalDataService) finds it: the column's collation does not ignore spaces.
+            Email = input.Email.Trim(),
             Subject = input.Subject,
             Message = input.Message,
             CreatedAt = now,

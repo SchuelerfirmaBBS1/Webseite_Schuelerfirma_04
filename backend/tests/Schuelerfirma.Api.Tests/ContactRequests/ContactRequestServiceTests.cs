@@ -50,4 +50,12 @@ public class ContactRequestServiceTests
 
         Assert.Single(store.ContactRequests);
     }
+
+    [Fact]
+    public async Task Submit_StoresTheAddressTrimmed()
+    {
+        var id = await Service().SubmitAsync(new ContactRequestInput("Erika", "Mustermann", "  erika@example.test ", "Frage", "Text"));
+
+        Assert.Equal("erika@example.test", (await new InMemoryContactRequestRepository(store).GetByIdAsync(id))!.Email);
+    }
 }
