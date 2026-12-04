@@ -103,7 +103,19 @@ class ContactRequest {
     +string Status
 }
 
+class ContactRequestEmail {
+    +int ContactRequestId
+    +string Status
+    +int AttemptCount
+    +DateTime NextAttemptAt
+    +DateTime? SentAt
+    +DateTime? FailedAt
+    +string? LastError
+}
+
+ContactRequest "1" --> "0..1" ContactRequestEmail
+
 class ApplicationSettings {
     +int ApplicationSettingsId
-    +string ContactEmail
+    +string? ContactEmail
 }
