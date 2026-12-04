@@ -140,7 +140,7 @@ public sealed class ContactRequestEmailDispatcherTests : IDisposable
         var state = await Emails.GetAsync(id);
         Assert.Equal(0, sender.Calls);
         Assert.Equal(ContactRequestEmailStatus.Failed, state!.Status);
-        Assert.Equal(ContactRequestEmailDispatcher.NoContactEmailError, state.LastError);
+        Assert.Equal(ContactRequestEmailService.NoContactEmailError, state.LastError);
         Assert.Contains(logs.Entries, e => e.Level == LogLevel.Warning && e.Message.Contains("no contact e-mail address"));
     }
 
@@ -208,6 +208,37 @@ public sealed class ContactRequestEmailDispatcherTests : IDisposable
         Assert.DoesNotContain("Kiosk", logs.AllText);
     }
 
+    [Fact]
+    public async Task AShutdownRightAfterSending_StillRecordsTheMailAsSent_SoItIsNotSentAgain()
+    {
+        // Like the real database, this repository gives up when the token is cancelled.
+        var store = new InMemoryStore();
+        using var provider = new ServiceCollection()
+            .AddLogging()
+            .AddSingleton(store)
+            .AddSingleton<IContactRequestEmailRepository>(new TokenHonouringEmails(new InMemoryContactRequestEmailRepository(store)))
+            .AddInMemoryPersistence()
+            .BuildServiceProvider();
+        await provider.GetRequiredService<IApplicationSettingsRepository>()
+            .SaveAsync(new ApplicationSettings { ContactEmail = ContactEmail });
+        using var shutdown = new CancellationTokenSource();
+        var mailServer = new CollectingEmailSender { AfterSend = shutdown.Cancel };
+        var signal = new EmailDeliverySignal();
+        var localDispatcher = new ContactRequestEmailDispatcher(
+            provider.GetRequiredService<IServiceScopeFactory>(), mailServer, signal, time, Options.Create(options),
+            provider.GetRequiredService<ILogger<ContactRequestEmailDispatcher>>());
+        var id = await new ContactRequestService(
+                provider.GetRequiredService<IContactRequestRepository>(), signal, time,
+                provider.GetRequiredService<ILogger<ContactRequestService>>())
+            .SubmitAsync(new ContactRequestInput("Erika", "Mustermann", VisitorEmail, "Frage", "Text"));
+
+        await localDispatcher.DeliverDueAsync(shutdown.Token); // the application stops right after the mail went out
+        await localDispatcher.DeliverDueAsync();               // after the restart
+
+        Assert.Equal(1, mailServer.Calls);
+        Assert.Equal(ContactRequestEmailStatus.Sent, (await provider.GetRequiredService<IContactRequestEmailRepository>().GetAsync(id))!.Status);
+    }
+
     [Theory]
     [InlineData(1, 1)]
     [InlineData(2, 4)]
@@ -226,4 +257,39 @@ public sealed class ContactRequestEmailDispatcherTests : IDisposable
         Assert.Equal(ContactRequestEmail.LastErrorMaxLength, text.Length);
         Assert.StartsWith("InvalidOperationException: Zeile 1  Zeile 2", text);
     }
+}
+
+/// <summary>Passes everything through, but like a database refuses to record "sent" once the token is cancelled.</summary>
+internal sealed class TokenHonouringEmails(IContactRequestEmailRepository inner) : IContactRequestEmailRepository
+{
+    public Task<ContactRequestEmail?> GetAsync(int contactRequestId, CancellationToken cancellationToken = default) =>
+        inner.GetAsync(contactRequestId, cancellationToken);
+
+    public Task<IReadOnlyList<ContactRequestEmail>> ListAsync(
+        ContactRequestEmailStatus? status = null, CancellationToken cancellationToken = default) =>
+        inner.ListAsync(status, cancellationToken);
+
+    public Task<IReadOnlyList<ContactRequestEmail>> GetDueAsync(DateTime now, int maxCount, CancellationToken cancellationToken = default) =>
+        inner.GetDueAsync(now, maxCount, cancellationToken);
+
+    public Task<bool> MarkSentAsync(int contactRequestId, DateTime sentAt, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return inner.MarkSentAsync(contactRequestId, sentAt, cancellationToken);
+    }
+
+    public Task<bool> RescheduleAsync(
+        int contactRequestId, int attemptCount, DateTime nextAttemptAt, string lastError, CancellationToken cancellationToken = default) =>
+        inner.RescheduleAsync(contactRequestId, attemptCount, nextAttemptAt, lastError, cancellationToken);
+
+    public Task<bool> MarkFailedAsync(
+        int contactRequestId, int attemptCount, DateTime failedAt, string lastError, CancellationToken cancellationToken = default) =>
+        inner.MarkFailedAsync(contactRequestId, attemptCount, failedAt, lastError, cancellationToken);
+
+    public Task<RequeueResult> RequeueAsync(int contactRequestId, DateTime now, CancellationToken cancellationToken = default) =>
+        inner.RequeueAsync(contactRequestId, now, cancellationToken);
+
+    public Task<IReadOnlyList<int>> RequeueFailedAsync(
+        DateTime now, string? lastError = null, CancellationToken cancellationToken = default) =>
+        inner.RequeueFailedAsync(now, lastError, cancellationToken);
 }

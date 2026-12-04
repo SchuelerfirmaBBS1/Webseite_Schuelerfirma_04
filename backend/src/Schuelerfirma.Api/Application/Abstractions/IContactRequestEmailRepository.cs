@@ -68,7 +68,11 @@ public interface IContactRequestEmailRepository
     /// </summary>
     Task<RequeueResult> RequeueAsync(int contactRequestId, DateTime now, CancellationToken cancellationToken = default);
 
-    /// <summary>Makes every failed mail pending again (due at <paramref name="now"/>, no attempts, no error).</summary>
+    /// <summary>
+    /// Makes failed mails pending again (due at <paramref name="now"/>, no attempts, no error): all of them, or only those
+    /// whose <see cref="ContactRequestEmail.LastError"/> is exactly <paramref name="lastError"/>.
+    /// </summary>
     /// <returns>The ids of the requeued requests.</returns>
-    Task<IReadOnlyList<int>> RequeueFailedAsync(DateTime now, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<int>> RequeueFailedAsync(
+        DateTime now, string? lastError = null, CancellationToken cancellationToken = default);
 }

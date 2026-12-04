@@ -130,6 +130,8 @@ public sealed class ContactRequestEmailApiTests : IDisposable
     [InlineData("Info <info@schuelerfirma.example>")]
     [InlineData("info@schuelerfirma.example\r\nBcc: x@example.test")]
     [InlineData("")]
+    [InlineData("info.@schuelerfirma.example")] // accepted by System.Net.Mail, but not by the mail delivery (MimeKit)
+    [InlineData("info@schuelerfirma.example.")]
     public async Task Settings_RejectAnInvalidAddress(string address)
     {
         var admin = await AdminAsync();
@@ -138,6 +140,20 @@ public sealed class ContactRequestEmailApiTests : IDisposable
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(JsonValueKind.Null, (await JsonAsync(await admin.GetAsync("/api/admin/settings"))).GetProperty("contactEmail").ValueKind);
+    }
+
+    [Theory]
+    [InlineData("info@schülerfirma.example")]
+    [InlineData("a+kontakt@schuelerfirma.example")]
+    public async Task Settings_AcceptUnusualButDeliverableAddresses_AndMailsReachThem(string address)
+    {
+        var admin = await AdminAsync();
+
+        await SetContactEmailAsync(admin, address);
+        var id = await factory.SubmitAsync();
+
+        await factory.WaitForStatusAsync(id, ContactRequestEmailStatus.Sent);
+        Assert.Equal(address, Assert.Single(factory.Mails.Sent).To);
     }
 
     // ---- delivery and sending again ----
@@ -168,31 +184,59 @@ public sealed class ContactRequestEmailApiTests : IDisposable
     }
 
     [Fact]
-    public async Task FailedMails_AreListed_AndRetryFailedSendsThemToTheNewAddress()
+    public async Task MailsWaitingForTheContactAddress_GoOutAsSoonAsItIsSet_OtherFailuresStay()
     {
         var admin = await AdminAsync();
         var first = await factory.SubmitAsync("a@example.test");
         var second = await factory.SubmitAsync("b@example.test");
+        var other = await factory.SubmitAsync("c@example.test");
         await factory.WaitForStatusAsync(first, ContactRequestEmailStatus.Failed); // no contact address yet
         await factory.WaitForStatusAsync(second, ContactRequestEmailStatus.Failed);
+        await factory.WaitForStatusAsync(other, ContactRequestEmailStatus.Failed);
+
+        // "other" failed for a different reason (the mail server), so setting the address must not touch it.
+        var now = factory.Time.GetUtcNow().UtcDateTime;
+        await factory.Emails.RequeueAsync(other, now.AddYears(1));
+        await factory.Emails.MarkFailedAsync(other, 6, now, "TimeoutException: Mailserver nicht erreichbar");
 
         var failed = await JsonAsync(await admin.GetAsync("/api/admin/contact-request-emails?status=Failed"));
-        await SetContactEmailAsync(admin, ContactEmail);
+        var put = await admin.PutAsJsonAsync("/api/admin/settings", new { contactEmail = ContactEmail });
+
+        Assert.Equal([first, second, other], failed.EnumerateArray().Select(e => e.GetProperty("contactRequestId").GetInt32()));
+        Assert.Equal(ContactRequestEmailService.NoContactEmailError, failed[0].GetProperty("lastError").GetString());
+        Assert.DoesNotContain("example.test", failed.GetRawText()); // no personal data in the list
+        Assert.Equal(HttpStatusCode.OK, put.StatusCode);
+        Assert.Equal(2, (await JsonAsync(put)).GetProperty("requeuedEmails").GetInt32());
+        await factory.WaitForStatusAsync(first, ContactRequestEmailStatus.Sent);
+        await factory.WaitForStatusAsync(second, ContactRequestEmailStatus.Sent);
+        Assert.Equal(2, factory.Mails.Sent.Count);
+        Assert.All(factory.Mails.Sent, m => Assert.Equal(ContactEmail, m.To));
+        Assert.Equal(ContactRequestEmailStatus.Failed, (await factory.Emails.GetAsync(other))!.Status);
+        Assert.Contains(factory.Logs.Entries, e => e.Message.Contains("2 mail(s) waiting for it were queued again"));
+    }
+
+    [Fact]
+    public async Task RetryFailed_SendsTheFailedMailsAgain_ToTheCurrentAddress()
+    {
+        var admin = await AdminAsync();
+        await SetContactEmailAsync(admin, "alt@schuelerfirma.example");
+        factory.Mails.Failure = new TimeoutException("Mailserver nicht erreichbar");
+        var first = await factory.SubmitAsync("a@example.test");
+        var second = await factory.SubmitAsync("b@example.test");
+        await factory.WaitForStatusAsync(first, ContactRequestEmailStatus.Failed);
+        await factory.WaitForStatusAsync(second, ContactRequestEmailStatus.Failed);
+
+        factory.Mails.Failure = null;
+        var put = await admin.PutAsJsonAsync("/api/admin/settings", new { contactEmail = ContactEmail });
         var retry = await admin.PostAsync("/api/admin/contact-request-emails/retry-failed", null);
 
-        Assert.Equal([first, second], failed.EnumerateArray().Select(e => e.GetProperty("contactRequestId").GetInt32()));
-        Assert.All(failed.EnumerateArray(), e =>
-        {
-            Assert.Equal("Failed", e.GetProperty("status").GetString());
-            Assert.Equal(ContactRequestEmailDispatcher.NoContactEmailError, e.GetProperty("lastError").GetString());
-        });
-        Assert.DoesNotContain("example.test", failed.GetRawText()); // no personal data in the list
+        Assert.Equal(0, (await JsonAsync(put)).GetProperty("requeuedEmails").GetInt32()); // not waiting for an address
         Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
         Assert.Equal(2, (await JsonAsync(retry)).GetProperty("requeued").GetInt32());
         await factory.WaitForStatusAsync(first, ContactRequestEmailStatus.Sent);
         await factory.WaitForStatusAsync(second, ContactRequestEmailStatus.Sent);
-        Assert.All(factory.Mails.Sent, m => Assert.Equal(ContactEmail, m.To));
         Assert.Equal(2, factory.Mails.Sent.Count);
+        Assert.All(factory.Mails.Sent, m => Assert.Equal(ContactEmail, m.To));
     }
 
     [Fact]
@@ -263,6 +307,18 @@ public sealed class ContactRequestEmailApiTests : IDisposable
         Assert.NotNull(await requests.GetByIdAsync(other));
         Assert.DoesNotContain("erika@", factory.Logs.AllText, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(factory.Logs.Entries, e => e.Message.Contains("erased the personal data of one e-mail address: 2 contact request(s)"));
+    }
+
+    [Fact]
+    public async Task Erase_FindsARequestWhoseAddressWasEnteredWithSpaces()
+    {
+        var admin = await AdminAsync();
+        var id = await factory.SubmitAsync(" max@example.test ");
+
+        var response = await admin.PostAsJsonAsync("/api/admin/personal-data/erase", new { email = "max@example.test" });
+
+        Assert.Equal(1, (await JsonAsync(response)).GetProperty("deletedContactRequests").GetInt32());
+        Assert.Null(await factory.Services.GetRequiredService<IContactRequestRepository>().GetByIdAsync(id));
     }
 
     [Theory]

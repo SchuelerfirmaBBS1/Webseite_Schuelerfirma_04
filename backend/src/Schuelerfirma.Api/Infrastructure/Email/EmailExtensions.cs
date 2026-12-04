@@ -26,6 +26,7 @@ public static class EmailExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        services.AddSingleton<IEmailAddressValidator, MailAddressRules>();
         services.AddSingleton<SmtpEmailSender>();
         services.AddSingleton<LoggingEmailSender>();
 

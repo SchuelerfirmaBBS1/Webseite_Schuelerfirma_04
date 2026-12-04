@@ -27,7 +27,18 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
         }
 
         await client.SendAsync(new SendRequest(mime), cancellationToken);
-        await client.DisconnectAsync(quit: true, cancellationToken);
+
+        // The mail is with the server now. Neither a shutdown nor a failing QUIT may turn that into an error, otherwise
+        // the delivery would send the mail a second time.
+        try
+        {
+            await client.DisconnectAsync(quit: true, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is IOException or ProtocolException or CommandException
+                                              or System.Net.Sockets.SocketException or TimeoutException)
+        {
+            // Nothing to do: the connection is closed by disposing the client.
+        }
     }
 
     /// <summary>
@@ -45,10 +56,12 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
 
         var mime = new MimeMessage();
         mime.From.Add(new MailboxAddress(settings.FromName, settings.From ?? throw new InvalidOperationException("Smtp:From is not set.")));
-        mime.To.Add(ParseAddress(message.To, nameof(message.To)));
+        mime.To.Add(MailAddressRules.TryParsePlain(message.To, out var to)
+            ? to
+            : throw new ArgumentException("Not a plain e-mail address.", nameof(message)));
         // The visitor's address was validated by the form, but MailKit may read exotic spellings differently. Then the
         // mail goes out without Reply-To instead of not at all; the address is also in the text.
-        if (message.ReplyTo is not null && TryParseAddress(message.ReplyTo, out var replyTo))
+        if (message.ReplyTo is not null && MailAddressRules.TryParsePlain(message.ReplyTo, out var replyTo))
         {
             mime.ReplyTo.Add(replyTo);
         }
@@ -56,25 +69,6 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
         mime.Subject = message.Subject;
         mime.Body = new TextPart(MimeKit.Text.TextFormat.Plain) { Text = message.Body };
         return mime;
-    }
-
-    // Only a bare address: no display names, groups or lists that could smuggle in further recipients.
-    private static MailboxAddress ParseAddress(string address, string field) =>
-        TryParseAddress(address, out var parsed) ? parsed : throw new ArgumentException("Not a plain e-mail address.", field);
-
-    private static bool TryParseAddress(string address, out MailboxAddress parsed)
-    {
-        if (MailboxAddress.TryParse(address, out var candidate)
-            && string.IsNullOrEmpty(candidate.Name)
-            && candidate.Address == address
-            && address.Contains('@'))
-        {
-            parsed = candidate;
-            return true;
-        }
-
-        parsed = null!;
-        return false;
     }
 
     private static SecureSocketOptions ToSocketOptions(SmtpSecurity security) => security switch

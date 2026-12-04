@@ -164,4 +164,20 @@ public abstract class ContactRequestEmailRepositoryContractTests : RepositoryCon
         Assert.Equal(ContactRequestEmailStatus.Sent, (await repos.ContactRequestEmails.GetAsync(sent.ContactRequestId))!.Status);
         Assert.Empty(await repos.ContactRequestEmails.RequeueFailedAsync(Now.AddHours(2)));
     }
+
+    [Fact]
+    public async Task RequeueFailed_WithALastError_OnlyRequeuesTheMailsThatFailedWithExactlyThatError()
+    {
+        var repos = CreateRepositories();
+        var waiting = await AddContactRequestAsync(repos, "a@example.test");
+        var other = await AddContactRequestAsync(repos, "b@example.test");
+        await repos.ContactRequestEmails.MarkFailedAsync(waiting.ContactRequestId, 0, Now, "Keine Kontaktadresse eingestellt.");
+        await repos.ContactRequestEmails.MarkFailedAsync(other.ContactRequestId, 6, Now, "TimeoutException: timeout");
+
+        var ids = await repos.ContactRequestEmails.RequeueFailedAsync(Now.AddHours(1), "Keine Kontaktadresse eingestellt.");
+
+        Assert.Equal([waiting.ContactRequestId], ids);
+        Assert.Equal(ContactRequestEmailStatus.Pending, (await repos.ContactRequestEmails.GetAsync(waiting.ContactRequestId))!.Status);
+        Assert.Equal(ContactRequestEmailStatus.Failed, (await repos.ContactRequestEmails.GetAsync(other.ContactRequestId))!.Status);
+    }
 }

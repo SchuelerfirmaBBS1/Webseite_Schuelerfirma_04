@@ -116,12 +116,13 @@ public sealed class InMemoryContactRequestEmailRepository(InMemoryStore store) :
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<int>> RequeueFailedAsync(DateTime now, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<int>> RequeueFailedAsync(
+        DateTime now, string? lastError = null, CancellationToken cancellationToken = default)
     {
         lock (store.Sync)
         {
             var failed = store.ContactRequestEmails.Values
-                .Where(e => e.Status == ContactRequestEmailStatus.Failed)
+                .Where(e => e.Status == ContactRequestEmailStatus.Failed && (lastError is null || e.LastError == lastError))
                 .OrderBy(e => e.ContactRequestId)
                 .ToList();
             foreach (var email in failed)

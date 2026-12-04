@@ -10,6 +10,9 @@ public sealed class CollectingEmailSender : IEmailSender
     /// <summary>Thrown by every send while set.</summary>
     public Exception? Failure { get; set; }
 
+    /// <summary>Called after a mail was "sent" successfully, e.g. to simulate a shutdown right after sending.</summary>
+    public Action? AfterSend { get; set; }
+
     /// <summary>Number of send calls, failed ones included.</summary>
     public int Calls { get; private set; }
 
@@ -38,6 +41,7 @@ public sealed class CollectingEmailSender : IEmailSender
             sent.Add(message);
         }
 
+        AfterSend?.Invoke();
         return Task.CompletedTask;
     }
 }

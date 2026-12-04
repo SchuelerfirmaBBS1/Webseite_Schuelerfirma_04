@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Schuelerfirma.Api.Application.Auth;
 
 namespace Schuelerfirma.Api.Infrastructure.Email;
 
@@ -12,7 +11,7 @@ public enum SmtpSecurity
     /// <summary>TLS from the first byte (usually port 465).</summary>
     SslOnConnect,
 
-    /// <summary>No encryption. Only for a local test mail server, never with real credentials.</summary>
+    /// <summary>No encryption. Only in Development, for a local test mail server; refused everywhere else.</summary>
     None,
 }
 
@@ -75,7 +74,13 @@ public sealed class SmtpOptionsValidator(IHostEnvironment environment) : IValida
             failures.Add("Smtp:Port must be between 1 and 65535.");
         }
 
-        if (!AccountRules.IsValidEmail(options.From))
+        if (options.Security == SmtpSecurity.None && !environment.IsDevelopment())
+        {
+            // Password and every contact request would cross the internet in plain text.
+            failures.Add("Smtp:Security = None is only allowed in Development; use StartTls or SslOnConnect.");
+        }
+
+        if (!new MailAddressRules().IsDeliverable(options.From))
         {
             failures.Add("Smtp:From must be a plain e-mail address (the fixed sender).");
         }

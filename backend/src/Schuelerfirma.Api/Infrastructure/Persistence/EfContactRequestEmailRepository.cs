@@ -143,13 +143,19 @@ public sealed class EfContactRequestEmailRepository(IDbContextFactory<Schuelerfi
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<int>> RequeueFailedAsync(DateTime now, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<int>> RequeueFailedAsync(
+        DateTime now, string? lastError = null, CancellationToken cancellationToken = default)
     {
         const ContactRequestEmailStatus failed = ContactRequestEmailStatus.Failed;
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
 
-        var ids = await db.ContactRequestEmails
-            .Where(e => e.Status == failed)
+        var query = db.ContactRequestEmails.Where(e => e.Status == failed);
+        if (lastError is not null)
+        {
+            query = query.Where(e => e.LastError == lastError);
+        }
+
+        var ids = await query
             .OrderBy(e => e.ContactRequestId)
             .Select(e => e.ContactRequestId)
             .ToListAsync(cancellationToken);

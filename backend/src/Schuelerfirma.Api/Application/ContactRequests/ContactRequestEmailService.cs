@@ -14,6 +14,12 @@ public sealed class ContactRequestEmailService(
     TimeProvider timeProvider,
     ILogger<ContactRequestEmailService> logger)
 {
+    /// <summary>
+    /// Stored as <see cref="ContactRequestEmail.LastError"/> when a mail failed because no contact address was set.
+    /// Such mails are queued again as soon as an address is saved (<see cref="RequeueWaitingForContactEmailAsync"/>).
+    /// </summary>
+    public const string NoContactEmailError = "Keine Kontaktadresse eingestellt.";
+
     /// <summary>Returns the delivery state of all requests, optionally only those with <paramref name="status"/>.</summary>
     public Task<IReadOnlyList<ContactRequestEmail>> ListAsync(
         ContactRequestEmailStatus? status, CancellationToken cancellationToken = default) =>
@@ -40,7 +46,7 @@ public sealed class ContactRequestEmailService(
     /// <returns>The number of requeued mails.</returns>
     public async Task<int> RetryFailedAsync(int actingUserId, CancellationToken cancellationToken = default)
     {
-        var ids = await emails.RequeueFailedAsync(Now, cancellationToken);
+        var ids = await emails.RequeueFailedAsync(Now, cancellationToken: cancellationToken);
         if (ids.Count > 0)
         {
             deliverySignal.Notify();
@@ -49,6 +55,25 @@ public sealed class ContactRequestEmailService(
         logger.LogInformation(
             "User {ActorId} queued {Count} failed mail(s) again (contact requests {ContactRequestIds})",
             actingUserId, ids.Count, string.Join(", ", ids));
+        return ids.Count;
+    }
+
+    /// <summary>
+    /// Queues again the mails that failed only because no contact address was set (<see cref="NoContactEmailError"/>).
+    /// Called after the contact address was saved; mails that failed for other reasons stay failed.
+    /// </summary>
+    /// <returns>The number of requeued mails.</returns>
+    public async Task<int> RequeueWaitingForContactEmailAsync(int actingUserId, CancellationToken cancellationToken = default)
+    {
+        var ids = await emails.RequeueFailedAsync(Now, NoContactEmailError, cancellationToken);
+        if (ids.Count > 0)
+        {
+            deliverySignal.Notify();
+            logger.LogInformation(
+                "User {ActorId} set the contact e-mail address; {Count} mail(s) waiting for it were queued again (contact requests {ContactRequestIds})",
+                actingUserId, ids.Count, string.Join(", ", ids));
+        }
+
         return ids.Count;
     }
 

@@ -23,9 +23,6 @@ public sealed class ContactRequestEmailDispatcher(
     IOptions<EmailOutboxOptions> options,
     ILogger<ContactRequestEmailDispatcher> logger) : BackgroundService
 {
-    /// <summary>Stored as <see cref="ContactRequestEmail.LastError"/> while no contact address is set.</summary>
-    public const string NoContactEmailError = "Keine Kontaktadresse eingestellt.";
-
     /// <summary>Sends every mail that is due now, in rounds of <see cref="EmailOutboxOptions.BatchSize"/>.</summary>
     /// <returns>The number of mails handled (sent, rescheduled or failed).</returns>
     public async Task<int> DeliverDueAsync(CancellationToken cancellationToken = default)
@@ -103,7 +100,7 @@ public sealed class ContactRequestEmailDispatcher(
         if (string.IsNullOrWhiteSpace(contactEmail))
         {
             // Nothing to retry until an admin sets the address; then "send failed mails again" picks these up.
-            await emails.MarkFailedAsync(id, email.AttemptCount, Now, NoContactEmailError, cancellationToken);
+            await emails.MarkFailedAsync(id, email.AttemptCount, Now, ContactRequestEmailService.NoContactEmailError, cancellationToken);
             logger.LogWarning(
                 "Mail of contact request {ContactRequestId} not sent: no contact e-mail address is set in the settings", id);
             return;
@@ -137,7 +134,9 @@ public sealed class ContactRequestEmailDispatcher(
             return;
         }
 
-        if (await emails.MarkSentAsync(id, Now, cancellationToken))
+        // The mail is out: record it even if the application is shutting down right now, otherwise it would be sent
+        // again after the restart. If the database fails here, the mail goes out twice (at-least-once delivery).
+        if (await emails.MarkSentAsync(id, Now, CancellationToken.None))
         {
             logger.LogInformation("Mail of contact request {ContactRequestId} sent", id);
         }
