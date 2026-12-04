@@ -41,6 +41,14 @@ public sealed class ImageUploadOptions : IValidatableObject
     [Range(1, 500_000_000, ErrorMessage = "Images:MaxSourcePixels must be between 1 and 500000000.")]
     public long MaxSourcePixels { get; set; } = 40_000_000;
 
+    /// <summary>
+    /// Most images decoded at the same time, across all requests. A decoded image needs about 4 bytes per pixel
+    /// (160 MB at <see cref="MaxSourcePixels"/> = 40 million), so this bounds the memory of the uploads; further images
+    /// wait. Uploads are rare and come from the admin area only, so one at a time is enough.
+    /// </summary>
+    [Range(1, 16, ErrorMessage = "Images:MaxConcurrentProcessing must be between 1 and 16.")]
+    public int MaxConcurrentProcessing { get; set; } = 1;
+
     /// <inheritdoc />
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

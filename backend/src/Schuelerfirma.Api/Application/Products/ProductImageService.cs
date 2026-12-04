@@ -66,7 +66,7 @@ public sealed class ProductImageService(
         foreach (var file in files)
         {
             var fileName = CleanFileName(file.FileName);
-            var result = processor.Process(file.Data);
+            var result = await processor.ProcessAsync(file.Data, cancellationToken);
             if (result.Image is null)
             {
                 logger.LogInformation(

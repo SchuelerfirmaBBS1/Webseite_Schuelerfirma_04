@@ -10,13 +10,18 @@ namespace Schuelerfirma.Api.Application.Images;
 /// script inside an SVG would run with the viewer's session. The result is newly encoded pixel data without any
 /// metadata (EXIF with the GPS position, XMP, IPTC, color profiles), turned upright according to the EXIF
 /// orientation and scaled down to <see cref="ImageUploadOptions.MaxDimension"/>.
+/// <para>
+/// Decoding needs a lot of memory (about 4 bytes per pixel, 160 MB for 40 megapixels), so only
+/// <see cref="ImageUploadOptions.MaxConcurrentProcessing"/> images are processed at the same time; further calls wait.
+/// </para>
 /// </remarks>
 public interface IImageProcessor
 {
-    /// <summary>Checks and converts <paramref name="file"/>.</summary>
+    /// <summary>Checks and converts <paramref name="file"/>, waiting while too many images are being processed.</summary>
     /// <param name="file">The uploaded file.</param>
+    /// <param name="cancellationToken">Cancels the waiting.</param>
     /// <returns>The processed image, or why the file was rejected.</returns>
-    ImageProcessingResult Process(ReadOnlySpan<byte> file);
+    Task<ImageProcessingResult> ProcessAsync(ReadOnlyMemory<byte> file, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Why an uploaded file was rejected.</summary>
@@ -45,7 +50,7 @@ public enum ImageRejection
 /// <param name="Height">Height in pixels.</param>
 public sealed record ProcessedImage(byte[] Data, string ContentType, int Width, int Height);
 
-/// <summary>Result of <see cref="IImageProcessor.Process"/>.</summary>
+/// <summary>Result of <see cref="IImageProcessor.ProcessAsync"/>.</summary>
 /// <param name="Image">The processed image if the file was accepted.</param>
 /// <param name="Rejection">Why the file was rejected, or <see cref="ImageRejection.None"/>.</param>
 public sealed record ImageProcessingResult(ProcessedImage? Image, ImageRejection Rejection)

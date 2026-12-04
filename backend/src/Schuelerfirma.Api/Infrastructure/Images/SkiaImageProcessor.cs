@@ -28,7 +28,29 @@ public sealed class SkiaImageProcessor(IOptions<ImageUploadOptions> options) : I
 
     private readonly ImageUploadOptions settings = options.Value;
 
+    // Registered as a singleton, so this limits all requests together.
+    private readonly SemaphoreSlim slots = new(options.Value.MaxConcurrentProcessing, options.Value.MaxConcurrentProcessing);
+
     /// <inheritdoc />
+    public async Task<ImageProcessingResult> ProcessAsync(ReadOnlyMemory<byte> file, CancellationToken cancellationToken = default)
+    {
+        await slots.WaitAsync(cancellationToken);
+        try
+        {
+            return Process(file.Span);
+        }
+        finally
+        {
+            slots.Release();
+        }
+    }
+
+    /// <summary>
+    /// Checks and converts <paramref name="file"/> right away, without waiting for a free slot. Only for callers that
+    /// limit the processing themselves (and for tests); everything else uses <see cref="ProcessAsync"/>.
+    /// </summary>
+    /// <param name="file">The uploaded file.</param>
+    /// <returns>The processed image, or why the file was rejected.</returns>
     public ImageProcessingResult Process(ReadOnlySpan<byte> file)
     {
         using var data = SKData.CreateCopy(file);
