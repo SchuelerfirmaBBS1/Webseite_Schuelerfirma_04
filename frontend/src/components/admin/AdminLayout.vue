@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, LayoutDashboard, LogOut, Menu, X } from '@lucide/vue'
 import logoText from '@/assets/brand/logo-text-light.svg'
@@ -22,6 +22,22 @@ const areas = computed(() => visibleAreas(auth.can))
 // Temporary password: nothing but the change works, so the area navigation is hidden
 const restricted = computed(() => auth.mustChangePassword)
 const menuOpen = ref(false)
+
+// Height of the sticky top bar, so the sidebar can stick right below it (it changes with
+// font size and zoom, so it is measured instead of hard-coded)
+const bar = ref<HTMLElement | null>(null)
+const barHeight = ref(0)
+let barObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  if (!bar.value || typeof ResizeObserver === 'undefined') return
+  barObserver = new ResizeObserver(([entry]) => {
+    barHeight.value = entry?.borderBoxSize?.[0]?.blockSize ?? bar.value?.offsetHeight ?? 0
+  })
+  barObserver.observe(bar.value)
+})
+
+onBeforeUnmount(() => barObserver?.disconnect())
 const loggingOut = ref(false)
 const logoutError = ref('')
 
@@ -48,8 +64,12 @@ async function logout() {
 </script>
 
 <template>
-  <div class="admin-shell" :class="{ 'admin-shell--restricted': restricted }">
-    <header class="admin-bar">
+  <div
+    class="admin-shell"
+    :class="{ 'admin-shell--restricted': restricted }"
+    :style="{ '--admin-bar-height': `${barHeight}px` }"
+  >
+    <header ref="bar" class="admin-bar">
       <div class="admin-bar__inner">
         <!-- Logo rules: text version, light on dark, nothing inside the clear space -->
         <RouterLink :to="{ name: 'admin' }" class="admin-bar__brand">
@@ -124,6 +144,9 @@ async function logout() {
 
 <style scoped>
 .admin-shell {
+  /* Measured height of the top bar, set inline by the script; 0 until the first measurement */
+  --admin-bar-height: 0px;
+
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -327,10 +350,16 @@ async function logout() {
     padding-left: var(--container-padding);
   }
 
-
+  /* The sidebar stays below the sticky top bar while the page scrolls; it scrolls on its
+     own if it ever gets taller than the screen */
   .admin-nav,
   .admin-nav.is-open {
+    position: sticky;
+    top: var(--admin-bar-height);
     display: block;
+    align-self: start;
+    height: calc(100dvh - var(--admin-bar-height));
+    overflow-y: auto;
     padding: var(--space-md) var(--space-sm);
   }
 
