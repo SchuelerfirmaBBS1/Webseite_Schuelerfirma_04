@@ -1,0 +1,98 @@
+/*
+ * Design tokens: the single source for colours, type, spacing, shapes and motion.
+ * Components and pages use these variables only, never raw values.
+ * Kept deliberately small: add a token only when no existing one fits.
+ * Preview of everything: /styleguide (dev server only).
+ */
+:root {
+  /* Colours: the Lastenheft palette plus one signal colour and two surfaces */
+  --color-blue: #4d648a; /* primary: buttons, highlights, shadows, borders */
+  --color-ink: #1e222c; /* contrast: all text, header, footer */
+  --color-grey: #8b949b; /* secondary: lines and field borders only, never for text (3.1:1 on white) */
+  --color-sage: #777659; /* decorative accents only (blobs, plates, tags as background), never as text colour */
+  --color-terracotta: #d9a477; /* signal: call-to-actions and playful accents only */
+  --color-cream: #f5f1e8; /* page background */
+  --color-white: #ffffff; /* cards, fields, light sections */
+  --color-error: #a3423a; /* form errors only */
+  --color-placeholder: #61686d; /* placeholder text only (darker grey: 5.7:1 on white, 5.0:1 on cream) */
+
+  /* Fonts: swap here once the Lastenheft fonts (Best Swashed, Archibrazo) are licensed */
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+
+  /* Type scale. --text-xs (13px) is the floor: only bold uppercase labels, tags and footer
+     small print; running text such as field hints uses --text-sm or larger */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.375rem;
+  --text-xl: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+  --text-2xl: clamp(2.5rem, 1.6rem + 3.5vw, 4.5rem);
+
+  /* Headings: bold serif with slightly tight tracking (look of the front page hero).
+     700, not 800: Georgia and the fallbacks have no 800 cut, so the browser would fake the
+     bold. -0.02em keeps fallback fonts readable; revisit both once Best Swashed is licensed */
+  --weight-heading: 700;
+  --tracking-heading: -0.02em;
+  --leading-heading: 1.15; /* 1 made two-line headings touch; 1.15 keeps them compact but readable */
+
+  --weight-bold: 700;
+  --leading-body: 1.7;
+  --tracking-label: 0.16em;
+
+  /* Spacing: five steps, nothing in between. The two large steps grow with the screen
+     (mobile first): lg 1.5 -> 2.5rem, xl 2.5 -> 4rem, so sections stay compact on phones */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  --space-xl: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+
+  /* Layout */
+  --container-width: 80rem; /* 1280px: wide content with a calm side margin on desktop; text keeps its own max widths */
+  --container-padding: clamp(var(--space-sm), 5vw, var(--space-lg));
+
+  /* Breakpoints (mobile first). CSS variables do not work inside @media or @container,
+     so these are a convention: write the values literally and only use min-width.
+     - base: phones, no query
+     - 48rem (768px): tablet, two columns
+     - 64rem (1024px): desktop, full header row and wide grids
+     Components use @container with the same values, page layout (header, footer) @media */
+
+  /* Touch: smallest tap area of any control (WCAG 2.5.5, Apple/Google guidelines).
+     Small controls keep their look and get the class .tap-target from base.css */
+  --tap-min: 44px;
+
+  /* Shapes */
+  --radius-sm: 6px; /* fields, stickers */
+  --radius-md: 12px; /* images */
+  --radius-organic: 24px 8px 24px 8px; /* cards, modals */
+  --radius-pill: 999px; /* buttons, tags */
+  --radius-blob: 48% 52% 45% 55% / 55% 45% 52% 48%; /* blob photos, BaseFrame plate, BaseIconBadge blob */
+  --border-width: 2px; /* for layouts that must offset by the border, e.g. BaseSticker layers */
+  --border: var(--border-width) solid var(--color-blue); /* blue, not ink: softer, still 6:1 on white */
+  --border-frame: 6px solid var(--color-white); /* white passe-partout of BaseFrame */
+
+  /* Surface colours: text (fg) and background (bg) of the surface an element sits on.
+     Dark surfaces (BaseSection tone="dark", header, footer) swap them, so outlined
+     elements like the secondary button work everywhere */
+  --color-fg: var(--color-ink);
+  --color-bg: var(--color-white);
+  --color-line: var(--color-blue); /* outlines of controls: blue on light, white on dark surfaces */
+  --color-highlight: var(--color-blue); /* highlighted numbers and words: blue on light, terracotta on dark */
+
+  /* One hard offset shadow. Colour: blue by default; terracotta on dark or blue
+     surfaces (set --shadow-color on the surface, BaseSection tone="dark" does it) */
+  --shadow-color: var(--color-blue);
+  --shadow-distance: 6px; /* same offset for shadows drawn as a layer (translate) instead of box-shadow */
+  --shadow-offset: var(--shadow-distance) var(--shadow-distance) 0;
+  --shadow-offset-pressed: 2px 2px 0;
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px var(--color-white), 0 0 0 5px var(--color-blue);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
