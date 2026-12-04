@@ -72,6 +72,15 @@ public class ProductCatalogServiceTests
 
         Assert.Equal(CatalogError.Invalid, result.Error);
         Assert.Equal(nameof(ProductInput.Price), result.Field);
+        Assert.Equal(ProductRules.InvalidPriceMessage, result.Message);
+    }
+
+    [Fact]
+    public void TheInvalidPriceMessage_NamesTheLimits()
+    {
+        Assert.Equal(
+            "Der Preis muss zwischen 0 und 99.999.999,99 liegen und darf höchstens zwei Nachkommastellen haben.",
+            ProductRules.InvalidPriceMessage);
     }
 
     [Theory]
