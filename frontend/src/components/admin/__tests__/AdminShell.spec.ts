@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-
 import { defineComponent, h } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import type { MeResponse } from '@/api/auth'
+import App from '@/App.vue'
 import AdminLayout from '../AdminLayout.vue'
 import AdminDashboardView from '@/views/admin/AdminDashboardView.vue'
 import { adminAreas, visibleAreas } from '../adminAreas'
@@ -28,7 +29,7 @@ const admin: MeResponse = {
 }
 
 const Empty = defineComponent({ render: () => h('div') })
-// Root like App.vue: renders whatever the route matches
+// Root like App.vue without header and footer: renders whatever the route matches
 const Root = defineComponent({ render: () => h(RouterView) })
 
 let pinia: Pinia
@@ -57,7 +58,7 @@ function makeRouter(): Router {
 async function mountAt(path: string, component: object = Root) {
   await router.push(path)
   return mount(component, {
-    global: { plugins: [pinia, router] },
+    global: { plugins: [pinia, router], stubs: { AppHeader: true, AppFooter: true } },
   })
 }
 
@@ -168,5 +169,20 @@ describe('AdminLayout', () => {
 
     expect(useAuthStore().isLoggedIn).toBe(false)
     expect(router.currentRoute.value.name).toBe('admin-login')
+  })
+})
+
+describe('App frame', () => {
+  it('shows the public header and footer outside the admin shell only', async () => {
+    useAuthStore().user = admin
+
+    const publicPage = await mountAt('/', App)
+    expect(publicPage.findComponent({ name: 'AppHeader' }).exists()).toBe(true)
+    expect(publicPage.findComponent({ name: 'AppFooter' }).exists()).toBe(true)
+
+    await router.push('/admin')
+    await flushPromises()
+    expect(publicPage.findComponent({ name: 'AppHeader' }).exists()).toBe(false)
+    expect(publicPage.findComponent({ name: 'AppFooter' }).exists()).toBe(false)
   })
 })
