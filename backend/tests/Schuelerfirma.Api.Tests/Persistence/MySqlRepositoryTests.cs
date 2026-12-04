@@ -55,6 +55,9 @@ public sealed class MySqlContainerFixture : IAsyncLifetime
         await db.Images.ExecuteDeleteAsync();
         await db.Products.ExecuteDeleteAsync();
         await db.Categories.ExecuteDeleteAsync();
+        await db.ContactRequestEmails.ExecuteDeleteAsync();
+        await db.ContactRequests.ExecuteDeleteAsync();
+        await db.ApplicationSettings.ExecuteDeleteAsync();
     }
 
     public Repositories CreateRepositories() =>
@@ -65,7 +68,10 @@ public sealed class MySqlContainerFixture : IAsyncLifetime
             new EfCategoryRepository(ContextFactory),
             new EfProductRepository(ContextFactory),
             new EfImageRepository(ContextFactory),
-            new EfProductImageRepository(ContextFactory));
+            new EfProductImageRepository(ContextFactory),
+            new EfContactRequestRepository(ContextFactory),
+            new EfContactRequestEmailRepository(ContextFactory),
+            new EfApplicationSettingsRepository(ContextFactory));
 
     public async Task DisposeAsync()
     {
@@ -156,6 +162,36 @@ public sealed class MySqlProductRepositoryTests(MySqlContainerFixture fixture)
 [Collection(MySqlCollection.Name)]
 public sealed class MySqlProductImageRepositoryTests(MySqlContainerFixture fixture)
     : ProductImageRepositoryContractTests, IAsyncLifetime
+{
+    public Task InitializeAsync() => fixture.ResetDatabaseAsync();
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    protected override Repositories CreateRepositories() => fixture.CreateRepositories();
+}
+
+[Collection(MySqlCollection.Name)]
+public sealed class MySqlContactRequestRepositoryTests(MySqlContainerFixture fixture)
+    : ContactRequestRepositoryContractTests, IAsyncLifetime
+{
+    public Task InitializeAsync() => fixture.ResetDatabaseAsync();
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    protected override Repositories CreateRepositories() => fixture.CreateRepositories();
+}
+
+[Collection(MySqlCollection.Name)]
+public sealed class MySqlContactRequestEmailRepositoryTests(MySqlContainerFixture fixture)
+    : ContactRequestEmailRepositoryContractTests, IAsyncLifetime
+{
+    public Task InitializeAsync() => fixture.ResetDatabaseAsync();
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    protected override Repositories CreateRepositories() => fixture.CreateRepositories();
+}
+
+[Collection(MySqlCollection.Name)]
+public sealed class MySqlApplicationSettingsRepositoryTests(MySqlContainerFixture fixture)
+    : ApplicationSettingsRepositoryContractTests, IAsyncLifetime
 {
     public Task InitializeAsync() => fixture.ResetDatabaseAsync();
     public Task DisposeAsync() => Task.CompletedTask;
