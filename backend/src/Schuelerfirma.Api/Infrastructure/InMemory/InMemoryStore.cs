@@ -1,3 +1,4 @@
+using System.Globalization;
 using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Infrastructure.InMemory;
@@ -38,6 +39,12 @@ public sealed class InMemoryStore
     internal int LastImageId { get; set; }
 
     internal static bool SameText(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Order of names in lists, close to the MySQL collation <c>utf8mb4_0900_as_ci</c>: Unicode rules, case-insensitive,
+    /// accent-sensitive. An ordinal comparison would put „Äpfel“ after „Zitrone“, MySQL puts it before „Birne“.
+    /// </summary>
+    internal static StringComparer NameOrder { get; } = StringComparer.Create(CultureInfo.InvariantCulture, ignoreCase: true);
 
     internal static Role Copy(Role role) => new() { RoleId = role.RoleId, Name = role.Name };
 

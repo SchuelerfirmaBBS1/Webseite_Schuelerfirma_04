@@ -97,7 +97,7 @@ public sealed class InMemoryProductRepository(InMemoryStore store) : IProductRep
             [
                 .. store.Products
                     .Where(filter)
-                    .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(p => p.Name, InMemoryStore.NameOrder)
                     .ThenBy(p => p.ProductId)
                     .Select(store.Materialize),
             ];

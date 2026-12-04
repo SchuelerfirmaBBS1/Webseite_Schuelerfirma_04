@@ -57,6 +57,23 @@ public abstract class ProductRepositoryContractTests : RepositoryContractTests
     }
 
     [Fact]
+    public async Task GetAll_AndGetVisible_SortUmlautsLikeTheirBaseLetter()
+    {
+        var repos = CreateRepositories();
+        var fruit = await AddCategoryAsync(repos, "Obst");
+        await AddProductAsync(repos, fruit.CategoryId, "Zitrone");
+        await AddProductAsync(repos, fruit.CategoryId, "Äpfel");
+        await AddProductAsync(repos, fruit.CategoryId, "Birne");
+        await AddProductAsync(repos, fruit.CategoryId, "aprikose");
+
+        var all = await repos.Products.GetAllAsync();
+        var visible = await repos.Products.GetVisibleProductsAsync();
+
+        Assert.Equal(["Äpfel", "aprikose", "Birne", "Zitrone"], all.Select(p => p.Name));
+        Assert.Equal(["Äpfel", "aprikose", "Birne", "Zitrone"], visible.Select(p => p.Name));
+    }
+
+    [Fact]
     public async Task GetVisibleProducts_ContainsOnlyActiveProductsInVisibleCategories()
     {
         var repos = CreateRepositories();
