@@ -52,6 +52,50 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("Categories", (string)null);
                 });
 
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.Image", b =>
+                {
+                    b.Property<int>("ImageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ImageId"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<long>("Length")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ImageId");
+
+                    b.ToTable("Images", (string)null);
+                });
+
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.ImageContent", b =>
+                {
+                    b.Property<int>("ImageId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("mediumblob");
+
+                    b.HasKey("ImageId");
+
+                    b.ToTable("ImageContents", (string)null);
+                });
+
             modelBuilder.Entity("Schuelerfirma.Api.Domain.Product", b =>
                 {
                     b.Property<int>("ProductId")
@@ -93,31 +137,11 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Schuelerfirma.Api.Domain.ProductImage", b =>
                 {
-                    b.Property<int>("ProductImageId")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("ImageId")
                         .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ProductImageId"));
-
-                    b.Property<string>("ContentType")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
 
                     b.Property<bool>("IsPrimary")
                         .HasColumnType("tinyint(1)");
-
-                    b.Property<long>("Length")
-                        .HasColumnType("bigint");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
@@ -125,26 +149,12 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
-                    b.HasKey("ProductImageId");
+                    b.HasKey("ImageId");
 
                     b.HasIndex("ProductId")
                         .HasDatabaseName("IX_ProductImages_ProductId");
 
                     b.ToTable("ProductImages", (string)null);
-                });
-
-            modelBuilder.Entity("Schuelerfirma.Api.Domain.ProductImageContent", b =>
-                {
-                    b.Property<int>("ProductImageId")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("Data")
-                        .IsRequired()
-                        .HasColumnType("mediumblob");
-
-                    b.HasKey("ProductImageId");
-
-                    b.ToTable("ProductImageContents", (string)null);
                 });
 
             modelBuilder.Entity("Schuelerfirma.Api.Domain.Role", b =>
@@ -278,6 +288,15 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("UserSessions", (string)null);
                 });
 
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.ImageContent", b =>
+                {
+                    b.HasOne("Schuelerfirma.Api.Domain.Image", null)
+                        .WithOne()
+                        .HasForeignKey("Schuelerfirma.Api.Domain.ImageContent", "ImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Schuelerfirma.Api.Domain.Product", b =>
                 {
                     b.HasOne("Schuelerfirma.Api.Domain.Category", "Category")
@@ -291,22 +310,21 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Schuelerfirma.Api.Domain.ProductImage", b =>
                 {
+                    b.HasOne("Schuelerfirma.Api.Domain.Image", "Image")
+                        .WithOne()
+                        .HasForeignKey("Schuelerfirma.Api.Domain.ProductImage", "ImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Schuelerfirma.Api.Domain.Product", "Product")
                         .WithMany("Images")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Product");
-                });
+                    b.Navigation("Image");
 
-            modelBuilder.Entity("Schuelerfirma.Api.Domain.ProductImageContent", b =>
-                {
-                    b.HasOne("Schuelerfirma.Api.Domain.ProductImage", null)
-                        .WithOne()
-                        .HasForeignKey("Schuelerfirma.Api.Domain.ProductImageContent", "ProductImageId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("Schuelerfirma.Api.Domain.User", b =>
