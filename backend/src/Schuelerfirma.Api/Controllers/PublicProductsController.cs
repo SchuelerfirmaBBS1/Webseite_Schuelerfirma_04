@@ -12,10 +12,11 @@ namespace Schuelerfirma.Api.Controllers;
 public class PublicProductsController(ProductCatalogService catalog, ProductImageService productImages) : PublicApiController
 {
     /// <summary>
-    /// Browsers may keep an image for a year without asking again: an image id never gets another file, a new upload
-    /// gets a new id.
+    /// Browsers and caches may keep an image for one day. An image id never gets another file, so a longer time would
+    /// be possible, but then hiding a product or deleting an image (e.g. a photo showing a person who asks for its
+    /// removal) would not reach visitors who already loaded it.
     /// </summary>
-    public const string ImageCacheControl = "public, max-age=31536000, immutable";
+    public const string ImageCacheControl = "public, max-age=86400";
 
     /// <summary>Returns the visible products, optionally of one category, ordered by name.</summary>
     /// <param name="categoryId">Only products of this category.</param>

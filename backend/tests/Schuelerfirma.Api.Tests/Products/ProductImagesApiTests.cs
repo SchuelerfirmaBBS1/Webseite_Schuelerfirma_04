@@ -127,7 +127,7 @@ public class ProductImagesApiTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, file.StatusCode);
         Assert.Equal("image/jpeg", file.Content.Headers.ContentType?.MediaType);
-        Assert.Equal("public, max-age=31536000, immutable", file.Headers.CacheControl?.ToString());
+        Assert.Equal("public, max-age=86400", file.Headers.CacheControl?.ToString());
         Assert.Equal("nosniff", file.Headers.GetValues("X-Content-Type-Options").Single());
         Assert.False(TestImages.Contains(bytes, TestImages.SecretMarker));
         Assert.False(TestImages.Contains(bytes, "Exif"));
