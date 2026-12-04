@@ -26,12 +26,7 @@ public class AdminPersonalDataController(PersonalDataService personalData) : Adm
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Erase(ErasePersonalDataRequest request, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Email))
-        {
-            ModelState.AddModelError(nameof(request.Email), "Bitte eine E-Mail-Adresse angeben.");
-            return ValidationProblem();
-        }
-
+        // [Required] already rejects empty addresses and addresses of only spaces with 400.
         var erased = await personalData.EraseByEmailAsync(ActingUserId, request.Email, cancellationToken);
         return Ok(new ErasePersonalDataResponse(erased.DeletedContactRequests));
     }
