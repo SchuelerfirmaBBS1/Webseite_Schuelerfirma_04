@@ -4,8 +4,8 @@ namespace Schuelerfirma.Api.Infrastructure.Email;
 
 /// <summary>
 /// Stand-in for the mail server in Development without <c>Smtp:Host</c>: writes the mail to the log instead of sending
-/// it. Only the recipient (the contact address of the student company) at Information; reply-to, subject and text
-/// come from the visitor and appear only at Debug.
+/// it. Only the recipient (the contact address of the student company) and the length of the text are logged: reply-to,
+/// subject and text come from the visitor and never appear in a log. The content of a mail can be seen in the tests.
 /// </summary>
 public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : IEmailSender
 {
@@ -18,9 +18,9 @@ public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : IEm
             throw new ArgumentException("Header values must be single lines.", nameof(message));
         }
 
-        logger.LogInformation("Mail to {To} only logged, not sent (no Smtp:Host configured)", message.To);
-        logger.LogDebug(
-            "Logged mail: reply-to {ReplyTo}, subject {Subject}, text:\n{Body}", message.ReplyTo, message.Subject, message.Body);
+        logger.LogInformation(
+            "Mail to {To} ({Length} characters of text) only logged, not sent (no Smtp:Host configured)",
+            message.To, message.Body.Length);
         return Task.CompletedTask;
     }
 }
