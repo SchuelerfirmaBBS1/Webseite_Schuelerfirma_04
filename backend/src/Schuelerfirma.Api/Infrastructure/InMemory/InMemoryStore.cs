@@ -1,3 +1,4 @@
+using System.Globalization;
 using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Infrastructure.InMemory;
@@ -19,7 +20,31 @@ public sealed class InMemoryStore
 
     internal int LastUserId { get; set; }
 
+    internal List<Category> Categories { get; } = [];
+
+    internal List<Product> Products { get; } = [];
+
+    internal List<Image> Images { get; } = [];
+
+    /// <summary>Image data by <see cref="Image.ImageId"/>; removed together with the image.</summary>
+    internal Dictionary<int, ImageContent> ImageContents { get; } = [];
+
+    /// <summary>Which image belongs to which product.</summary>
+    internal List<ProductImage> ProductImages { get; } = [];
+
+    internal int LastCategoryId { get; set; }
+
+    internal int LastProductId { get; set; }
+
+    internal int LastImageId { get; set; }
+
     internal static bool SameText(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Order of names in lists, close to the MySQL collation <c>utf8mb4_0900_as_ci</c>: Unicode rules, case-insensitive,
+    /// accent-sensitive. An ordinal comparison would put „Äpfel“ after „Zitrone“, MySQL puts it before „Birne“.
+    /// </summary>
+    internal static StringComparer NameOrder { get; } = StringComparer.Create(CultureInfo.InvariantCulture, ignoreCase: true);
 
     internal static Role Copy(Role role) => new() { RoleId = role.RoleId, Name = role.Name };
 
@@ -48,6 +73,68 @@ public sealed class InMemoryStore
         ExpiresAt = session.ExpiresAt,
     };
 
+    internal static Category Copy(Category category) => new()
+    {
+        CategoryId = category.CategoryId,
+        Name = category.Name,
+        IsVisible = category.IsVisible,
+    };
+
+    internal static Image Copy(Image image) => new()
+    {
+        ImageId = image.ImageId,
+        FileName = image.FileName,
+        Description = image.Description,
+        ContentType = image.ContentType,
+        Length = image.Length,
+    };
+
+    /// <summary>Copy of an assignment without navigations.</summary>
+    internal static ProductImage Copy(ProductImage assignment) => new()
+    {
+        ImageId = assignment.ImageId,
+        ProductId = assignment.ProductId,
+        SortOrder = assignment.SortOrder,
+        IsPrimary = assignment.IsPrimary,
+    };
+
+    /// <summary>Copy of a stored assignment with its image record loaded.</summary>
+    internal ProductImage Materialize(ProductImage stored)
+    {
+        var copy = Copy(stored);
+        copy.Image = Copy(Images.Single(i => i.ImageId == stored.ImageId));
+        return copy;
+    }
+
+    /// <summary>Removes an image with its data and every assignment to it.</summary>
+    internal void RemoveImage(int imageId)
+    {
+        Images.RemoveAll(i => i.ImageId == imageId);
+        ImageContents.Remove(imageId);
+        ProductImages.RemoveAll(p => p.ImageId == imageId);
+    }
+
     /// <summary>Copy of a stored user with its role loaded.</summary>
     internal User Materialize(User stored) => Copy(stored, Roles.Single(r => r.RoleId == stored.RoleId));
+
+    /// <summary>Copy of a stored product with its category and its images (ordered) loaded.</summary>
+    internal Product Materialize(Product stored) => new()
+    {
+        ProductId = stored.ProductId,
+        CategoryId = stored.CategoryId,
+        Category = Copy(Categories.Single(c => c.CategoryId == stored.CategoryId)),
+        Name = stored.Name,
+        Description = stored.Description,
+        Price = stored.Price,
+        IsPriceVisible = stored.IsPriceVisible,
+        IsActive = stored.IsActive,
+        Images =
+        [
+            .. ProductImages
+                .Where(p => p.ProductId == stored.ProductId)
+                .OrderBy(p => p.SortOrder)
+                .ThenBy(p => p.ImageId)
+                .Select(Materialize),
+        ],
+    };
 }

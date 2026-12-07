@@ -1,3 +1,4 @@
+using Schuelerfirma.Api.Domain;
 using Schuelerfirma.Api.Infrastructure.InMemory;
 
 namespace Schuelerfirma.Api.Tests.Persistence;
@@ -11,7 +12,11 @@ internal static class InMemoryRepositories
         return new Repositories(
             new InMemoryUserRepository(store),
             new InMemoryRoleRepository(store),
-            new InMemoryUserSessionRepository(store));
+            new InMemoryUserSessionRepository(store),
+            new InMemoryCategoryRepository(store),
+            new InMemoryProductRepository(store),
+            new InMemoryImageRepository(store),
+            new InMemoryProductImageRepository(store));
     }
 }
 
@@ -26,6 +31,21 @@ public class InMemoryUserRepositoryTests : UserRepositoryContractTests
 }
 
 public class InMemoryUserSessionRepositoryTests : UserSessionRepositoryContractTests
+{
+    protected override Repositories CreateRepositories() => InMemoryRepositories.Create();
+}
+
+public class InMemoryCategoryRepositoryTests : CategoryRepositoryContractTests
+{
+    protected override Repositories CreateRepositories() => InMemoryRepositories.Create();
+}
+
+public class InMemoryProductRepositoryTests : ProductRepositoryContractTests
+{
+    protected override Repositories CreateRepositories() => InMemoryRepositories.Create();
+}
+
+public class InMemoryProductImageRepositoryTests : ProductImageRepositoryContractTests
 {
     protected override Repositories CreateRepositories() => InMemoryRepositories.Create();
 }

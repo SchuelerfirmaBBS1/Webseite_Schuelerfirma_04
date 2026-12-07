@@ -1,10 +1,18 @@
 using Schuelerfirma.Api.Application.Abstractions;
+using Schuelerfirma.Api.Application.Images;
 using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Tests.Persistence;
 
 /// <summary>The repositories under test; they must share one underlying store.</summary>
-public sealed record Repositories(IUserRepository Users, IRoleRepository Roles, IUserSessionRepository Sessions);
+public sealed record Repositories(
+    IUserRepository Users,
+    IRoleRepository Roles,
+    IUserSessionRepository Sessions,
+    ICategoryRepository Categories,
+    IProductRepository Products,
+    IImageRepository Images,
+    IProductImageRepository ProductImages);
 
 /// <summary>
 /// Base class of all repository contract tests. Every storage implementation (in-memory now, EF Core / MySQL
@@ -38,4 +46,63 @@ public abstract class RepositoryContractTests
         await repos.Users.AddAsync(user);
         return user;
     }
+
+    protected static async Task<Category> AddCategoryAsync(Repositories repos, string name = "Getränke", bool isVisible = true)
+    {
+        var category = new Category { Name = name, IsVisible = isVisible };
+        await repos.Categories.AddAsync(category);
+        return category;
+    }
+
+    protected static async Task<Product> AddProductAsync(
+        Repositories repos,
+        int categoryId,
+        string name = "Apfelsaft",
+        decimal? price = 1.50m,
+        bool isPriceVisible = true,
+        bool isActive = true)
+    {
+        var product = new Product
+        {
+            CategoryId = categoryId,
+            Name = name,
+            Description = "Naturtrüb",
+            Price = price,
+            IsPriceVisible = isPriceVisible,
+            IsActive = isActive,
+        };
+        await repos.Products.AddAsync(product);
+        return product;
+    }
+
+    /// <summary>Stand-in image data (the JPEG signature followed by a few bytes).</summary>
+    protected static readonly byte[] ImageData = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4];
+
+    /// <summary>
+    /// Stores a new image of <paramref name="productId"/> with <paramref name="data"/> (default <see cref="ImageData"/>)
+    /// and then gives it <paramref name="sortOrder"/> and <paramref name="isPrimary"/> (setting the main image takes
+    /// the flag from the others); returns the assignment with <see cref="ProductImage.Image"/> set.
+    /// </summary>
+    /// <remarks>
+    /// <c>AddAsync</c> appends and chooses the main image itself; tests that need a given position use this helper,
+    /// tests of <c>AddAsync</c> call it directly.
+    /// </remarks>
+    protected static async Task<ProductImage> AddImageAsync(
+        Repositories repos, int productId, int sortOrder, bool isPrimary = false, byte[]? data = null)
+    {
+        data ??= ImageData;
+        var added = (await repos.ProductImages.AddAsync(productId, [new NewImage(NewImage(sortOrder, data.Length), data)])).Single();
+        added.SortOrder = sortOrder;
+        added.IsPrimary = isPrimary;
+        Assert.True(await repos.ProductImages.UpdateAsync(added));
+        return added;
+    }
+
+    protected static Image NewImage(int number, long length) => new()
+    {
+        FileName = $"bild-{number}.jpg",
+        Description = $"Bild {number}",
+        ContentType = "image/jpeg",
+        Length = length,
+    };
 }

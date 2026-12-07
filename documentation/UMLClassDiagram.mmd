@@ -46,19 +46,7 @@ class Product {
     +bool IsActive
 }
 
-class ProductImage {
-    +int ProductImageId
-    +int ProductId
-    +string FileName
-    +string? Description
-    +string ContentType
-    +string FilePath
-    +int SortOrder
-    +bool IsPrimary
-}
-
 Category "1" --> "*" Product
-Product "1" --> "*" ProductImage
 
 class Event {
     +int EventId
@@ -69,17 +57,40 @@ class Event {
     +DateTime? EndDateTime
 }
 
-class EventImage {
-    +int EventImageId
-    +int EventId
+%% Owners point to their images through an assignment with position and main-image flag;
+%% Image itself knows no owner. EventImage comes with the events (#14).
+class Image {
+    +int ImageId
     +string FileName
     +string? Description
     +string ContentType
-    +string FilePath
-    +int SortOrder
+    +long Length
 }
 
+class ImageContent {
+    +int ImageId
+    +byte[] Data
+}
+
+class ProductImage {
+    +int ImageId
+    +int ProductId
+    +int SortOrder
+    +bool IsPrimary
+}
+
+class EventImage {
+    +int ImageId
+    +int EventId
+    +int SortOrder
+    +bool IsPrimary
+}
+
+Product "1" --> "*" ProductImage
+ProductImage "1" --> "1" Image
 Event "1" --> "*" EventImage
+EventImage "1" --> "1" Image
+Image "1" --> "1" ImageContent
 
 class ContactRequest {
     +int ContactRequestId

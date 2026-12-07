@@ -29,6 +29,21 @@ public sealed class SchuelerfirmaDbContext : DbContext
     /// <summary>Server-side login sessions.</summary>
     public DbSet<UserSession> UserSessions => Set<UserSession>();
 
+    /// <summary>Product categories.</summary>
+    public DbSet<Category> Categories => Set<Category>();
+
+    /// <summary>Products of the student company.</summary>
+    public DbSet<Product> Products => Set<Product>();
+
+    /// <summary>All images of the website, without their data and without owner.</summary>
+    public DbSet<Image> Images => Set<Image>();
+
+    /// <summary>The stored image data, one row per image.</summary>
+    public DbSet<ImageContent> ImageContents => Set<ImageContent>();
+
+    /// <summary>Which images belong to which product, with position and main-image flag.</summary>
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+
     /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
