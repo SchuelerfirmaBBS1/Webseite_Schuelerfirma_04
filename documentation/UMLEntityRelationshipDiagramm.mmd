@@ -48,12 +48,14 @@ erDiagram
         string Name
         string? Description
         string Location
-        datetime StartDateTime
-        datetime? EndDateTime
+        date StartDate
+        time? StartTime
+        date? EndDate
+        time? EndTime
     }
 
+    %% EVENTS: dates and times are Berlin local time, not UTC (no StartTime = all-day event).
     %% Owners point to their images through an assignment table; IMAGES knows no owner.
-    %% EVENT_IMAGES comes with the events (#14).
     IMAGES {
         int ImageId PK
         string FileName

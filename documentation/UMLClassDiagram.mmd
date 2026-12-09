@@ -53,12 +53,15 @@ class Event {
     +string Name
     +string? Description
     +string Location
-    +DateTime StartDateTime
-    +DateTime? EndDateTime
+    +DateOnly StartDate
+    +TimeOnly? StartTime
+    +DateOnly? EndDate
+    +TimeOnly? EndTime
 }
 
+%% Event dates and times are Berlin local time, not UTC (no StartTime = all-day event).
 %% Owners point to their images through an assignment with position and main-image flag;
-%% Image itself knows no owner. EventImage comes with the events (#14).
+%% Image itself knows no owner.
 class Image {
     +int ImageId
     +string FileName
