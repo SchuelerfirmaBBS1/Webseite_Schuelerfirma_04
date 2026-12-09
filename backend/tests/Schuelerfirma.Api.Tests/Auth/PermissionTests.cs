@@ -144,6 +144,8 @@ public class PermissionTests : IDisposable
             [
                 Permissions.EventsCreate,
                 Permissions.EventsUpdate,
+                Permissions.ImagesDelete,
+                Permissions.ImagesUpdate,
                 Permissions.ImagesUpload,
                 Permissions.ProductsRead,
                 Permissions.ProductsTogglePriceVisibility,

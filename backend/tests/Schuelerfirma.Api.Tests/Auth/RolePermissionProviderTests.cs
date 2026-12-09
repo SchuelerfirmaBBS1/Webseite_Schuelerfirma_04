@@ -175,6 +175,9 @@ public class RolePermissionProviderTests
                 Permissions.EventsCreate,
                 Permissions.EventsUpdate,
                 Permissions.ImagesUpload,
+                // Images of events (#14): the role User may also edit and delete them (agreed in the team).
+                Permissions.ImagesUpdate,
+                Permissions.ImagesDelete,
                 Permissions.ProductsRead,
                 Permissions.ProductsTogglePriceVisibility,
             },
