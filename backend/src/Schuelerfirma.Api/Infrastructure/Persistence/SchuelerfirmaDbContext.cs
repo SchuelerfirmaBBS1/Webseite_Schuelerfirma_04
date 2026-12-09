@@ -44,6 +44,12 @@ public sealed class SchuelerfirmaDbContext : DbContext
     /// <summary>Which images belong to which product, with position and main-image flag.</summary>
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
 
+    /// <summary>Events of the student company; dates and times in Berlin local time.</summary>
+    public DbSet<Event> Events => Set<Event>();
+
+    /// <summary>Which images belong to which event, with position and main-image flag.</summary>
+    public DbSet<EventImage> EventImages => Set<EventImage>();
+
     /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
