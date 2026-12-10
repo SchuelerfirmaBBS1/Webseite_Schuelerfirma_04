@@ -21,7 +21,7 @@ import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
-/** The three areas; the links lead to their sections on the front page */
+/** The three areas in the order Print, Bite, Handwerk; the links lead to their sections on the front page */
 const areas: FeatureItem[] = [
   {
     icon: Printer,
@@ -31,18 +31,18 @@ const areas: FeatureItem[] = [
     linkLabel: 'Mehr zu Print',
   },
   {
-    icon: Hammer,
-    title: 'Handwerk',
-    text: 'Holzprodukte der BBS II, die wir in Kooperation an unseren Ständen verkaufen.',
-    href: '/#handwerk',
-    linkLabel: 'Mehr zu Handwerk',
-  },
-  {
     icon: Croissant,
     title: 'Bite',
     text: 'Pizzaschnecken und Brezeln, selbst gebacken für zwischendurch.',
     href: '/#bite',
     linkLabel: 'Mehr zu Bite',
+  },
+  {
+    icon: Hammer,
+    title: 'Handwerk',
+    text: 'Holzprodukte der BBS II, die wir in Kooperation an unseren Ständen verkaufen.',
+    href: '/#handwerk',
+    linkLabel: 'Mehr zu Handwerk',
   },
 ]
 
@@ -109,7 +109,7 @@ const tasks = [
           <!-- Big pizza snail swirl behind both frames, peeking out at the top right -->
           <BaseDecor kind="swirl" size="lg" class="hero__swirl" />
           <!-- Terracotta note and blue frame label: two stickers that clearly differ (as on the front page) -->
-          <BaseSticker tilt="right" class="hero__sticker">Schülerunternehmen</BaseSticker>
+          <BaseSticker tilt="right" class="hero__sticker">Die HA26B</BaseSticker>
         </div>
       </div>
     </BaseSection>
@@ -155,16 +155,33 @@ const tasks = [
       </BaseMediaText>
     </BaseSection>
 
-    <!-- Print: how a keychain is made. Blob photo + one sticker is the allowed dose per block
-         (styleguide "Media + Text"); light, so the cream image placeholder stays visible -->
+    <!-- Print: how a keychain is made. The printer is a cut-out on white like the graffiti (the
+         light section is white too, so it needs no frame); the printer's name as a sticker and
+         a keychain made on it in a round frame, laid out like the hero collage -->
     <BaseSection tone="light">
       <BaseMediaText>
         <template #media>
           <div class="print__stage">
-            <!-- PLACEHOLDER image: photo of the 3D printer at work follows (square, 1 / 1) -->
-            <BaseImage alt="Platzhalter: Foto vom 3D-Drucker folgt" frame="blob" ratio="1 / 1" class="print__image" />
-            <!-- Sticker on the lower left of the outline -->
-            <BaseSticker tilt="right" class="print__sticker">Aus recyceltem Filament</BaseSticker>
+            <!-- Manufacturer product image of our printer model (Bambu Lab P1S Combo); the user
+                 confirmed the rights on 2026-12-06. Replace with an own photo once one exists -->
+            <BaseImage
+              class="print__printer"
+              src="/images/artefakt/print-3d-drucker.jpg"
+              alt="Unser 3D-Drucker, ein Bambu Lab P1S, mit vier Filamentrollen in Weiß, Grün, Blau und Rot"
+              ratio="5 / 7"
+              frame="plain"
+            />
+            <!-- Printer name on the top edge at the left, over the filament box -->
+            <BaseSticker tilt="left" class="print__sticker">Bambu Lab P1S</BaseSticker>
+            <!-- One of our keychains in a round frame like in the hero collage, overlapping the
+                 printer's lower right. Cut out on white and padded, so the circle never cuts it -->
+            <BaseFrame
+              src="/images/artefakt/print-anhaenger-lg.jpg"
+              alt="Grauer Schlüsselanhänger aus dem 3D-Drucker mit Herz und den Buchstaben LG für Lüneburg"
+              plate="terracotta"
+              tilt="right"
+              class="print__keychain"
+            />
           </div>
         </template>
 
@@ -380,39 +397,35 @@ const tasks = [
   }
 }
 
-/* Print: blob photo on a square stage (styleguide blob stage). The photo fills 90% of it
-   (5% margin all round), so it carries more weight next to the text */
+/* Print: collage like the hero. The printer is the main image on the left, the round keychain
+   frame overlaps its lower right; the bottom padding is the room the frame hangs below it */
 .print__stage {
   position: relative;
-  display: grid;
-  place-items: center;
-  max-width: 36rem;
+  isolation: isolate;
+  width: 100%;
+  max-width: 28rem;
   margin: 0 auto;
+  padding: var(--space-md) 0 var(--space-xl);
 }
 
-.print__image {
-  position: relative;
-  width: 90%;
-  margin: 5%;
+.print__printer {
+  width: 62%;
 }
 
-/* Sticker centred on the blob's outline at the lower left. Phones and tablets have no room
-   beside the photo, so there it is centred on the bottom edge instead (never off screen).
+/* Printer name centred on the printer's top edge, at the left over the filament box.
    translate, not transform: transform would replace the sticker's own tilt */
 .print__sticker {
   position: absolute;
-  top: 95%;
-  left: 50%;
-  translate: -50% -50%;
+  top: var(--space-md);
+  left: 0;
+  translate: 0 -50%;
 }
 
-@media (min-width: 64rem) {
-  /* Still on the outline, but far enough in that it keeps clear of the screen edge at 64rem,
-     where the stage fills the whole column */
-  .print__sticker {
-    top: 82%;
-    left: 25%;
-  }
+.print__keychain {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 52%;
 }
 
 /* Fact card with the salt on its corner; as wide as the card */
