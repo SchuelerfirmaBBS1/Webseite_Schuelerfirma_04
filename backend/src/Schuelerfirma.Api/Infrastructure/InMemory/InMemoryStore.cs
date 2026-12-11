@@ -38,6 +38,16 @@ public sealed class InMemoryStore
 
     internal int LastImageId { get; set; }
 
+    internal List<ContactRequest> ContactRequests { get; } = [];
+
+    /// <summary>Mail state by <see cref="ContactRequestEmail.ContactRequestId"/>; removed together with the request.</summary>
+    internal Dictionary<int, ContactRequestEmail> ContactRequestEmails { get; } = [];
+
+    internal int LastContactRequestId { get; set; }
+
+    /// <summary>The single settings row, or <c>null</c> before the first save.</summary>
+    internal ApplicationSettings? Settings { get; set; }
+
     internal static bool SameText(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
@@ -87,6 +97,37 @@ public sealed class InMemoryStore
         Description = image.Description,
         ContentType = image.ContentType,
         Length = image.Length,
+    };
+
+    internal static ContactRequest Copy(ContactRequest request) => new()
+    {
+        ContactRequestId = request.ContactRequestId,
+        FirstName = request.FirstName,
+        LastName = request.LastName,
+        Email = request.Email,
+        Subject = request.Subject,
+        Message = request.Message,
+        CreatedAt = request.CreatedAt,
+        Status = request.Status,
+    };
+
+    /// <summary>Copy of a mail state, optionally with its request.</summary>
+    internal static ContactRequestEmail Copy(ContactRequestEmail email, ContactRequest? request = null) => new()
+    {
+        ContactRequestId = email.ContactRequestId,
+        ContactRequest = request is null ? null : Copy(request),
+        Status = email.Status,
+        AttemptCount = email.AttemptCount,
+        NextAttemptAt = email.NextAttemptAt,
+        SentAt = email.SentAt,
+        FailedAt = email.FailedAt,
+        LastError = email.LastError,
+    };
+
+    internal static ApplicationSettings Copy(ApplicationSettings settings) => new()
+    {
+        ApplicationSettingsId = settings.ApplicationSettingsId,
+        ContactEmail = settings.ContactEmail,
     };
 
     /// <summary>Copy of an assignment without navigations.</summary>

@@ -32,6 +32,10 @@ public class ApiFactory : WebApplicationFactory<Program>
                 ["Bootstrap:AdminEmail"] = null,
                 ["Bootstrap:AdminPassword"] = null,
                 ["ConnectionStrings:Default"] = null,
+                // A mail server from the developer's user-secrets must not receive test mails.
+                ["Smtp:Host"] = null,
+                ["Smtp:Username"] = null,
+                ["Smtp:Password"] = null,
             }));
     }
 
@@ -47,6 +51,22 @@ public class ApiFactory : WebApplicationFactory<Program>
             Directory.Delete(keysPath, recursive: true);
         }
     }
+}
+
+/// <summary>Test settings for hosts that run as Production.</summary>
+public static class ProductionTestSettings
+{
+    /// <summary>
+    /// Production does not start without a mail server (<c>Smtp:Host</c>). This one can never be reached
+    /// (<c>.invalid</c> is reserved), so no test mail leaves the machine; no test in Production sends mails anyway.
+    /// </summary>
+    public static IWebHostBuilder UseUnreachableMailServer(this IWebHostBuilder builder) =>
+        builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Smtp:Host"] = "smtp.invalid",
+                ["Smtp:From"] = "webseite@example.test",
+            }));
 }
 
 /// <summary>

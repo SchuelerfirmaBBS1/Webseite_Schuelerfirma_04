@@ -66,6 +66,14 @@ services:
       Bootstrap__AdminUsername: ${BOOTSTRAP_ADMIN_USERNAME:-}
       Bootstrap__AdminEmail: ${BOOTSTRAP_ADMIN_EMAIL:-}
       Bootstrap__AdminPassword: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      # Mail server for the contact form notifications. The API connects out over "edge".
+      Smtp__Host: ${SMTP_HOST:?SMTP_HOST missing, see deploy/.env.example}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Security: ${SMTP_SECURITY:-StartTls}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__From: ${SMTP_FROM:?SMTP_FROM missing, see deploy/.env.example}
+      Smtp__FromName: ${SMTP_FROM_NAME:-Webseite Schülerfirma}
     volumes:
       - api-keys:/var/lib/schuelerfirma/keys # Data Protection keys: sessions survive restarts
     networks:

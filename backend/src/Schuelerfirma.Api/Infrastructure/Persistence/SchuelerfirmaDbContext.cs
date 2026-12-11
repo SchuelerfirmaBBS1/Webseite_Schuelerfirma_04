@@ -44,6 +44,15 @@ public sealed class SchuelerfirmaDbContext : DbContext
     /// <summary>Which images belong to which product, with position and main-image flag.</summary>
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
 
+    /// <summary>Messages visitors sent through the contact form.</summary>
+    public DbSet<ContactRequest> ContactRequests => Set<ContactRequest>();
+
+    /// <summary>Delivery state of the notification mail of each contact request (the mail outbox).</summary>
+    public DbSet<ContactRequestEmail> ContactRequestEmails => Set<ContactRequestEmail>();
+
+    /// <summary>The single row of settings changed in the admin panel.</summary>
+    public DbSet<ApplicationSettings> ApplicationSettings => Set<ApplicationSettings>();
+
     /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
