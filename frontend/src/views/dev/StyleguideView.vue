@@ -30,12 +30,16 @@ import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
+import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ArrowUp,
   ArrowUpRight,
   CalendarDays,
   Check,
@@ -44,6 +48,7 @@ import {
   Copy,
   Croissant,
   Hammer,
+  ImagePlus,
   Images,
   Inbox,
   Info,
@@ -57,10 +62,12 @@ import {
   Package,
   Pencil,
   Phone,
+  Plus,
   Printer,
   Search,
   Settings,
   Sun,
+  Trash2,
   UserPlus,
   Users,
   X,
@@ -134,6 +141,7 @@ const spacing = [
 const iconSet = [
   { icon: ArrowRight, name: 'ArrowRight', use: 'Weiter (nur in Texten, nicht an Buttons oder Karten)' },
   { icon: ArrowLeft, name: 'ArrowLeft', use: 'Zurück' },
+  { icon: ChevronDown, name: 'ChevronDown', use: 'Mehr zeigen (BaseExpandButton), dreht sich beim Aufklappen' },
   { icon: ChevronLeft, name: 'ChevronLeft', use: 'Slider: vorheriges Bild' },
   { icon: ChevronRight, name: 'ChevronRight', use: 'Slider: nächstes Bild' },
   { icon: ArrowUpRight, name: 'ArrowUpRight', use: 'Externer Link' },
@@ -155,7 +163,7 @@ const iconSet = [
   { icon: Sun, name: 'Sun', use: 'Heller Modus' },
   { icon: MoonStar, name: 'MoonStar', use: 'Dunkler Modus' },
   { icon: LayoutDashboard, name: 'LayoutDashboard', use: 'Admin: Übersicht' },
-  { icon: Package, name: 'Package', use: 'Admin: Produkte' },
+  { icon: Package, name: 'Package', use: 'Admin: Produkte; Produktkarte ohne Foto (andere Kategorien)' },
   { icon: Inbox, name: 'Inbox', use: 'Admin: Kontaktanfragen' },
   { icon: Settings, name: 'Settings', use: 'Admin: Einstellungen' },
   { icon: Users, name: 'Users', use: 'Admin: Benutzer' },
@@ -163,6 +171,11 @@ const iconSet = [
   { icon: LogOut, name: 'LogOut', use: 'Admin: Abmelden' },
   { icon: UserPlus, name: 'UserPlus', use: 'Admin: Benutzer anlegen' },
   { icon: Pencil, name: 'Pencil', use: 'Admin: Bearbeiten' },
+  { icon: Plus, name: 'Plus', use: 'Admin: Produkt oder Kategorie anlegen' },
+  { icon: ImagePlus, name: 'ImagePlus', use: 'Admin: Bilder hochladen' },
+  { icon: Trash2, name: 'Trash2', use: 'Admin: Löschen' },
+  { icon: ArrowUp, name: 'ArrowUp', use: 'Admin: in der Reihenfolge nach vorne' },
+  { icon: ArrowDown, name: 'ArrowDown', use: 'Admin: in der Reihenfolge nach hinten' },
   { icon: Copy, name: 'Copy', use: 'Kopieren' },
 ]
 
@@ -173,6 +186,9 @@ const sliderSamples = [1, 2, 3].map((n) => ({
   src: samplePhoto,
   alt: `Holzprodukte der Schülerfirma, Beispielbild ${n}`,
 }))
+
+/** Demo state for BaseExpandButton */
+const expandDemo = ref(false)
 
 const logoVariants = [
   {
@@ -953,13 +969,29 @@ function fakeSubmit() {
 
       <h3 class="sub-title">Bilder-Slider: BaseSlider (Media + Text)</h3>
       <p class="note">
-        Mehrere Bilder an einer Stelle, eins sichtbar. Runde Pfeile links und rechts, am Ende geht es
-        von vorn los; auf dem Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
+        Mehrere Bilder an einer Stelle, eins sichtbar. Runde Pfeile links und rechts, am ersten und
+        letzten Bild ist der Pfeil in diese Richtung ausgegraut (bewusst kein Endlos-Slider); auf dem
+        Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
         <code>plain</code>, alle Bilder im gleichen Seitenverhältnis. Jedes Bild braucht einen eigenen
-        Alt-Text, der Slider ein <code>label</code>.
+        Alt-Text, der Slider ein <code>label</code>. Mit <code>zoomable</code> ist jedes Bild ein Knopf
+        („Bild vergrößern“), der eine vergrößerte Ansicht in einem <code>BaseModal</code> öffnet; dort zeigt
+        <code>fit="contain"</code> das ganze Foto auf Creme, <code>start</code> beginnt beim angeklickten Bild und <code>arrows="outside"</code> stellt die Pfeile
+        neben das Bild, damit sie nichts verdecken.
       </p>
       <div class="slider-demo">
         <BaseSlider :images="sliderSamples" label="Beispiel-Slider" ratio="4 / 3" />
+      </div>
+
+      <h3 class="sub-title">Mehr zeigen: BaseExpandButton</h3>
+      <p class="note">
+        Runder Chevron-Knopf im Look der Slider-Pfeile, mittig unter einer gekürzten Liste (z. B. Produkte:
+        zwei Reihen sichtbar). Nur Icon, deshalb immer ein <code>label</code> für Screenreader („Alle 8
+        Produkte zeigen“) und <code>controls</code> mit der id der Liste. Aufgeklappt zeigt der Chevron
+        nach oben.
+      </p>
+      <div class="demo-row">
+        <BaseExpandButton v-model:expanded="expandDemo" :label="expandDemo ? 'Weniger zeigen' : 'Mehr zeigen'" controls="expand-demo" />
+        <p id="expand-demo">{{ expandDemo ? 'Aufgeklappt' : 'Zugeklappt' }}</p>
       </div>
     </BaseSection>
 

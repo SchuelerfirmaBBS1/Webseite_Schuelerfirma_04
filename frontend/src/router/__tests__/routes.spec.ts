@@ -35,6 +35,13 @@ describe('router', () => {
     expect(route.meta.adminShell).toBeUndefined()
   })
 
+  it('serves the product page publicly', () => {
+    const route = router.resolve('/produkte')
+    expect(route.name).toBe('produkte')
+    expect(route.meta.requiresAuth).toBeUndefined()
+    expect(route.meta.adminShell).toBeUndefined()
+  })
+
   it('keeps the admin area behind requiresAuth', () => {
     // resolve() merges the meta of parent routes, as the guard sees it
     for (const path of ['/admin', '/admin/passwort-aendern']) {

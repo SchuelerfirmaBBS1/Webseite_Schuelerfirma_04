@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import BaseIcon from './BaseIcon.vue'
 import BaseImage from './BaseImage.vue'
 
 export interface SliderImage {
-  src: string
+  /** Without src the slide shows BaseImage's neutral placeholder */
+  src?: string
   /** Describe what is shown */
   alt: string
 }
@@ -14,11 +15,13 @@ export interface SliderImage {
  * Image slider for media-text blocks: one image at a time in the usual BaseImage frame,
  * round buttons with chevrons (< >) on the left and right edge. The track is a native horizontal
  * scroller with snap points, so touch swipe and trackpads work without extra code.
- * Endless: a copy of the last image sits before the first and a copy of the first after
- * the last. When scrolling comes to rest on a copy, the track jumps without animation to the
- * real image, so after the last image the first simply follows (both ways, arrows and swipe).
- * Screen readers hear "Bild x von y"; the copies are hidden from them.
+ * Not endless on purpose: at the first and last image the arrow in that direction is greyed out
+ * (a loop would need copies of the end slides and a hidden jump; with few images it adds little).
+ * Screen readers hear "Bild x von y".
  * Use frame organic/plain (offset and blob shadows would be clipped by the scroller).
+ * Emits `change` with the index of the image in view, so text beside the slider can follow it.
+ * With `zoomable` every image is a button that emits `open` with its index (e.g. for a lightbox
+ * in a BaseModal); `start` picks the image shown first, `fit="contain"` shows whole photos.
  */
 const props = withDefaults(
   defineProps<{
@@ -28,96 +31,88 @@ const props = withDefaults(
     /** Same values as BaseImage ratio, e.g. '1 / 1', '4 / 3' */
     ratio?: string
     frame?: 'organic' | 'plain'
+    /** Same as BaseImage fit: cover crops to the ratio, contain shows the whole photo on cream */
+    fit?: 'cover' | 'contain'
+    /** Index of the image shown first */
+    start?: number
+    /** Images are buttons that emit `open` (enlarge) */
+    zoomable?: boolean
+    /** inside: on the image edges (compact, e.g. cards); outside: in their own columns beside the
+     *  image, so they cover nothing (where there is room, e.g. a modal) */
+    arrows?: 'inside' | 'outside'
   }>(),
-  { ratio: '4 / 3', frame: 'organic' },
+  { ratio: '4 / 3', frame: 'organic', fit: 'cover', start: 0, zoomable: false, arrows: 'inside' },
 )
 
+const emit = defineEmits<{
+  /** Index of the image now in view (0 .. images.length - 1) */
+  change: [index: number]
+  /** A zoomable image was clicked */
+  open: [index: number]
+}>()
+
 const track = ref<HTMLElement | null>(null)
-/** Index of the real image shown (0 .. count - 1) */
-const current = ref(0)
+/** Index of the image shown (0 .. count - 1) */
+const current = ref(Math.min(Math.max(props.start, 0), Math.max(props.images.length - 1, 0)))
+watch(current, (index) => emit('change', index))
 
 const count = computed(() => props.images.length)
-const endless = computed(() => count.value > 1)
-
-/** Slides in the track: [copy of last, ...images, copy of first] when endless */
-const slides = computed(() => {
-  const real = props.images.map((image, index) => ({ image, index, copy: false }))
-  if (!endless.value) return real
-  const last = props.images[count.value - 1]!
-  const first = props.images[0]!
-  return [
-    { image: last, index: count.value - 1, copy: true },
-    ...real,
-    { image: first, index: 0, copy: true },
-  ]
-})
-
-/** Track position (in slides) of a real image index */
-const position = (index: number) => (endless.value ? index + 1 : index)
+const atStart = computed(() => current.value === 0)
+const atEnd = computed(() => current.value >= count.value - 1)
 
 function reducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
-function scrollToPosition(pos: number, smooth: boolean) {
+function scrollToIndex(index: number, smooth: boolean) {
   const el = track.value
   if (!el) return
-  el.scrollTo({ left: pos * el.clientWidth, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' })
+  el.scrollTo({ left: index * el.clientWidth, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' })
 }
 
-function positionNow() {
+function indexNow() {
   const el = track.value
   if (!el || el.clientWidth === 0) return null
-  return Math.round(el.scrollLeft / el.clientWidth)
+  return Math.min(count.value - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)))
 }
 
-/** Real image index for a track position (copies map to the image they copy) */
-function indexAt(pos: number) {
-  if (!endless.value) return pos
-  return (pos - 1 + count.value) % count.value
-}
+/** True while an arrow click animates the track: `current` already names the target, and the
+ *  positions passed on the way (still near the old image at first) must not set it back */
+let animating = false
+let settleTimer: ReturnType<typeof setTimeout> | undefined
 
-/** Keep the counter in sync while the user swipes or the track animates */
+/** Keep the counter in sync while the user swipes */
 function onScroll() {
-  const pos = positionNow()
-  if (pos !== null) current.value = indexAt(pos)
-  if (!supportsScrollEnd) {
-    clearTimeout(settleTimer)
-    settleTimer = setTimeout(onSettled, 120)
-  }
+  const index = indexNow()
+  if (index !== null && !animating) current.value = index
+  // Ends the arrow animation once scrolling stops (also where scrollend is missing, e.g. Safari)
+  clearTimeout(settleTimer)
+  settleTimer = setTimeout(onSettled, 120)
 }
 
-/** Once scrolling has come to rest on a copy, jump without animation to the real image */
 function onSettled() {
-  const pos = positionNow()
-  if (pos === null || !endless.value) return
-  if (pos === 0) scrollToPosition(count.value, false)
-  else if (pos === count.value + 1) scrollToPosition(1, false)
+  clearTimeout(settleTimer)
+  animating = false
+  const index = indexNow()
+  if (index !== null) current.value = index
 }
 
 function go(step: number) {
-  if (count.value === 0) return
-  const pos = positionNow() ?? position(current.value)
-  if (endless.value) {
-    // Moves onto a copy at the ends; onSettled then swaps to the real image
-    scrollToPosition(Math.min(count.value + 1, Math.max(0, pos + step)), true)
-  } else {
-    scrollToPosition((pos + step + count.value) % count.value, true)
-  }
-  current.value = (current.value + step + count.value) % count.value
+  const target = current.value + step
+  if (target < 0 || target >= count.value) return
+  animating = true
+  current.value = target
+  scrollToIndex(target, true)
 }
 
-const supportsScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window
-let settleTimer: ReturnType<typeof setTimeout> | undefined
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
-  // Start on the first real image, not on the copy in front of it
-  scrollToPosition(position(0), false)
-  if (supportsScrollEnd) track.value?.addEventListener('scrollend', onSettled)
+  if (current.value > 0) scrollToIndex(current.value, false)
+  track.value?.addEventListener('scrollend', onSettled)
   // Keep the same image in view when the width changes (the scroll offset depends on it)
   if (typeof ResizeObserver !== 'undefined' && track.value) {
-    resizeObserver = new ResizeObserver(() => scrollToPosition(position(current.value), false))
+    resizeObserver = new ResizeObserver(() => scrollToIndex(current.value, false))
     resizeObserver.observe(track.value)
   }
 })
@@ -132,26 +127,33 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="base-slider"
-    :class="{ 'base-slider--organic': frame === 'organic' }"
+    :class="{
+      'base-slider--organic': frame === 'organic',
+      'base-slider--arrows-outside': arrows === 'outside' && count > 1,
+    }"
     role="region"
     aria-roledescription="Karussell"
     :aria-label="label"
   >
     <ul ref="track" class="base-slider__track" @scroll.passive="onScroll">
-      <template v-for="(slide, i) in slides" :key="i">
-        <!-- Copies only make the loop seamless; screen readers and keyboard skip them -->
-        <li v-if="slide.copy" class="base-slider__slide base-slider__slide--copy" aria-hidden="true" inert>
-          <BaseImage :src="slide.image.src" alt="" :ratio="ratio" frame="plain" />
-        </li>
-        <li
-          v-else
-          class="base-slider__slide"
-          aria-roledescription="Bild"
-          :aria-label="`${slide.index + 1} von ${count}`"
+      <li
+        v-for="(image, index) in images"
+        :key="index"
+        class="base-slider__slide"
+        aria-roledescription="Bild"
+        :aria-label="`${index + 1} von ${count}`"
+      >
+        <button
+          v-if="zoomable"
+          type="button"
+          class="base-slider__zoom"
+          :aria-label="`Bild vergrößern: ${image.alt}`"
+          @click="emit('open', index)"
         >
-          <BaseImage :src="slide.image.src" :alt="slide.image.alt" :ratio="ratio" frame="plain" />
-        </li>
-      </template>
+          <BaseImage :src="image.src" alt="" :ratio="ratio" :fit="fit" frame="plain" />
+        </button>
+        <BaseImage v-else :src="image.src" :alt="image.alt" :ratio="ratio" :fit="fit" frame="plain" />
+      </li>
     </ul>
 
     <template v-if="count > 1">
@@ -159,6 +161,7 @@ onBeforeUnmount(() => {
         type="button"
         class="base-slider__arrow base-slider__arrow--prev"
         aria-label="Vorheriges Bild"
+        :aria-disabled="atStart"
         @click="go(-1)"
       >
         <BaseIcon :icon="ChevronLeft" />
@@ -167,6 +170,7 @@ onBeforeUnmount(() => {
         type="button"
         class="base-slider__arrow base-slider__arrow--next"
         aria-label="Nächstes Bild"
+        :aria-disabled="atEnd"
         @click="go(1)"
       >
         <BaseIcon :icon="ChevronRight" />
@@ -209,6 +213,34 @@ onBeforeUnmount(() => {
   scroll-snap-align: start;
 }
 
+/* The whole image is the button; the focus ring sits inside, the track clips everything outside */
+.base-slider__zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* The ring is drawn on a layer above the image (a shadow on the button itself would sit under
+   it): --focus-ring turned inward, written out because the token lists two shadows */
+.base-slider__zoom:focus-visible {
+  outline-offset: -5px;
+  box-shadow: none;
+}
+
+.base-slider__zoom:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 3px var(--color-white),
+    inset 0 0 0 5px var(--color-blue);
+  content: '';
+  pointer-events: none;
+}
+
 /* The track already rounds the outer corners; slides stay square so no gap shows mid-swipe */
 .base-slider__slide :deep(.base-image) {
   border-radius: 0;
@@ -240,8 +272,46 @@ onBeforeUnmount(() => {
   right: var(--space-sm);
 }
 
+/* aria-disabled instead of disabled: a disabled button would drop keyboard focus at the last
+   image. go() ignores the click. Same disabled look as BaseCheckbox */
+.base-slider__arrow[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Arrows outside: three columns, the image in the middle keeps the frame's corners */
+.base-slider--arrows-outside {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  border-radius: 0;
+}
+
+.base-slider--arrows-outside .base-slider__track {
+  grid-area: 1 / 2;
+  border-radius: var(--radius-md);
+}
+
+.base-slider--organic.base-slider--arrows-outside .base-slider__track {
+  border-radius: var(--radius-organic);
+}
+
+.base-slider--arrows-outside .base-slider__arrow {
+  position: static;
+  transform: none;
+}
+
+.base-slider--arrows-outside .base-slider__arrow--prev {
+  grid-area: 1 / 1;
+}
+
+.base-slider--arrows-outside .base-slider__arrow--next {
+  grid-area: 1 / 3;
+}
+
 @media (hover: hover) {
-  .base-slider__arrow:hover {
+  .base-slider__arrow:not([aria-disabled='true']):hover {
     background: var(--color-cream);
   }
 }
