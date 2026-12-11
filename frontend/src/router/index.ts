@@ -26,6 +26,17 @@ const devRoutes: RouteRecordRaw[] = import.meta.env.DEV
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    // Legal pages, linked from the footer on every public page
+    {
+      path: '/impressum',
+      name: 'impressum',
+      component: () => import('../views/ImpressumView.vue'),
+    },
+    {
+      path: '/datenschutz',
+      name: 'datenschutz',
+      component: () => import('../views/DatenschutzView.vue'),
+    },
     {
       path: '/admin/login',
       name: 'admin-login',
