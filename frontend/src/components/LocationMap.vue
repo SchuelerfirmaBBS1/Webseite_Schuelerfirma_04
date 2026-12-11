@@ -5,9 +5,9 @@
  * blue on light and white on dark surfaces. The parent sets the height on the root (default 150px).
  *
  * Google gets the visitor's IP address as soon as the embed loads, so it loads only with consent
- * (useConsentStore). Until then a placeholder offers to load it, which counts as consent.
+ * (useConsentStore). Until then a placeholder with a map icon opens the consent dialog.
  */
-import { ArrowUpRight } from '@lucide/vue'
+import { ArrowUpRight, Map as MapIcon } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseIcon from '@/components/base/BaseIcon.vue'
 import { useConsentStore } from '@/stores/consent'
@@ -18,8 +18,8 @@ const consent = useConsentStore()
 <template>
   <div v-if="!consent.googleMaps" class="location-map location-map--blocked">
     <div class="location-map__placeholder">
-      <p>Die Karte kommt von Google Maps. Beim Laden erhält Google Daten wie deine IP-Adresse.</p>
-      <BaseButton variant="secondary" size="sm" @click="consent.decide(true)">Karte laden</BaseButton>
+      <BaseIcon :icon="MapIcon" size="lg" class="location-map__icon" />
+      <BaseButton variant="secondary" size="sm" @click="consent.openSettings()">Cookies akzeptieren</BaseButton>
     </div>
   </div>
   <a
@@ -67,8 +67,10 @@ const consent = useConsentStore()
   padding: var(--space-sm);
   background: var(--color-cream);
   color: var(--color-ink);
-  font-size: var(--text-sm);
-  text-align: center;
+}
+
+.location-map__icon {
+  color: var(--color-blue);
 }
 
 .location-map iframe {

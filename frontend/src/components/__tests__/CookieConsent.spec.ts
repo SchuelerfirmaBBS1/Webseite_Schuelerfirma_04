@@ -57,7 +57,7 @@ describe('cookie consent', () => {
     const { wrapper } = await mountAt('/')
     expect(dialogOpen()).toBe(true)
     expect(wrapper.find('iframe').exists()).toBe(false)
-    expect(wrapper.text()).toContain('Die Karte kommt von Google Maps')
+    expect(wrapper.find('.location-map--blocked .lucide-map').exists()).toBe(true)
   })
 
   it('offers both choices with the same button style', async () => {
@@ -84,13 +84,19 @@ describe('cookie consent', () => {
     expect(wrapper.find('iframe').exists()).toBe(true)
   })
 
-  it('loads the map from the placeholder, which counts as consent', async () => {
+  it('opens the consent dialog from the map placeholder', async () => {
     useConsentStore().decide(false)
     const { wrapper } = await mountAt('/')
     expect(dialogOpen()).toBe(false)
-    await buttonByText(wrapper, 'Karte laden').trigger('click')
+
+    await buttonByText(wrapper, 'Cookies akzeptieren').trigger('click')
+    await flushPromises()
+    expect(dialogOpen()).toBe(true)
+    expect(useConsentStore().googleMaps).toBe(false)
+
+    await buttonByText(wrapper, 'Google Maps erlauben').trigger('click')
+    await flushPromises()
     expect(wrapper.find('iframe').exists()).toBe(true)
-    expect(useConsentStore().googleMaps).toBe(true)
   })
 
   it('reopens from the cookie icon in the footer, so the choice can be withdrawn', async () => {
