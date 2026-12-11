@@ -30,6 +30,8 @@ import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
+import ProductCategorySection from '@/components/products/ProductCategorySection.vue'
+import type { PublicProduct } from '@/api/catalog'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
   ArrowDown,
@@ -183,6 +185,39 @@ const sliderSamples = [1, 2, 3].map((n) => ({
   src: samplePhoto,
   alt: `Holzprodukte der Schülerfirma, Beispielbild ${n}`,
 }))
+
+/** Sample products for the slider-with-text demo: different text lengths, one without a photo
+ *  (placeholder slide) and only one with a visible price */
+const sampleProducts: PublicProduct[] = [
+  {
+    id: 1,
+    categoryId: 1,
+    categoryName: 'Beispiel',
+    name: 'Holzbrett mit Gravur',
+    description: 'Kurzer Text.',
+    price: 12,
+    images: [{ url: samplePhoto, description: 'Holzprodukte der Schülerfirma', isPrimary: true }],
+  },
+  {
+    id: 2,
+    categoryId: 1,
+    categoryName: 'Beispiel',
+    name: 'Produkt ohne Foto',
+    description:
+      'Ohne Bild zeigt der Slider den neutralen Platzhalter.\nZeilenumbrüche aus dem Admin-Formular bleiben erhalten, und dieser längere Text bestimmt die Höhe der Textspalte.',
+    price: null,
+    images: [],
+  },
+  {
+    id: 3,
+    categoryId: 1,
+    categoryName: 'Beispiel',
+    name: 'Schlüsselanhänger',
+    description: null,
+    price: null,
+    images: [{ url: samplePhoto, description: 'Holzprodukte der Schülerfirma, zweites Beispiel', isPrimary: true }],
+  },
+]
 
 const logoVariants = [
   {
@@ -1014,6 +1049,47 @@ function fakeSubmit() {
         <BaseSticker tone="cream" tilt="right">Kooperation mit der BBS II</BaseSticker>
       </BaseMediaText>
     </BaseSection>
+
+    <!-- Slider with the text of the slide in view beside it (product page) -->
+    <BaseSection id="slider-mit-text" tone="cream" spacing="md">
+      <h3 class="sub-title">Slider mit Text daneben: ProductCategorySection</h3>
+      <p class="note">
+        Das Muster der Produktseite: pro Kategorie ein Abschnitt, links der <code>BaseSlider</code>
+        (ein Produkt pro Bild, sein Hauptbild), rechts Überschrift, Intro und der Text des Produkts,
+        das gerade zu sehen ist.
+      </p>
+      <ul class="rule-list">
+        <li>
+          <strong>Text folgt dem Bild:</strong> <code>BaseSlider</code> meldet das sichtbare Bild mit
+          <code>@change</code>. Bei Pfeilklicks wechselt der Text sofort und genau einmal, beim Wischen
+          wechselt er mit.
+        </li>
+        <li>
+          <strong>Nichts springt:</strong> alle Produkttexte liegen übereinander in einer Zelle, nur der
+          aktuelle ist sichtbar. Die Spalte ist so hoch wie der längste Text.
+        </li>
+        <li>
+          <strong>Zähler „1 / 3“</strong> über dem Namen, nur bei mehr als einem Produkt. Preis nur, wenn
+          das Team ihn für das Produkt freigeschaltet hat, in Blau unter der Beschreibung.
+        </li>
+        <li>
+          <strong>Kein Endlos-Slider:</strong> am ersten und letzten Bild ist der Pfeil in diese Richtung
+          ausgegraut (<code>aria-disabled</code>, damit der Tastaturfokus bleibt).
+        </li>
+        <li>
+          <strong>Abschnitte wechseln sich ab:</strong> Hintergrund hell/creme und Slider links/rechts
+          (<code>tone</code>, <code>reverse</code>). Ohne Produkte: nur Überschrift, Intro und „Hier
+          kommen bald Produkte dazu.“
+        </li>
+      </ul>
+    </BaseSection>
+
+    <ProductCategorySection
+      name="Beispiel-Kategorie"
+      eyebrow="Komponente"
+      intro="Kurzer fester Einleitungstext pro Bereich, danach folgt der Text des Produkts im Slider."
+      :products="sampleProducts"
+    />
 
     <BaseSection tone="cream" spacing="md">
       <h3 id="karten" class="sub-title">Karten</h3>
