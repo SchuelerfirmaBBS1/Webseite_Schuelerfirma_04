@@ -50,6 +50,12 @@ const router = createRouter({
           meta: { permission: 'users.manage' },
         },
         {
+          path: 'produkte',
+          name: 'admin-products',
+          component: () => import('../views/admin/products/ProductsView.vue'),
+          meta: { permission: 'products.read' },
+        },
+        {
           path: 'passwort-aendern',
           name: 'admin-change-password',
           component: () => import('../views/admin/ChangePasswordView.vue'),

@@ -32,10 +32,12 @@ import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  ArrowUp,
   ArrowUpRight,
   CalendarDays,
   Check,
@@ -44,6 +46,7 @@ import {
   Copy,
   Croissant,
   Hammer,
+  ImagePlus,
   Images,
   Inbox,
   Info,
@@ -57,10 +60,12 @@ import {
   Package,
   Pencil,
   Phone,
+  Plus,
   Printer,
   Search,
   Settings,
   Sun,
+  Trash2,
   UserPlus,
   Users,
   X,
@@ -163,6 +168,11 @@ const iconSet = [
   { icon: LogOut, name: 'LogOut', use: 'Admin: Abmelden' },
   { icon: UserPlus, name: 'UserPlus', use: 'Admin: Benutzer anlegen' },
   { icon: Pencil, name: 'Pencil', use: 'Admin: Bearbeiten' },
+  { icon: Plus, name: 'Plus', use: 'Admin: Produkt oder Kategorie anlegen' },
+  { icon: ImagePlus, name: 'ImagePlus', use: 'Admin: Bilder hochladen' },
+  { icon: Trash2, name: 'Trash2', use: 'Admin: Löschen' },
+  { icon: ArrowUp, name: 'ArrowUp', use: 'Admin: in der Reihenfolge nach vorne' },
+  { icon: ArrowDown, name: 'ArrowDown', use: 'Admin: in der Reihenfolge nach hinten' },
   { icon: Copy, name: 'Copy', use: 'Kopieren' },
 ]
 

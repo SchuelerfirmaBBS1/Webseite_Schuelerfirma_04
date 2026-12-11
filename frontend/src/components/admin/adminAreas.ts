@@ -35,7 +35,9 @@ export const adminAreas: AdminArea[] = [
     title: 'Produkte',
     description: 'Produkte aus Print, Handwerk und Bite pflegen.',
     icon: Package,
+    // Every product role has products.read (backend appsettings), which the page needs
     permissions: ['products.read', 'products.manage', 'products.toggle-price-visibility'],
+    to: { name: 'admin-products' },
   },
   {
     id: 'contact-requests',

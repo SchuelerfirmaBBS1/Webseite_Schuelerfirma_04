@@ -1,7 +1,10 @@
 // Client for the user management of the backend (/api/admin/users and /api/admin/roles, UsersController).
 // Needs the permission users.manage. 401/403 throw SessionExpiredError/ForbiddenError (handled by useAdminErrors).
 
-import { apiFetch, assertAuthorized, readProblem } from './http'
+import { apiFetch } from './http'
+import { mutation, readJson, type MutationResult } from './results'
+
+export type { FieldErrors, MutationResult } from './results'
 
 /** A user as the admin area sees it (UserResponse). Times are ISO strings in UTC. */
 export interface AdminUser {
@@ -47,60 +50,6 @@ export interface CreatedUser {
 export interface PasswordReset {
   temporaryPassword: string
   endedSessions: number
-}
-
-/** Messages per field, keys in camelCase like the request fields (username, email, roleId, isActive). */
-export type FieldErrors = Record<string, string[]>
-
-/** Outcome of a changing request; unexpected statuses throw. */
-export type MutationResult<T> =
-  | { ok: true; value: T }
-  /** 400: invalid input, messages at the fields */
-  | { ok: false; reason: 'invalid'; errors: FieldErrors }
-  /** 409: refused by a rule (name/e-mail taken, own account, last user manager); German message from the backend */
-  | { ok: false; reason: 'conflict'; message: string }
-  /** 404: the user no longer exists */
-  | { ok: false; reason: 'not-found' }
-
-/** "Username" or "$.username" -> "username" */
-function fieldKey(key: string): string {
-  const name = key.startsWith('$.') ? key.slice(2) : key
-  return name.charAt(0).toLowerCase() + name.slice(1)
-}
-
-async function readJson<T>(response: Response, what: string): Promise<T> {
-  assertAuthorized(response)
-  if (!response.ok) {
-    throw new Error(`${what} failed with status ${response.status}`)
-  }
-  return (await response.json()) as T
-}
-
-async function mutation<T>(response: Response, what: string): Promise<MutationResult<T>> {
-  assertAuthorized(response)
-  if (response.ok) {
-    return { ok: true, value: (await response.json()) as T }
-  }
-  if (response.status === 400) {
-    const problem = await readProblem(response)
-    const errors: FieldErrors = {}
-    for (const [key, messages] of Object.entries(problem?.errors ?? {})) {
-      errors[fieldKey(key)] = messages
-    }
-    return { ok: false, reason: 'invalid', errors }
-  }
-  if (response.status === 409) {
-    const problem = await readProblem(response)
-    return {
-      ok: false,
-      reason: 'conflict',
-      message: problem?.detail ?? 'Diese Änderung ist nicht möglich.',
-    }
-  }
-  if (response.status === 404) {
-    return { ok: false, reason: 'not-found' }
-  }
-  throw new Error(`${what} failed with status ${response.status}`)
 }
 
 /** All users, ordered by user name. */

@@ -48,6 +48,7 @@ function makeRouter(): Router {
           { path: '', name: 'admin', component: AdminDashboardView },
           { path: 'passwort-aendern', name: 'admin-change-password', component: Empty },
           { path: 'benutzer', name: 'admin-users', component: Empty },
+          { path: 'produkte', name: 'admin-products', component: Empty },
         ],
       },
     ],
@@ -125,7 +126,7 @@ describe('AdminLayout', () => {
     const wrapper = await mountAt('/admin')
     const items = wrapper.findAll('.admin-nav__list li').map((item) => item.text())
 
-    expect(items).toEqual(['Übersicht', 'Termine bald', 'Bilder bald', 'Produkte bald'])
+    expect(items).toEqual(['Übersicht', 'Termine bald', 'Bilder bald', 'Produkte'])
   })
 
   it('hides the areas while a temporary password must be changed', async () => {
