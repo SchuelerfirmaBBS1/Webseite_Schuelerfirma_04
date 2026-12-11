@@ -1074,7 +1074,8 @@ function fakeSubmit() {
       </div>
       <p class="note">
         Ein wichtiger Fakt pro Bereich (z. B. im Hero). Das Icon erscheint erst ab Tablet-Breite, damit der
-        Fakt auf dem Handy Platz hat.
+        Fakt auf dem Handy Platz hat. Der Slot <code>media</code> nimmt etwas Breites unter dem Fakt auf,
+        z. B. die Karte auf der Kontaktseite; die Karte ist dann so breit wie ihr Platz.
       </p>
 
       <h3 class="sub-title">BaseFeatureList</h3>

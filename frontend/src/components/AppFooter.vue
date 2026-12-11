@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import logoText from '@/assets/brand/logo-text-light.svg'
-import { ArrowUpRight } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseIcon from '@/components/base/BaseIcon.vue'
+import LocationMap from '@/components/LocationMap.vue'
 </script>
 
 <template>
@@ -74,22 +73,7 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
             </BaseButton>
           </div>
 
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=BBS+I+L%C3%BCneburg%2C+Spillbrunnenweg+1%2C+21337+L%C3%BCneburg"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="footer-map"
-            aria-label="BBS I Lüneburg auf Google Maps öffnen"
-          >
-            <iframe
-              src="https://maps.google.com/maps?q=BBS%20I%20L%C3%BCneburg%2C%20Spillbrunnenweg%201%2C%2021337%20L%C3%BCneburg&t=&z=15&ie=UTF8&iwloc=&output=embed"
-              title="Standort der BBS I Lüneburg auf Google Maps"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              tabindex="-1"
-            ></iframe>
-            <span class="map-overlay">In Google Maps öffnen <BaseIcon :icon="ArrowUpRight" size="sm" /></span>
-          </a>
+          <LocationMap class="footer-map" />
         </div>
 
       </div>
@@ -203,43 +187,6 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
   margin-top: var(--space-sm);
 }
 
-/* Map */
-.footer-map {
-  position: relative;
-  display: block;
-  height: 150px;
-  overflow: hidden;
-  border: 2px solid var(--color-white);
-  border-radius: var(--radius-md);
-  background: var(--color-blue);
-}
-
-.footer-map iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  pointer-events: none;
-}
-
-.map-overlay {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: var(--space-xs);
-  background: var(--color-ink);
-  color: var(--color-white);
-  font-size: var(--text-xs);
-  text-align: center;
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-out);
-}
-
-.footer-map:focus-visible .map-overlay {
-  opacity: 1;
-}
-
 /* Link groups: label with the links stacked below, each link a full 44px tap area */
 .footer-nav {
   display: flex;
@@ -269,10 +216,6 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
 }
 
 @media (hover: hover) {
-  .footer-map:hover .map-overlay {
-    opacity: 1;
-  }
-
   .footer-nav a:hover {
     color: var(--color-white);
     text-decoration: underline;
