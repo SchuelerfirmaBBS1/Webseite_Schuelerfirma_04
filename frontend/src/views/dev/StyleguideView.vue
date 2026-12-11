@@ -963,8 +963,9 @@ function fakeSubmit() {
 
       <h3 class="sub-title">Bilder-Slider: BaseSlider (Media + Text)</h3>
       <p class="note">
-        Mehrere Bilder an einer Stelle, eins sichtbar. Runde Pfeile links und rechts, am Ende geht es
-        von vorn los; auf dem Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
+        Mehrere Bilder an einer Stelle, eins sichtbar. Runde Pfeile links und rechts, am ersten und
+        letzten Bild ist der Pfeil in diese Richtung ausgegraut (bewusst kein Endlos-Slider); auf dem
+        Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
         <code>plain</code>, alle Bilder im gleichen Seitenverhältnis. Jedes Bild braucht einen eigenen
         Alt-Text, der Slider ein <code>label</code>.
       </p>
