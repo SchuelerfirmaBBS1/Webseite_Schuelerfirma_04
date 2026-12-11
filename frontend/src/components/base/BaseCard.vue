@@ -145,8 +145,9 @@ const link = computed(() => {
   }
 }
 
-/* Media in a card fills the top edge without its own frame */
-.base-card__media :deep(.base-image) {
+/* Media in a card fills the top edge without its own frame (also a BaseSlider) */
+.base-card__media :deep(.base-image),
+.base-card__media :deep(.base-slider) {
   border-radius: 0;
   box-shadow: none;
 }

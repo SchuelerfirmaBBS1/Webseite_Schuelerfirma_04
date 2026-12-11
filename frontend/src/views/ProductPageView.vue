@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { Croissant, Hammer, Printer, type LucideIcon } from '@lucide/vue'
 import {
   listPublicCategories,
   listPublicProducts,
@@ -12,26 +13,23 @@ import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import ProductCategorySection from '@/components/products/ProductCategorySection.vue'
 
-// Product page (#23): one section per category, each with a slider of its products.
-// Everything comes from /admin/produkte; only the area intros below are fixed texts.
+// Product page (#23): one section per category with a card per product (each with an image slider).
+// Everything comes from /admin/produkte; only the order and icons of the main areas below are fixed.
 
-/** Eyebrow and intro of the main areas, in the order they appear; other categories follow by name.
- *  PLACEHOLDER copy, to be confirmed by the team. */
-const AREAS: { name: string; eyebrow: string; intro: string }[] = [
+/** Icon (cards without photos) of the main areas, in the order they appear; other categories
+ *  follow by name. Category descriptions come from the backend later. */
+const AREAS: { name: string; icon: LucideIcon }[] = [
   {
     name: 'Print',
-    eyebrow: '3D-Druck',
-    intro: 'Entworfen und gedruckt bei uns in der Schule, zum Beispiel unsere Schlüsselanhänger.',
+    icon: Printer,
   },
   {
     name: 'Bite',
-    eyebrow: 'Selbst gebacken',
-    intro: 'Frisch gebacken am Verkaufstag, zum Beispiel unsere Pizzaschnecken.',
+    icon: Croissant,
   },
   {
     name: 'Handwerk',
-    eyebrow: 'Handgemacht',
-    intro: 'Von Hand gefertigt, unter anderem in Zusammenarbeit mit der BBS II.',
+    icon: Hammer,
   },
 ]
 
@@ -93,17 +91,15 @@ onMounted(load)
       <BaseNotice v-else>Hier erscheinen bald unsere Produkte.</BaseNotice>
     </BaseSection>
 
-    <!-- Sections alternate light and cream (the header is cream) and the slider changes sides -->
+    <!-- Sections alternate light and cream (the header is cream) -->
     <template v-else>
       <ProductCategorySection
         v-for="(category, index) in orderedCategories"
         :key="category.id"
         :name="category.name"
         :products="productsOf(category)"
-        :eyebrow="areaOf(category)?.eyebrow"
-        :intro="areaOf(category)?.intro"
+        :icon="areaOf(category)?.icon"
         :tone="index % 2 === 0 ? 'light' : 'cream'"
-        :reverse="index % 2 === 1"
       />
     </template>
   </main>

@@ -65,6 +65,12 @@ const categoryOptions = computed(() =>
   props.categories.map((category) => ({ value: String(category.categoryId), label: category.name })),
 )
 const hasPrice = computed(() => form.price.trim() !== '')
+/** Counted like on save: without leading and trailing spaces */
+const descriptionHint = computed(() => {
+  const left = PRODUCT_DESCRIPTION_MAX - form.description.trim().length
+  const count = left >= 0 ? `noch ${left}` : `${-left} zu viel`
+  return `Steht auf der Produktkarte unter dem Namen. Nur Text, höchstens ${PRODUCT_DESCRIPTION_MAX} Zeichen (${count}).`
+})
 
 watch(open, (isOpen) => {
   if (!isOpen) return
@@ -105,9 +111,13 @@ async function save() {
   const price = parsePrice(form.price)
   if (Number.isNaN(price)) {
     errors.price = 'Bitte einen Preis wie 3,50 eingeben oder das Feld leer lassen.'
-    return
   }
   const description = form.description.trim()
+  // maxlength stops typing, but not an older, longer text loaded from the backend
+  if (description.length > PRODUCT_DESCRIPTION_MAX) {
+    errors.description = `Bitte kürze die Beschreibung auf höchstens ${PRODUCT_DESCRIPTION_MAX} Zeichen.`
+  }
+  if (errors.price || errors.description) return
   const request = {
     categoryId: Number(form.categoryId),
     name: form.name.trim(),
@@ -206,9 +216,9 @@ function imagesChanged(images: ProductImage[]) {
         <BaseField
           label="Beschreibung"
           :error="errors.description"
-          hint="Steht auf der Webseite unter dem Bild. Nur Text, keine Formatierung."
+          :hint="descriptionHint"
         >
-          <BaseTextarea v-model="form.description" :rows="5" :maxlength="PRODUCT_DESCRIPTION_MAX" />
+          <BaseTextarea v-model="form.description" :rows="3" :maxlength="PRODUCT_DESCRIPTION_MAX" />
         </BaseField>
 
         <div class="product-edit__price">

@@ -1,122 +1,143 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
+import { Package, type LucideIcon } from '@lucide/vue'
 import type { PublicProduct } from '@/api/catalog'
+import BaseCard from '@/components/base/BaseCard.vue'
+import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
+import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
-import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSlider, { type SliderImage } from '@/components/base/BaseSlider.vue'
 import { formatPrice } from '@/utils/price'
 
 /**
- * One category of the product page: a slider with one slide per product (its main image) and,
- * beside it, the heading of the category and the text of the product in view.
- * All product texts sit in the same grid cell and only the current one is visible, so the column
- * is as tall as the longest text and nothing jumps while sliding.
+ * One category of the product page: heading and intro, then one card per product. Each card
+ * has a slider with all images of the product (main image first) and the product's text.
+ * A product without images gets the card's icon area instead (cream with the category's icon).
+ * Sliders use 4 / 3 like that icon area, so cards with and without photos line up.
+ * Collapsed, two rows are shown: 2 cards while the grid has one column, 6 once it has three
+ * (BaseCardGrid switches at 48rem of its own width); a chevron below shows the rest.
  */
 const props = withDefaults(
   defineProps<{
     name: string
     products: PublicProduct[]
     eyebrow?: string
+    /** Lead text under the heading; for the category description once the backend has one */
     intro?: string
     tone?: 'light' | 'cream'
-    /** Slider on the right instead of the left (alternate between sections) */
-    reverse?: boolean
+    /** Shown on cards of products without images */
+    icon?: LucideIcon
   }>(),
-  { tone: 'light', reverse: false },
+  { tone: 'light', icon: () => Package },
 )
 
-const current = ref(0)
+/** Cards in two rows: one column on narrow grids, three on wide ones */
+const ROWS_NARROW = 2
+const ROWS_WIDE = 6
 
-/** The main image, else the first one; without images the slide shows a placeholder */
-const slides = computed<SliderImage[]>(() =>
-  props.products.map((product) => {
-    const image = product.images.find((candidate) => candidate.isPrimary) ?? product.images[0]
-    return { src: image?.url, alt: image?.description || product.name }
-  }),
+const listId = useId()
+const expanded = ref(false)
+
+/** Main image first, the others in the order the team set */
+function slidesOf(product: PublicProduct): SliderImage[] {
+  return [...product.images]
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
+    .map((image) => ({ src: image.url, alt: image.description || product.name }))
+}
+
+/** The toggle is needed at all, and on wide grids too (else only on narrow ones) */
+const collapsible = computed(() => props.products.length > ROWS_NARROW)
+const collapsibleWide = computed(() => props.products.length > ROWS_WIDE)
+const toggleLabel = computed(() =>
+  expanded.value ? 'Weniger Produkte zeigen' : `Alle ${props.products.length} Produkte zeigen`,
 )
 </script>
 
 <template>
   <BaseSection :tone="tone" class="category">
-    <BaseMediaText v-if="products.length > 0" :reverse="reverse">
-      <template #media>
-        <BaseSlider :images="slides" :label="`Produkte: ${name}`" ratio="1 / 1" @change="current = $event" />
+    <BaseHeading :eyebrow="eyebrow" :title="name">
+      <!-- Conditional slot: without intro BaseHeading renders no empty lead block -->
+      <template v-if="intro" #default>
+        <p>{{ intro }}</p>
       </template>
+    </BaseHeading>
 
-      <BaseHeading :eyebrow="eyebrow" :title="name">
-        <p v-if="intro">{{ intro }}</p>
-      </BaseHeading>
-
-      <div class="category__products">
-        <article
-          v-for="(product, index) in products"
-          :key="product.id"
-          class="product"
-          :class="{ 'product--hidden': index !== current }"
-          :aria-hidden="index !== current ? 'true' : undefined"
-        >
-          <p v-if="products.length > 1" class="product__count">{{ index + 1 }} / {{ products.length }}</p>
-          <h3 class="product__name">{{ product.name }}</h3>
-          <p v-if="product.description" class="product__description">{{ product.description }}</p>
-          <p v-if="product.price !== null" class="product__price">{{ formatPrice(product.price) }}</p>
-        </article>
+    <template v-if="products.length > 0">
+      <div :id="listId" class="category__products" :class="{ 'category__products--collapsed': !expanded }">
+        <BaseCardGrid as="ul" :columns="3">
+          <li v-for="product in products" :key="product.id">
+            <BaseCard :title="product.name" :icon="icon">
+              <template v-if="product.images.length > 0" #media>
+                <BaseSlider :images="slidesOf(product)" :label="`Bilder: ${product.name}`" ratio="4 / 3" frame="plain" />
+              </template>
+              <p v-if="product.description" class="product__description">{{ product.description }}</p>
+              <p v-if="product.price !== null" class="product__price">{{ formatPrice(product.price) }}</p>
+            </BaseCard>
+          </li>
+        </BaseCardGrid>
       </div>
-    </BaseMediaText>
 
-    <template v-else>
-      <BaseHeading :eyebrow="eyebrow" :title="name">
-        <p v-if="intro">{{ intro }}</p>
-      </BaseHeading>
-      <p class="category__soon">Hier kommen bald Produkte dazu.</p>
+      <div
+        v-if="collapsible"
+        class="category__toggle"
+        :class="{ 'category__toggle--narrow-only': !collapsibleWide }"
+      >
+        <BaseExpandButton v-model:expanded="expanded" :label="toggleLabel" :controls="listId" />
+      </div>
     </template>
+
+    <p v-else class="category__soon">Hier kommen bald Produkte dazu.</p>
   </BaseSection>
 </template>
 
 <style scoped>
-/* Stacks every product text in one cell; the tallest sets the height */
-.category__products {
-  display: grid;
-  width: 100%;
-  padding-top: var(--space-md);
-  border-top: var(--border);
+.category__products,
+.category__soon {
+  margin-top: var(--space-lg);
 }
 
-.product {
+/* Same width as the grid inside, so these queries switch together with its columns */
+.category__products,
+.category__toggle {
+  container-type: inline-size;
+}
+
+/* Collapsed: two rows. Mobile first: 2 cards in one column, 6 from three columns on */
+.category__products--collapsed :deep(.base-card-grid__grid > li:nth-child(n + 3)) {
+  display: none;
+}
+
+@container (min-width: 48rem) {
+  .category__products--collapsed :deep(.base-card-grid__grid > li:nth-child(n + 3):nth-child(-n + 6)) {
+    display: flex;
+  }
+}
+
+.category__toggle {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  grid-area: 1 / 1;
+  justify-content: center;
+  margin-top: var(--space-lg);
 }
 
-.product--hidden {
-  visibility: hidden;
-}
-
-.product__count {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
-.product__name {
-  font-size: var(--text-lg);
+/* 3 to 6 products all fit in two rows of three: the toggle is only needed on narrow grids */
+@container (min-width: 48rem) {
+  .category__toggle--narrow-only > * {
+    display: none;
+  }
 }
 
 /* Keeps the team's line breaks from the admin textarea */
 .product__description {
-  max-width: 36rem;
   white-space: pre-line;
 }
 
+/* Bottom of the card, so prices line up across a row */
 .product__price {
-  margin-top: var(--space-xs);
+  margin-top: auto;
+  padding-top: var(--space-xs);
   color: var(--color-blue);
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
-}
-
-.category__soon {
-  margin-top: var(--space-md);
 }
 </style>

@@ -48,49 +48,76 @@ describe('ProductPageView', () => {
     expect(wrapper.findAll('h2').map((h) => h.text())).toEqual(['Print', 'Bite', 'Handwerk', 'Kerzen'])
   })
 
-  it('shows one slide per product with its main image, else a placeholder', async () => {
+  it('shows a card per product with all its images in a slider, main image first', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
     const wrapper = mount(ProductPageView)
     await flushPromises()
-    const print = wrapper.get('[aria-label="Produkte: Print"]')
-    const slides = print.findAll('li:not([aria-hidden])')
+    const cards = wrapper.findAll('main > section')[0]!.findAll('article')
 
-    expect(slides).toHaveLength(2)
-    expect(slides[0]!.get('img').attributes('alt')).toBe('Grauer Anhänger mit Herz')
-    // Without images: BaseImage's placeholder, no broken img
-    expect(slides[1]!.find('img').exists()).toBe(false)
+    expect(cards.map((card) => card.get('h3').text())).toEqual(['Schlüsselanhänger Lüneburg', 'Vase'])
+    const slider = cards[0]!.get('[aria-roledescription="Karussell"]')
+    expect(slider.attributes('aria-label')).toBe('Bilder: Schlüsselanhänger Lüneburg')
+    expect(slider.findAll('img').map((img) => img.attributes('alt'))).toEqual([
+      'Grauer Anhänger mit Herz',
+      'Grüner Anhänger',
+    ])
+    // Without images: the card's icon area (Print: printer), no slider and no placeholder box
+    expect(cards[1]!.find('[aria-roledescription="Karussell"]').exists()).toBe(false)
+    expect(cards[1]!.find('.base-card__media--icon svg').classes()).toContain('lucide-printer')
   })
 
-  it('shows the text of the product in view and only a visible price', async () => {
+  it('shows the description and only a visible price', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
     const wrapper = mount(ProductPageView)
     await flushPromises()
-    const texts = wrapper.findAll('article')
+    const cards = wrapper.findAll('article')
 
-    expect(texts).toHaveLength(2)
-    expect(texts[0]!.text()).toContain('Schlüsselanhänger Lüneburg')
-    expect(texts[0]!.text()).toContain('Aus recyceltem Filament')
-    expect(texts[0]!.text()).toMatch(/3,50\s€/)
-    expect(texts[0]!.attributes('aria-hidden')).toBeUndefined()
-    expect(texts[1]!.attributes('aria-hidden')).toBe('true')
-    expect(texts[1]!.text()).not.toContain('€')
-
-    // The slider reports the next product; its text becomes the visible one
-    wrapper.findComponent({ name: 'BaseSlider' }).vm.$emit('change', 1)
-    await flushPromises()
-    expect(texts[0]!.attributes('aria-hidden')).toBe('true')
-    expect(texts[1]!.attributes('aria-hidden')).toBeUndefined()
+    expect(cards[0]!.text()).toContain('Aus recyceltem Filament')
+    expect(cards[0]!.text()).toMatch(/3,50\s€/)
+    expect(cards[1]!.text()).not.toContain('€')
   })
 
-  it('gives the main areas their intro and says when a category has no products yet', async () => {
+  it('shows no fixed eyebrow or intro and says when a category has no products yet', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
     const wrapper = mount(ProductPageView)
     await flushPromises()
     const sections = wrapper.findAll('main > section')
 
-    expect(sections[0]!.text()).toContain('3D-Druck')
+    expect(sections[0]!.find('.base-heading__eyebrow').exists()).toBe(false)
+    expect(sections[0]!.find('.base-heading__lead').exists()).toBe(false)
     expect(sections[1]!.text()).toContain('Hier kommen bald Produkte dazu.')
-    expect(sections[1]!.find('[aria-roledescription="Karussell"]').exists()).toBe(false)
+    expect(sections[1]!.find('article').exists()).toBe(false)
+  })
+
+  it('collapses long categories behind a chevron that only names its action for screen readers', async () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({
+      ...products[1]!,
+      id: 10 + i,
+      name: `Produkt ${i + 1}`,
+    }))
+    mockApi((path) => Response.json(path.endsWith('categories') ? categories : many))
+    const wrapper = mount(ProductPageView)
+    await flushPromises()
+    const print = wrapper.findAll('main > section')[0]!
+    const toggle = print.get('[aria-expanded]')
+    const list = print.get(`#${toggle.attributes('aria-controls')}`)
+
+    // All cards stay in the DOM; CSS hides those beyond two rows while collapsed
+    expect(list.findAll('article')).toHaveLength(8)
+    expect(list.classes()).toContain('category__products--collapsed')
+    expect(toggle.attributes()).toMatchObject({ 'aria-expanded': 'false', 'aria-label': 'Alle 8 Produkte zeigen' })
+
+    await toggle.trigger('click')
+    expect(list.classes()).not.toContain('category__products--collapsed')
+    expect(toggle.attributes()).toMatchObject({ 'aria-expanded': 'true', 'aria-label': 'Weniger Produkte zeigen' })
+  })
+
+  it('needs no toggle for two products or fewer', async () => {
+    mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
+    const wrapper = mount(ProductPageView)
+    await flushPromises()
+
+    expect(wrapper.find('[aria-expanded]').exists()).toBe(false)
   })
 
   it('offers a retry when the API is unreachable', async () => {

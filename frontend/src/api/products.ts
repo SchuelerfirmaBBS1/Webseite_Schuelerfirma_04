@@ -8,7 +8,8 @@ import { mutation, readJson, type MutationResult } from './results'
 
 /** Limits of the backend (Domain/Product.cs, Category.cs, Image.cs), mirrored for maxlength hints. */
 export const PRODUCT_NAME_MAX = 200
-export const PRODUCT_DESCRIPTION_MAX = 4000
+/** Our own limit, so the text fits a product card; the backend allows 4000 */
+export const PRODUCT_DESCRIPTION_MAX = 140
 export const CATEGORY_NAME_MAX = 100
 export const IMAGE_DESCRIPTION_MAX = 500
 /** Images:MaxFilesPerRequest (default) */

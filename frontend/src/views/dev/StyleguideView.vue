@@ -30,11 +30,13 @@ import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
+import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ArrowUp,
@@ -139,6 +141,7 @@ const spacing = [
 const iconSet = [
   { icon: ArrowRight, name: 'ArrowRight', use: 'Weiter (nur in Texten, nicht an Buttons oder Karten)' },
   { icon: ArrowLeft, name: 'ArrowLeft', use: 'Zurück' },
+  { icon: ChevronDown, name: 'ChevronDown', use: 'Mehr zeigen (BaseExpandButton), dreht sich beim Aufklappen' },
   { icon: ChevronLeft, name: 'ChevronLeft', use: 'Slider: vorheriges Bild' },
   { icon: ChevronRight, name: 'ChevronRight', use: 'Slider: nächstes Bild' },
   { icon: ArrowUpRight, name: 'ArrowUpRight', use: 'Externer Link' },
@@ -160,7 +163,7 @@ const iconSet = [
   { icon: Sun, name: 'Sun', use: 'Heller Modus' },
   { icon: MoonStar, name: 'MoonStar', use: 'Dunkler Modus' },
   { icon: LayoutDashboard, name: 'LayoutDashboard', use: 'Admin: Übersicht' },
-  { icon: Package, name: 'Package', use: 'Admin: Produkte' },
+  { icon: Package, name: 'Package', use: 'Admin: Produkte; Produktkarte ohne Foto (andere Kategorien)' },
   { icon: Inbox, name: 'Inbox', use: 'Admin: Kontaktanfragen' },
   { icon: Settings, name: 'Settings', use: 'Admin: Einstellungen' },
   { icon: Users, name: 'Users', use: 'Admin: Benutzer' },
@@ -183,6 +186,9 @@ const sliderSamples = [1, 2, 3].map((n) => ({
   src: samplePhoto,
   alt: `Holzprodukte der Schülerfirma, Beispielbild ${n}`,
 }))
+
+/** Demo state for BaseExpandButton */
+const expandDemo = ref(false)
 
 const logoVariants = [
   {
@@ -971,6 +977,18 @@ function fakeSubmit() {
       </p>
       <div class="slider-demo">
         <BaseSlider :images="sliderSamples" label="Beispiel-Slider" ratio="4 / 3" />
+      </div>
+
+      <h3 class="sub-title">Mehr zeigen: BaseExpandButton</h3>
+      <p class="note">
+        Runder Chevron-Knopf im Look der Slider-Pfeile, mittig unter einer gekürzten Liste (z. B. Produkte:
+        zwei Reihen sichtbar). Nur Icon, deshalb immer ein <code>label</code> für Screenreader („Alle 8
+        Produkte zeigen“) und <code>controls</code> mit der id der Liste. Aufgeklappt zeigt der Chevron
+        nach oben.
+      </p>
+      <div class="demo-row">
+        <BaseExpandButton v-model:expanded="expandDemo" :label="expandDemo ? 'Weniger zeigen' : 'Mehr zeigen'" controls="expand-demo" />
+        <p id="expand-demo">{{ expandDemo ? 'Aufgeklappt' : 'Zugeklappt' }}</p>
       </div>
     </BaseSection>
 
