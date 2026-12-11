@@ -173,16 +173,36 @@ describe('AdminLayout', () => {
 })
 
 describe('App frame', () => {
-  it('shows the public header and footer outside the admin shell only', async () => {
+  // jsdom has no showModal/close on <dialog>; the cookie consent dialog opens on public pages
+  const dialogProto = HTMLDialogElement.prototype as Partial<HTMLDialogElement>
+
+  beforeEach(() => {
+    localStorage.clear()
+    dialogProto.showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    })
+    dialogProto.close = vi.fn(function (this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    })
+  })
+
+  afterEach(() => {
+    delete dialogProto.showModal
+    delete dialogProto.close
+  })
+
+  it('shows the public header, footer and cookie consent outside the admin shell only', async () => {
     useAuthStore().user = admin
 
     const publicPage = await mountAt('/', App)
     expect(publicPage.findComponent({ name: 'AppHeader' }).exists()).toBe(true)
     expect(publicPage.findComponent({ name: 'AppFooter' }).exists()).toBe(true)
+    expect(publicPage.findComponent({ name: 'CookieConsent' }).exists()).toBe(true)
 
     await router.push('/admin')
     await flushPromises()
     expect(publicPage.findComponent({ name: 'AppHeader' }).exists()).toBe(false)
     expect(publicPage.findComponent({ name: 'AppFooter' }).exists()).toBe(false)
+    expect(publicPage.findComponent({ name: 'CookieConsent' }).exists()).toBe(false)
   })
 })

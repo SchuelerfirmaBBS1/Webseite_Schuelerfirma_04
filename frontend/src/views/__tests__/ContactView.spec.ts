@@ -1,9 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import ContactView from '../ContactView.vue'
 import * as contactApi from '@/api/contact'
+import { useConsentStore } from '@/stores/consent'
 
 const Empty = defineComponent({ render: () => h('div') })
 
@@ -35,6 +37,11 @@ function errorTexts(wrapper: Wrapper): string[] {
 }
 
 describe('ContactView', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
   afterEach(() => {
     vi.restoreAllMocks()
     document.body.innerHTML = ''
@@ -47,7 +54,8 @@ describe('ContactView', () => {
     expect(wrapper.find('a[href="/datenschutz"]').exists()).toBe(true)
   })
 
-  it('shows the map, linking to Google Maps in a new tab', async () => {
+  it('shows the map once Google Maps is allowed, linking to Google Maps in a new tab', async () => {
+    useConsentStore().decide(true)
     const wrapper = await mountContact()
     const map = wrapper.find('a.location-map')
     expect(map.attributes('aria-label')).toBe('BBS I Lüneburg auf Google Maps öffnen')

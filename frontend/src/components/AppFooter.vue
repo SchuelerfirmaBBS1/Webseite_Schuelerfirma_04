@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import logoText from '@/assets/brand/logo-text-light.svg'
+import { Cookie } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
 import LocationMap from '@/components/LocationMap.vue'
+import { useConsentStore } from '@/stores/consent'
+
+const consent = useConsentStore()
 </script>
 
 <template>
@@ -82,6 +87,16 @@ import LocationMap from '@/components/LocationMap.vue'
       <div class="footer-bottom">
         <p>© 2026 PRINT&BITE · HA26B</p>
         <p>Ein Schülerunternehmen der BBS I Lüneburg</p>
+        <!-- Reopens the consent dialog: withdrawing must be as easy as agreeing (GDPR) -->
+        <button
+          type="button"
+          class="footer-cookie tap-target"
+          aria-label="Cookie-Einstellungen"
+          title="Cookie-Einstellungen"
+          @click="consent.openSettings()"
+        >
+          <BaseIcon :icon="Cookie" />
+        </button>
       </div>
 
     </div>
@@ -215,7 +230,20 @@ import LocationMap from '@/components/LocationMap.vue'
   font-size: var(--text-xs);
 }
 
+.footer-cookie {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
 @media (hover: hover) {
+  .footer-cookie:hover {
+    color: var(--color-terracotta);
+  }
+
   .footer-nav a:hover {
     color: var(--color-white);
     text-decoration: underline;
