@@ -30,6 +30,9 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IProductRepository, EfProductRepository>();
         services.AddScoped<IImageRepository, EfImageRepository>();
         services.AddScoped<IProductImageRepository, EfProductImageRepository>();
+        services.AddScoped<IContactRequestRepository, EfContactRequestRepository>();
+        services.AddScoped<IContactRequestEmailRepository, EfContactRequestEmailRepository>();
+        services.AddScoped<IApplicationSettingsRepository, EfApplicationSettingsRepository>();
 
         return services;
     }

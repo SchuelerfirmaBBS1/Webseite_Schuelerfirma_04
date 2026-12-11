@@ -41,6 +41,14 @@ internal static class MySqlExceptionTranslator
     public static bool IsRowStillReferenced(Exception exception) =>
         FindMySqlException(exception)?.Number == RowIsReferencedErrorNumber;
 
+    /// <summary>Whether an insert failed because the key already exists (MySQL error 1062).</summary>
+    public static bool IsDuplicateEntry(Exception exception) =>
+        FindMySqlException(exception)?.Number == DuplicateEntryErrorNumber;
+
+    /// <summary>Whether an insert failed because the referenced row does not exist (MySQL error 1452).</summary>
+    public static bool IsMissingReference(Exception exception) =>
+        FindMySqlException(exception)?.Number == ForeignKeyConstraintErrorNumber;
+
     public static Exception TranslateUserException(Exception exception)
     {
         var mysqlEx = FindMySqlException(exception);

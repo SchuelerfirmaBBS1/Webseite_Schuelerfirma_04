@@ -23,6 +23,20 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
             MySqlModelBuilderExtensions.HasCharSet(modelBuilder, "utf8mb4");
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.ApplicationSettings", b =>
+                {
+                    b.Property<int>("ApplicationSettingsId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)");
+
+                    b.HasKey("ApplicationSettingsId");
+
+                    b.ToTable("ApplicationSettings", (string)null);
+                });
+
             modelBuilder.Entity("Schuelerfirma.Api.Domain.Category", b =>
                 {
                     b.Property<int>("CategoryId")
@@ -47,6 +61,93 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UX_Categories_Name");
 
                     b.ToTable("Categories", (string)null);
+                });
+
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.ContactRequest", b =>
+                {
+                    b.Property<int>("ContactRequestId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ContactRequestId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)")
+                        .UseCollation("utf8mb4_0900_as_ci");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(5000)
+                        .HasColumnType("varchar(5000)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("ContactRequestId");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_ContactRequests_CreatedAt");
+
+                    b.HasIndex("Email")
+                        .HasDatabaseName("IX_ContactRequests_Email");
+
+                    b.ToTable("ContactRequests", (string)null);
+                });
+
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.ContactRequestEmail", b =>
+                {
+                    b.Property<int>("ContactRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FailedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("ContactRequestId");
+
+                    b.HasIndex("Status", "NextAttemptAt")
+                        .HasDatabaseName("IX_ContactRequestEmails_Status_NextAttemptAt");
+
+                    b.ToTable("ContactRequestEmails", (string)null);
                 });
 
             modelBuilder.Entity("Schuelerfirma.Api.Domain.Image", b =>
@@ -283,6 +384,17 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_UserSessions_UserId");
 
                     b.ToTable("UserSessions", (string)null);
+                });
+
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.ContactRequestEmail", b =>
+                {
+                    b.HasOne("Schuelerfirma.Api.Domain.ContactRequest", "ContactRequest")
+                        .WithOne()
+                        .HasForeignKey("Schuelerfirma.Api.Domain.ContactRequestEmail", "ContactRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ContactRequest");
                 });
 
             modelBuilder.Entity("Schuelerfirma.Api.Domain.ImageContent", b =>
