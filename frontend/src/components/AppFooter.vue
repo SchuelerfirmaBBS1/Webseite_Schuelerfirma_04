@@ -36,7 +36,7 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
 
           <nav class="footer-nav" aria-label="Footer-Navigation">
             <RouterLink to="/">Startseite</RouterLink>
-            <a href="/#produkte">Produkte</a>
+            <RouterLink to="/produkte">Produkte</RouterLink>
             <RouterLink to="/termine">Termine</RouterLink>
             <RouterLink to="/archiv">Archiv</RouterLink>
             <RouterLink to="/ueber-uns">Über uns</RouterLink>

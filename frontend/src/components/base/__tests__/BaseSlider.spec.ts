@@ -99,6 +99,14 @@ describe('BaseSlider', () => {
     expect(wrapper.get('[aria-live]').text()).toBe('Bild 2 von 3')
   })
 
+  it('reports the image in view, so text beside it can follow (arrows, loop and swipe)', async () => {
+    const wrapper = mountSlider()
+    await wrapper.get('[aria-label="Vorheriges Bild"]').trigger('click')
+    scrollLeft = 2 * WIDTH
+    await wrapper.get('ul').trigger('scroll')
+    expect(wrapper.emitted('change')).toEqual([[2], [1]])
+  })
+
   it('shows no arrows and no copies for a single image', () => {
     const wrapper = mountSlider([images[0]!])
     expect(wrapper.findAll('button')).toHaveLength(0)

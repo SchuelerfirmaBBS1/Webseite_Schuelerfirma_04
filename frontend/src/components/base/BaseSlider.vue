@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import BaseIcon from './BaseIcon.vue'
 import BaseImage from './BaseImage.vue'
 
 export interface SliderImage {
-  src: string
+  /** Without src the slide shows BaseImage's neutral placeholder */
+  src?: string
   /** Describe what is shown */
   alt: string
 }
@@ -19,6 +20,7 @@ export interface SliderImage {
  * real image, so after the last image the first simply follows (both ways, arrows and swipe).
  * Screen readers hear "Bild x von y"; the copies are hidden from them.
  * Use frame organic/plain (offset and blob shadows would be clipped by the scroller).
+ * Emits `change` with the index of the image in view, so text beside the slider can follow it.
  */
 const props = withDefaults(
   defineProps<{
@@ -32,9 +34,15 @@ const props = withDefaults(
   { ratio: '4 / 3', frame: 'organic' },
 )
 
+const emit = defineEmits<{
+  /** Index of the real image now in view (0 .. images.length - 1) */
+  change: [index: number]
+}>()
+
 const track = ref<HTMLElement | null>(null)
 /** Index of the real image shown (0 .. count - 1) */
 const current = ref(0)
+watch(current, (index) => emit('change', index))
 
 const count = computed(() => props.images.length)
 const endless = computed(() => count.value > 1)

@@ -7,19 +7,33 @@ import {
   type PublicProduct,
 } from '@/api/catalog'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
-import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
-import BaseImage from '@/components/base/BaseImage.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
-import { formatPrice } from '@/utils/price'
+import ProductCategorySection from '@/components/products/ProductCategorySection.vue'
 
-// BARE BONES (#23): shows everything the team enters in /admin/produkte, to check the data flow.
-// The final design (one slider per category) replaces the card grids later.
+// Product page (#23): one section per category, each with a slider of its products.
+// Everything comes from /admin/produkte; only the area intros below are fixed texts.
 
-/** Order of the main areas on the site; other categories follow by name */
-const AREA_ORDER = ['Print', 'Bite', 'Handwerk']
+/** Eyebrow and intro of the main areas, in the order they appear; other categories follow by name.
+ *  PLACEHOLDER copy, to be confirmed by the team. */
+const AREAS: { name: string; eyebrow: string; intro: string }[] = [
+  {
+    name: 'Print',
+    eyebrow: '3D-Druck',
+    intro: 'Entworfen und gedruckt bei uns in der Schule, zum Beispiel unsere Schlüsselanhänger.',
+  },
+  {
+    name: 'Bite',
+    eyebrow: 'Selbst gebacken',
+    intro: 'Frisch gebacken am Verkaufstag, zum Beispiel unsere Pizzaschnecken.',
+  },
+  {
+    name: 'Handwerk',
+    eyebrow: 'Handgemacht',
+    intro: 'Von Hand gefertigt, unter anderem in Zusammenarbeit mit der BBS II.',
+  },
+]
 
 const categories = ref<PublicCategory[]>([])
 const products = ref<PublicProduct[]>([])
@@ -28,19 +42,17 @@ const loadError = ref('')
 
 const orderedCategories = computed(() => {
   const rank = (category: PublicCategory) => {
-    const index = AREA_ORDER.indexOf(category.name)
-    return index === -1 ? AREA_ORDER.length : index
+    const index = AREAS.findIndex((area) => area.name === category.name)
+    return index === -1 ? AREAS.length : index
   }
-  // Array.sort is stable, so categories outside AREA_ORDER keep the API's name order
+  // Array.sort is stable, so categories outside AREAS keep the API's name order
   return [...categories.value].sort((a, b) => rank(a) - rank(b))
 })
 
+const areaOf = (category: PublicCategory) => AREAS.find((area) => area.name === category.name)
+
 const productsOf = (category: PublicCategory) =>
   products.value.filter((product) => product.categoryId === category.id)
-
-/** The main image, else the first one */
-const mainImage = (product: PublicProduct) =>
-  product.images.find((image) => image.isPrimary) ?? product.images[0] ?? null
 
 async function load() {
   loading.value = true
@@ -70,7 +82,7 @@ onMounted(load)
       </BaseHeading>
     </BaseSection>
 
-    <BaseSection tone="light">
+    <BaseSection v-if="loading || loadError || orderedCategories.length === 0" tone="light">
       <p v-if="loading" role="status">Lade Produkte …</p>
 
       <div v-else-if="loadError" class="products__error">
@@ -78,71 +90,30 @@ onMounted(load)
         <BaseButton variant="secondary" size="sm" @click="load">Erneut versuchen</BaseButton>
       </div>
 
-      <BaseNotice v-else-if="orderedCategories.length === 0">
-        Hier erscheinen bald unsere Produkte.
-      </BaseNotice>
-
-      <div v-else class="products">
-        <section
-          v-for="category in orderedCategories"
-          :key="category.id"
-          class="products__category"
-          :aria-labelledby="`kategorie-${category.id}`"
-        >
-          <h2 :id="`kategorie-${category.id}`" class="products__title">{{ category.name }}</h2>
-
-          <BaseCardGrid v-if="productsOf(category).length > 0" as="ul" :columns="3">
-            <li v-for="product in productsOf(category)" :key="product.id">
-              <BaseCard :title="product.name" :level="3">
-                <template #media>
-                  <BaseImage
-                    :src="mainImage(product)?.url"
-                    :alt="mainImage(product)?.description ?? ''"
-                    ratio="1 / 1"
-                    frame="plain"
-                  />
-                </template>
-                <p v-if="product.description" class="products__description">{{ product.description }}</p>
-                <p v-if="product.price !== null" class="products__price">{{ formatPrice(product.price) }}</p>
-              </BaseCard>
-            </li>
-          </BaseCardGrid>
-
-          <p v-else>Hier kommen bald Produkte dazu.</p>
-        </section>
-      </div>
+      <BaseNotice v-else>Hier erscheinen bald unsere Produkte.</BaseNotice>
     </BaseSection>
+
+    <!-- Sections alternate light and cream (the header is cream) and the slider changes sides -->
+    <template v-else>
+      <ProductCategorySection
+        v-for="(category, index) in orderedCategories"
+        :key="category.id"
+        :name="category.name"
+        :products="productsOf(category)"
+        :eyebrow="areaOf(category)?.eyebrow"
+        :intro="areaOf(category)?.intro"
+        :tone="index % 2 === 0 ? 'light' : 'cream'"
+        :reverse="index % 2 === 1"
+      />
+    </template>
   </main>
 </template>
 
 <style scoped>
-.products,
-.products__category,
 .products__error {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-}
-
-.products {
-  gap: var(--space-xl);
-}
-
-.products__error {
   align-items: flex-start;
-}
-
-.products__title {
-  font-size: var(--text-xl);
-}
-
-/* Keeps the team's line breaks from the admin textarea */
-.products__description {
-  white-space: pre-line;
-}
-
-.products__price {
-  margin-top: var(--space-xs);
-  font-weight: var(--weight-bold);
+  gap: var(--space-md);
 }
 </style>

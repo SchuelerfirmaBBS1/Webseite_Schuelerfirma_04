@@ -30,9 +30,9 @@ function toggleLanguage() {
           {{ t('navigation.home') }}
         </RouterLink>
 
-        <a href="/#produkte" class="nav-link">
+        <RouterLink to="/produkte" class="nav-link">
           {{ t('navigation.products') }}
-        </a>
+        </RouterLink>
 
         <RouterLink to="/termine" class="nav-link">
           {{ t('navigation.dates') }}
