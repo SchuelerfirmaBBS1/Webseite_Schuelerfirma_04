@@ -92,9 +92,19 @@ erDiagram
         string Status
     }
 
+    CONTACT_REQUEST_EMAILS {
+        int ContactRequestId PK, FK
+        string Status
+        int AttemptCount
+        datetime NextAttemptAt
+        datetime? SentAt
+        datetime? FailedAt
+        string? LastError
+    }
+
     APPLICATION_SETTINGS {
         int ApplicationSettingsId PK
-        string ContactEmail
+        string? ContactEmail
     }
 
     CATEGORIES ||--o{ PRODUCTS : contains
@@ -103,6 +113,7 @@ erDiagram
     EVENTS ||--o{ EVENT_IMAGES : has
     EVENT_IMAGES |o--|| IMAGES : assigns
     IMAGES ||--|| IMAGE_CONTENTS : stores
+    CONTACT_REQUESTS ||--o| CONTACT_REQUEST_EMAILS : notifies
 
     ROLES ||--o{ USERS : assigned_to
     USERS ||--o{ USER_SESSIONS : has
