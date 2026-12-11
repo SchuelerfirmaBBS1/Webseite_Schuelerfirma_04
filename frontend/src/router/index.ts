@@ -27,6 +27,11 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
+      path: '/produkte',
+      name: 'produkte',
+      component: () => import('../views/ProductPageView.vue'),
+    },
+    {
       path: '/admin/login',
       name: 'admin-login',
       // Admin pages are lazy-loaded, so public visitors never download them

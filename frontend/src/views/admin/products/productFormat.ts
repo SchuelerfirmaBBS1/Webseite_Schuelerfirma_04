@@ -1,11 +1,6 @@
 import type { AdminProduct } from '@/api/products'
 
-const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
-
-/** 3.5 -> "3,50 €" */
-export function formatPrice(price: number): string {
-  return euro.format(price)
-}
+export { formatPrice } from '@/utils/price'
 
 /**
  * Reads a price typed in German or English notation ("3,50", "3.50", "3,50 €").
