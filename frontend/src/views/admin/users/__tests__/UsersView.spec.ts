@@ -125,7 +125,8 @@ describe('UsersView', () => {
     const modal = wrapper.getComponent(UserCreateModal)
 
     const [username, email] = modal.findAll('input')
-    await username!.setValue('max')
+    // Capitals are allowed in the field; the request always carries the lower-case name
+    await username!.setValue('Max')
     await email!.setValue('max@example.org')
     await modal.get('form').trigger('submit')
     await flushPromises()

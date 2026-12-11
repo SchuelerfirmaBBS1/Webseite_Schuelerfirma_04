@@ -2,6 +2,7 @@
 // Needs the permission users.manage. 401/403 throw SessionExpiredError/ForbiddenError (handled by useAdminErrors).
 
 import { apiFetch, assertAuthorized, readProblem } from './http'
+import { normalizeUsername } from './auth'
 
 /** A user as the admin area sees it (UserResponse). Times are ISO strings in UTC. */
 export interface AdminUser {
@@ -115,7 +116,10 @@ export async function listRoles(): Promise<Role[]> {
 
 /** Creates a user with a temporary password that is returned only this once. */
 export async function createUser(request: CreateUserRequest): Promise<MutationResult<CreatedUser>> {
-  const response = await apiFetch('/api/admin/users', { method: 'POST', json: request })
+  const response = await apiFetch('/api/admin/users', {
+    method: 'POST',
+    json: { ...request, username: normalizeUsername(request.username) },
+  })
   return mutation(response, 'Creating the user')
 }
 
