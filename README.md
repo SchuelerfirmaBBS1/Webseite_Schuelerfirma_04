@@ -74,7 +74,7 @@ Auf dem Server kommt der Connection-String aus der Umgebungsvariable `Connection
 
 ### Tests
 
-`dotnet test` startet für die Repository-Tests gegen MySQL einen eigenen, kurzlebigen MySQL-Container (Testcontainers). Dafür muss Docker oder Podman laufen; die Datenbank aus der `compose.yaml` wird nicht angefasst. Die übrigen Integrationstests laufen immer im Arbeitsspeicher, auch wenn ein Connection-String gesetzt ist. Mit rootless Podman:
+`dotnet test` startet für die Repository-Tests gegen MySQL einen eigenen, kurzlebigen MySQL-Container und für die Tests des SMTP-Versands (`SmtpEmailSenderTests`) zwei Mailpit-Container als Test-Mailserver, einen offenen und einen mit STARTTLS und Anmeldung (Testcontainers). Dafür muss Docker oder Podman laufen; die Datenbank aus der `compose.yaml` wird nicht angefasst. Die übrigen Integrationstests laufen immer im Arbeitsspeicher, auch wenn ein Connection-String gesetzt ist. Mit rootless Podman:
 
 ```bash
 systemctl --user enable --now podman.socket
@@ -115,6 +115,8 @@ Ablauf:
 Antwortet ein schreibender Endpunkt mit `400` „Sicherheitstoken fehlt oder ist ungültig“, Schritt 2 wiederholen. Nach fünf Login-Versuchen pro Minute antwortet die API mit `429`.
 
 Ausführliche Anleitung mit Testfällen und Fehlersuche: [documentation/API-Testoberflaeche.md](documentation/API-Testoberflaeche.md).
+
+Den Mailversand der Kontaktanfragen mit einem lokalen Test-Mailserver (Mailpit) testen: [documentation/Mailversand-testen.md](documentation/Mailversand-testen.md).
 
 ### Konfiguration
 

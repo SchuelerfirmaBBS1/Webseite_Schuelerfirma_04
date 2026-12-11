@@ -57,7 +57,7 @@ dotnet ef migrations add <Name> --project src/Schuelerfirma.Api --output-dir Inf
 dotnet ef database update --project src/Schuelerfirma.Api
 ```
 
-`dotnet ef` liest den Connection-String aus `ConnectionStrings:Default` (user-secrets/Umgebungsvariable); `migrations add` braucht keine Datenbank. Lokale MySQL über `compose.yaml` im Repo-Root. Die MySQL-Contract-Tests starten einen eigenen Container (Testcontainers) und brauchen Docker oder Podman (Podman-Einrichtung im README unter „Tests“).
+`dotnet ef` liest den Connection-String aus `ConnectionStrings:Default` (user-secrets/Umgebungsvariable); `migrations add` braucht keine Datenbank. Lokale MySQL über `compose.yaml` im Repo-Root. Die MySQL-Contract-Tests und die SMTP-Tests (`SmtpEmailSenderTests`, Mailpit) starten eigene Container (Testcontainers) und brauchen Docker oder Podman (Podman-Einrichtung im README unter „Tests“).
 
 ## Konventionen
 
