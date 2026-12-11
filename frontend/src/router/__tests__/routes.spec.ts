@@ -28,6 +28,15 @@ describe('router', () => {
     expect(router.hasRoute('styleguide')).toBe(true)
   })
 
+  it('serves the legal pages publicly, outside the admin shell', () => {
+    for (const name of ['impressum', 'datenschutz']) {
+      const route = router.resolve(`/${name}`)
+      expect(route.name).toBe(name)
+      expect(route.meta.requiresAuth).toBeUndefined()
+      expect(route.meta.adminShell).toBeUndefined()
+    }
+  })
+
   it('keeps the admin area behind requiresAuth', () => {
     // resolve() merges the meta of parent routes, as the guard sees it
     for (const path of ['/admin', '/admin/passwort-aendern']) {
