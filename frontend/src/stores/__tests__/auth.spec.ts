@@ -60,6 +60,16 @@ describe('auth store', () => {
     expect(new Headers(loginInit.headers).get('X-XSRF-TOKEN')).toBe('test-token')
   })
 
+  it('sends the username in lower case, the password unchanged', async () => {
+    const fetchMock = mockFetch(noContent(), noContent(), Response.json(me))
+    const store = useAuthStore()
+
+    await store.login({ username: ' ADMIN ', password: 'Secret' })
+
+    const body = JSON.parse((fetchMock.mock.calls[1]![1] as RequestInit).body as string)
+    expect(body).toEqual({ username: 'admin', password: 'Secret' })
+  })
+
   it('reports rejected credentials and stays logged out', async () => {
     const fetchMock = mockFetch(noContent(), new Response(null, { status: 401 }))
     const store = useAuthStore()

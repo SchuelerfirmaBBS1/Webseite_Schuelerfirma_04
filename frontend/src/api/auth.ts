@@ -41,6 +41,14 @@ export type ChangePasswordResult =
   | { ok: false; reason: 'session-ended'; locked: boolean }
   | RateLimited
 
+/**
+ * Usernames are stored in lower case (backend rule: a-z 0-9 . _ -), so users may type them in any case.
+ * Every request that sends a username goes through this.
+ */
+export function normalizeUsername(username: string): string {
+  return username.trim().toLowerCase()
+}
+
 /** Error messages of one field; ModelState keys may come PascalCase or camelCase. */
 function fieldErrors(errors: Record<string, string[]> | undefined, field: string): string[] {
   if (!errors) {
@@ -56,7 +64,10 @@ function fieldErrors(errors: Record<string, string[]> | undefined, field: string
  */
 export async function login(request: LoginRequest): Promise<LoginResult> {
   await refreshCsrfToken()
-  const response = await apiFetch('/api/auth/login', { method: 'POST', json: request })
+  const response = await apiFetch('/api/auth/login', {
+    method: 'POST',
+    json: { ...request, username: normalizeUsername(request.username) },
+  })
 
   if (response.ok) {
     return { ok: true }

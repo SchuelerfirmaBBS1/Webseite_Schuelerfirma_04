@@ -27,6 +27,11 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
+      path: '/ueber-uns',
+      name: 'ueber-uns',
+      component: () => import('../views/AboutView.vue'),
+    },
+    {
       path: '/produkte',
       name: 'produkte',
       component: () => import('../views/ProductPageView.vue'),

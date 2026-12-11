@@ -28,6 +28,13 @@ describe('router', () => {
     expect(router.hasRoute('styleguide')).toBe(true)
   })
 
+  it('serves the about page at /ueber-uns, outside the admin shell', () => {
+    const route = router.resolve('/ueber-uns')
+    expect(route.name).toBe('ueber-uns')
+    expect(route.meta.requiresAuth).toBeUndefined()
+    expect(route.meta.adminShell).toBeUndefined()
+  })
+
   it('serves the product page publicly', () => {
     const route = router.resolve('/produkte')
     expect(route.name).toBe('produkte')
