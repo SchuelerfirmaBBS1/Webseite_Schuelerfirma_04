@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Schuelerfirma.Api.Application.Products;
+using Schuelerfirma.Api.Contracts.Images;
 using Schuelerfirma.Api.Contracts.Products;
 
 namespace Schuelerfirma.Api.Controllers;
@@ -11,13 +12,6 @@ namespace Schuelerfirma.Api.Controllers;
 [Route("api/public/products")]
 public class PublicProductsController(ProductCatalogService catalog, ProductImageService productImages) : PublicApiController
 {
-    /// <summary>
-    /// Browsers and caches may keep an image for one day. An image id never gets another file, so a longer time would
-    /// be possible, but then hiding a product or deleting an image (e.g. a photo showing a person who asks for its
-    /// removal) would not reach visitors who already loaded it.
-    /// </summary>
-    public const string ImageCacheControl = "public, max-age=86400";
-
     /// <summary>Returns the visible products, optionally of one category, ordered by name.</summary>
     /// <param name="categoryId">Only products of this category.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -40,7 +34,7 @@ public class PublicProductsController(ProductCatalogService catalog, ProductImag
     /// <param name="productId">The product.</param>
     /// <param name="imageId">The image of that product.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">The image; cacheable for a year.</response>
+    /// <response code="200">The image; cacheable for one day (<see cref="ImageCaching.PublicCacheControl"/>).</response>
     /// <response code="404">Unknown, an image of another product, or visitors may not see the product (same answer).</response>
     [HttpGet("{productId:int}/images/{imageId:int}/file")]
     [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp")]
@@ -53,7 +47,7 @@ public class PublicProductsController(ProductCatalogService catalog, ProductImag
             return NotFound();
         }
 
-        Response.Headers.CacheControl = ImageCacheControl;
+        Response.Headers.CacheControl = ImageCaching.PublicCacheControl;
         return File(file.Data, file.ContentType);
     }
 }

@@ -49,6 +49,72 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("Categories", (string)null);
                 });
 
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.Event", b =>
+                {
+                    b.Property<int>("EventId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("EventId"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("EndTime")
+                        .HasPrecision(0)
+                        .HasColumnType("time(0)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasPrecision(0)
+                        .HasColumnType("time(0)");
+
+                    b.HasKey("EventId");
+
+                    b.HasIndex("StartDate", "StartTime")
+                        .HasDatabaseName("IX_Events_StartDate_StartTime");
+
+                    b.ToTable("Events", (string)null);
+                });
+
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.EventImage", b =>
+                {
+                    b.Property<int>("ImageId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("ImageId");
+
+                    b.HasIndex("EventId")
+                        .HasDatabaseName("IX_EventImages_EventId");
+
+                    b.ToTable("EventImages", (string)null);
+                });
+
             modelBuilder.Entity("Schuelerfirma.Api.Domain.Image", b =>
                 {
                     b.Property<int>("ImageId")
@@ -285,6 +351,25 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("UserSessions", (string)null);
                 });
 
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.EventImage", b =>
+                {
+                    b.HasOne("Schuelerfirma.Api.Domain.Event", "Event")
+                        .WithMany("Images")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Schuelerfirma.Api.Domain.Image", "Image")
+                        .WithOne()
+                        .HasForeignKey("Schuelerfirma.Api.Domain.EventImage", "ImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+
+                    b.Navigation("Image");
+                });
+
             modelBuilder.Entity("Schuelerfirma.Api.Domain.ImageContent", b =>
                 {
                     b.HasOne("Schuelerfirma.Api.Domain.Image", null)
@@ -349,6 +434,11 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Schuelerfirma.Api.Domain.Category", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Schuelerfirma.Api.Domain.Event", b =>
+                {
+                    b.Navigation("Images");
                 });
 
             modelBuilder.Entity("Schuelerfirma.Api.Domain.Product", b =>

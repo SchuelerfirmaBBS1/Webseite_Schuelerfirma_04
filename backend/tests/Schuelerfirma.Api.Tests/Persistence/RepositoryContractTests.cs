@@ -12,7 +12,9 @@ public sealed record Repositories(
     ICategoryRepository Categories,
     IProductRepository Products,
     IImageRepository Images,
-    IProductImageRepository ProductImages);
+    IProductImageRepository ProductImages,
+    IEventRepository Events,
+    IEventImageRepository EventImages);
 
 /// <summary>
 /// Base class of all repository contract tests. Every storage implementation (in-memory now, EF Core / MySQL
@@ -95,6 +97,44 @@ public abstract class RepositoryContractTests
         added.SortOrder = sortOrder;
         added.IsPrimary = isPrimary;
         Assert.True(await repos.ProductImages.UpdateAsync(added));
+        return added;
+    }
+
+    /// <summary>Stores an event (Berlin local dates and times) and returns it with its id set.</summary>
+    protected static async Task<Event> AddEventAsync(
+        Repositories repos,
+        string startDate,
+        string? startTime = null,
+        string? endDate = null,
+        string? endTime = null,
+        string name = "Weihnachtsbasar")
+    {
+        var @event = new Event
+        {
+            Name = name,
+            Description = "Selbstgemachtes aus der Schülerfirma",
+            Location = "Aula",
+            StartDate = DateOnly.Parse(startDate, System.Globalization.CultureInfo.InvariantCulture),
+            StartTime = startTime is null ? null : TimeOnly.Parse(startTime, System.Globalization.CultureInfo.InvariantCulture),
+            EndDate = endDate is null ? null : DateOnly.Parse(endDate, System.Globalization.CultureInfo.InvariantCulture),
+            EndTime = endTime is null ? null : TimeOnly.Parse(endTime, System.Globalization.CultureInfo.InvariantCulture),
+        };
+        await repos.Events.AddAsync(@event);
+        return @event;
+    }
+
+    /// <summary>
+    /// Stores a new image of <paramref name="eventId"/> and then gives it <paramref name="sortOrder"/> and
+    /// <paramref name="isPrimary"/>, like <see cref="AddImageAsync"/> for products.
+    /// </summary>
+    protected static async Task<EventImage> AddEventImageAsync(
+        Repositories repos, int eventId, int sortOrder, bool isPrimary = false, byte[]? data = null)
+    {
+        data ??= ImageData;
+        var added = (await repos.EventImages.AddAsync(eventId, [new NewImage(NewImage(sortOrder, data.Length), data)])).Single();
+        added.SortOrder = sortOrder;
+        added.IsPrimary = isPrimary;
+        Assert.True(await repos.EventImages.UpdateAsync(added));
         return added;
     }
 

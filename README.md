@@ -169,7 +169,7 @@ Die API ist in drei Bereiche geteilt:
 "Authorization": {
   "RolePermissions": {
     "Admin": [ "*" ],
-    "User": [ "events.create", "events.update", "images.upload", "products.read", "products.toggle-price-visibility" ]
+    "User": [ "events.create", "events.update", "images.upload", "images.update", "images.delete", "products.read", "products.toggle-price-visibility" ]
   }
 }
 ```
@@ -221,9 +221,51 @@ Besucher sehen die Produkte ohne Anmeldung (Produktseite #23). Das Team pflegt P
 - Bild ändern: `{ "description": "...", "sortOrder": 0, "isPrimary": true }` (alle Felder werden ersetzt; Beschreibung max. 500 Zeichen, reiner Text; Reihenfolge 0 bis 1.000.000). Wird ein Bild Hauptbild, verlieren die anderen Bilder des Produkts das Kennzeichen; es gibt höchstens eins. Ein Produkt kann auch kein Hauptbild haben (Hauptbild gelöscht oder mit `"isPrimary": false` abgewählt); das Frontend zeigt dann das erste Bild der Reihenfolge.
 - Löschen eines Produkts löscht auch seine Bilder samt Bilddaten. Jede Änderung wird mit dem handelnden Benutzer geloggt.
 
+### Termine
+
+Besucher sehen alle Termine ohne Anmeldung, das Team pflegt sie im Verwaltungsbereich (#14). Jeder Termin ist sofort öffentlich; es gibt keinen Schalter zum Ausblenden und deshalb auch keine eigene Admin-Liste.
+
+**Datum und Uhrzeit** sind **Berliner Ortszeit** als Datum plus optionale Uhrzeit, nicht UTC (bewusste Ausnahme von der UTC-Regel, passend zum Frontend-Typ `frontend/src/types/event.ts`). JSON-Format: Datum `"2026-12-05"`, Uhrzeit `"18:00"` (genau Stunden und Minuten; andere Formate → `400`). Die deutsche Darstellung macht das Frontend.
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `name`, `location` | ja | je max. 200 Zeichen, reiner Text |
+| `description` | nein | max. 4000 Zeichen, reiner Text |
+| `startDate` | ja | erster Tag |
+| `startTime` | nein | ohne = ganztägig |
+| `endDate` | nein | letzter Tag; ohne = endet am Starttag |
+| `endTime` | nein | nur zusammen mit `startTime`; ohne `endDate` am Starttag |
+
+- Das Ende darf nicht vor dem Beginn liegen; ein Ende genau zur Startzeit ist erlaubt. Fehler → `400` mit Meldung am Feld (`EndDate` bzw. `EndTime`).
+- **Kommend oder vergangen:** Ein Termin endet an `endDate` (sonst `startDate`) um `endTime`, ohne `endTime` um Mitternacht nach diesem Tag. Laufende Termine zählen als kommend. „Jetzt“ ist die Zeit des Servers, umgerechnet nach Europe/Berlin (Sommer-/Winterzeit inklusive).
+- **Sortierung:** kommende aufsteigend nach `startDate`, dann `startTime`; ganztägige Termine stehen am selben Tag vor denen mit Uhrzeit. Vergangene genau umgekehrt (neueste zuerst).
+
+**Öffentlich** (anonym):
+
+- `GET /api/public/events?mode=upcoming|past` (ohne `mode`: `upcoming`; andere Werte → `400`) → **alle** passenden Termine, keine Seitenaufteilung: `id`, `name`, `description`, `location`, `startDate`, `startTime`, `endDate`, `endTime`, `images` (`url`, `description`, `isPrimary`, sortiert).
+- `GET /api/public/events/{id}` → derselbe Termin mit allen Bildern; unbekannt → `404`.
+- `GET /api/public/events/{id}/images/{imageId}/file` → die Bilddatei, gecacht wie die Produktbilder (ein Tag); unbekannt oder Bild eines anderen Termins → `404`.
+
+**Verwaltung:**
+
+| Endpunkt | Berechtigung |
+|---|---|
+| `GET /api/admin/events/{id}` (Termin mit `imageId`, `fileName` usw. der Bilder, fürs Bearbeiten) | `events.update` |
+| `POST /api/admin/events` → `201` | `events.create` |
+| `PUT /api/admin/events/{id}` (ersetzt alle Felder, Bilder bleiben) → `200` mit dem geänderten Termin | `events.update` |
+| `DELETE /api/admin/events/{id}` (löscht auch die Bilder samt Daten) → `204` | `events.delete` |
+| `POST /api/admin/events/{id}/images` (Upload, siehe „Bilder“) → `201` | `images.upload` |
+| `PUT /api/admin/events/{id}/images/{imageId}` → `200` | `images.update` |
+| `DELETE /api/admin/events/{id}/images/{imageId}` → `204` | `images.delete` |
+
+- Termin anlegen: `{ "name": "Weihnachtsbasar", "description": "...", "location": "Aula", "startDate": "2026-12-05", "startTime": "18:00", "endTime": "21:00" }`.
+- Die Rolle User darf Termine anlegen und ändern sowie Terminbilder hochladen, ändern und löschen, aber keine Termine löschen.
+- Die `url` der Bilder zeigt auch im Verwaltungsbereich auf die öffentliche Bilddatei, weil jeder Termin öffentlich ist. Bild ändern wie bei den Produkten (`description`, `sortOrder`, `isPrimary`).
+- Jede Änderung wird mit dem handelnden Benutzer geloggt.
+
 ### Bilder
 
-Bilder werden hochgeladen, geprüft, umgewandelt und **in der Datenbank** gespeichert, nie im Dateisystem. Es gibt **ein Bildmodell** (`Image`) für alle Besitzer. Ein Bild kennt seinen Besitzer nicht; Produkte verweisen über `ProductImages` (mit Reihenfolge und Hauptbild) auf ihre Bilder, Termine bekommen mit #14 ihre eigene Zuordnung. Wird der Besitzer gelöscht, verschwinden seine Bilder samt Daten. Umgesetzt sind bisher die Produktbilder; Terminbilder nutzen Modell, Speicher und Verarbeitung mit.
+Bilder werden hochgeladen, geprüft, umgewandelt und **in der Datenbank** gespeichert, nie im Dateisystem. Es gibt **ein Bildmodell** (`Image`) für alle Besitzer. Ein Bild kennt seinen Besitzer nicht; Produkte verweisen über `ProductImages`, Termine über `EventImages` (jeweils mit Reihenfolge und Hauptbild) auf ihre Bilder. Wird der Besitzer gelöscht, verschwinden seine Bilder samt Daten. Für Produkt- und Terminbilder gelten dieselben Regeln (Prüfung, Umwandlung, Grenzen, Cache-Dauer); die Stellen unten, die „Produkt“ nennen, gelten für Termine genauso.
 
 - **Upload:** `multipart/form-data` mit einer oder mehreren Dateien im Feld `files` (in der Swagger UI direkt auswählbar). Neue Bilder kommen ans Ende der Reihenfolge; hat das Produkt noch kein Hauptbild, wird das erste neue Bild Hauptbild. Alle Dateien eines Uploads werden in einer Transaktion gespeichert: entweder alle oder keine. Gleichzeitige Uploads zum selben Produkt und das Löschen des Produkts laufen nacheinander (die Produktzeile wird gesperrt), sodass keine doppelten Positionen und keine Bilder ohne Besitzer entstehen. Antwort `201` mit den neuen Bildern (`imageId`, `fileName`, `description`, `contentType`, `length`, `sortOrder`, `isPrimary`, `url`).
 - **Prüfung:** Erlaubt sind nur JPEG, PNG und WebP, erkannt am **Dateiinhalt**, nicht an Endung oder `Content-Type`. SVG wird nie angenommen: Die Bilder kommen von derselben Domain wie der Verwaltungsbereich, ein Skript im SVG liefe mit der Session des Betrachters. Ist eine Datei ungültig, wird keine gespeichert (`400`, Meldung am Feld `files` mit dem Dateinamen).
