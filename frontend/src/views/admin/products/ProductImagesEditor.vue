@@ -19,13 +19,17 @@ import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
 /**
- * Images of one product: upload, description (alt text and caption on the website), order,
- * main image and delete. Every change is saved at once; the product form is not involved.
+ * Images of one product: upload, description (alt text on the website), order, main image and
+ * delete. Upload, order, main image and delete are saved at once (each has its own endpoint).
+ * Descriptions are form fields: the product modal saves the changed ones with its own
+ * "Speichern" via `saveDescriptions()`, and closing the modal without saving discards them.
  */
 const props = defineProps<{
   productId: number
   productName: string
   images: ProductImage[]
+  /** Id of the product form, so Enter in a description field submits it like the other fields */
+  formId?: string
 }>()
 const emit = defineEmits<{
   /** The images changed; the parent replaces its copy */
@@ -36,7 +40,7 @@ const { messageFor } = useAdminErrors()
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 
 const list = ref<ProductImage[]>([])
-/** Typed descriptions per image id, saved with the button next to the field */
+/** Typed descriptions per image id, saved by the product modal's "Speichern" */
 const drafts = ref<Record<number, string>>({})
 const busy = ref(false)
 const uploading = ref(false)
@@ -48,7 +52,10 @@ watch(
   () => props.images,
   (images) => {
     list.value = [...images].sort((a, b) => a.sortOrder - b.sortOrder)
-    drafts.value = Object.fromEntries(list.value.map((image) => [image.imageId, image.description ?? '']))
+    // Keep what was typed: the list is replaced after every immediate change (upload, order, ...)
+    drafts.value = Object.fromEntries(
+      list.value.map((image) => [image.imageId, drafts.value[image.imageId] ?? image.description ?? '']),
+    )
   },
   { immediate: true },
 )
@@ -98,17 +105,31 @@ async function save(image: ProductImage, changes: Partial<Pick<ProductImage, 'de
   return false
 }
 
-const isDirty = (image: ProductImage) => (drafts.value[image.imageId] ?? '').trim() !== (image.description ?? '')
+const draftOf = (image: ProductImage) => (drafts.value[image.imageId] ?? '').trim()
+const isDirty = (image: ProductImage) => draftOf(image) !== (image.description ?? '')
 
-function saveDescription(image: ProductImage) {
-  return run(async () => {
-    const text = (drafts.value[image.imageId] ?? '').trim()
-    if (await save(image, { description: text === '' ? null : text })) {
-      notice.value = 'Beschreibung gespeichert.'
+/**
+ * Saves every changed description (called by the product modal's "Speichern").
+ * Returns false if one failed; the error is shown here and the remaining ones are not sent.
+ */
+async function saveDescriptions(): Promise<boolean> {
+  const changed = list.value.filter(isDirty)
+  if (changed.length === 0) return true
+  let ok = true
+  await run(async () => {
+    for (const image of changed) {
+      const text = draftOf(image)
+      if (!(await save(image, { description: text === '' ? null : text }))) {
+        ok = false
+        break
+      }
     }
     publish()
-  }, 'Speichern zurzeit nicht möglich.')
+  }, 'Die Bildbeschreibungen konnten nicht gespeichert werden.')
+  return ok && error.value === ''
 }
+
+defineExpose({ saveDescriptions })
 
 function makePrimary(image: ProductImage) {
   return run(async () => {
@@ -210,6 +231,7 @@ async function upload(event: Event) {
     <p class="images__hint">
       JPEG, PNG oder WebP, bis zu {{ MAX_FILES_PER_UPLOAD }} auf einmal. Das Hauptbild erscheint auf der
       Webseite. Die Beschreibung lesen Screenreader vor, sie sollte also sagen, was zu sehen ist.
+      Hochladen, Reihenfolge, Hauptbild und Löschen gelten sofort, Beschreibungen erst mit „Speichern“.
     </p>
 
     <BaseNotice v-if="error" tone="error">{{ error }}</BaseNotice>
@@ -225,14 +247,14 @@ async function upload(event: Event) {
         </div>
 
         <div class="images__body">
-          <form class="images__description" @submit.prevent="saveDescription(image)">
-            <BaseField label="Bildbeschreibung">
-              <BaseInput v-model="drafts[image.imageId]" :maxlength="IMAGE_DESCRIPTION_MAX" autocomplete="off" />
-            </BaseField>
-            <BaseButton v-if="isDirty(image)" type="submit" variant="secondary" size="sm" :disabled="busy">
-              Beschreibung speichern
-            </BaseButton>
-          </form>
+          <BaseField label="Bildbeschreibung">
+            <BaseInput
+              v-model="drafts[image.imageId]"
+              :maxlength="IMAGE_DESCRIPTION_MAX"
+              :form="formId"
+              autocomplete="off"
+            />
+          </BaseField>
 
           <div v-if="confirmingDelete === image.imageId" class="images__confirm">
             <p>Dieses Bild wird endgültig gelöscht.</p>
@@ -346,7 +368,6 @@ async function upload(event: Event) {
 }
 
 .images__body,
-.images__description,
 .images__confirm {
   display: flex;
   flex-direction: column;
@@ -354,12 +375,9 @@ async function upload(event: Event) {
   gap: var(--space-xs);
 }
 
-.images__description {
+/* The description field uses the full width; the action buttons keep their own */
+.images__body > :deep(.base-field) {
   align-self: stretch;
-}
-
-.images__description :deep(.base-field) {
-  width: 100%;
 }
 
 .images__confirm {

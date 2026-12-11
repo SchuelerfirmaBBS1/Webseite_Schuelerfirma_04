@@ -220,4 +220,58 @@ describe('ProductsView', () => {
     expect(editor.text()).toContain('1 Bild hochgeladen.')
     wrapper.unmount()
   })
+
+  it('saves changed image descriptions with the product, not with a button of their own', async () => {
+    const updatedImage = image({ description: 'Anhänger mit LG' })
+    const fetchMock = mockApi({
+      'PUT /api/admin/products/1': () => json(product({})),
+      'PUT /api/admin/products/1/images/10': () => json(updatedImage),
+    })
+    const wrapper = await mountView()
+
+    await wrapper.findAll('button').find((b) => b.text().startsWith('Bearbeiten'))!.trigger('click')
+    const modal = wrapper.getComponent(ProductEditModal)
+    const editor = modal.getComponent(ProductImagesEditor)
+    expect(editor.text()).not.toContain('Beschreibung speichern')
+    await editor.get('input:not([type="file"])').setValue('  Anhänger mit LG ')
+    await modal.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(callsTo(fetchMock, 'PUT', '/api/admin/products/1')).toHaveLength(1)
+    const [call] = callsTo(fetchMock, 'PUT', '/api/admin/products/1/images/10')
+    expect(JSON.parse(call![1]!.body as string)).toEqual({
+      description: 'Anhänger mit LG',
+      sortOrder: 0,
+      isPrimary: true,
+    })
+    expect(modal.get('dialog').attributes('open')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('keeps the modal open when a description fails, and forgets unsaved ones after Abbrechen', async () => {
+    const fetchMock = mockApi({
+      'PUT /api/admin/products/1': () => json(product({})),
+      'PUT /api/admin/products/1/images/10': () =>
+        json({ title: 'Ungültig', errors: { Description: ['Zu lang.'] } }, 400),
+    })
+    const wrapper = await mountView()
+    const openModal = () => wrapper.findAll('button').find((b) => b.text().startsWith('Bearbeiten'))!.trigger('click')
+
+    await openModal()
+    const modal = wrapper.getComponent(ProductEditModal)
+    await modal.get('.images input:not([type="file"])').setValue('Neu')
+    await modal.get('form').trigger('submit')
+    await flushPromises()
+    expect(callsTo(fetchMock, 'PUT', '/api/admin/products/1/images/10')).toHaveLength(1)
+    expect(modal.get('dialog').attributes('open')).toBeDefined()
+    expect(modal.text()).toContain('nicht alle Bildbeschreibungen')
+    expect(modal.text()).toContain('Zu lang.')
+
+    await modal.findAll('button').find((b) => b.text() === 'Abbrechen')!.trigger('click')
+    await openModal()
+    await flushPromises()
+    const field = modal.get('.images input:not([type="file"])').element as HTMLInputElement
+    expect(field.value).toBe('Grauer Anhänger mit Herz')
+    wrapper.unmount()
+  })
 })

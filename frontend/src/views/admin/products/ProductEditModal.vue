@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, useId, watch } from 'vue'
+import { computed, reactive, ref, useId, useTemplateRef, watch } from 'vue'
 import {
   createProduct,
   deleteProduct,
@@ -57,6 +57,9 @@ const formError = ref('')
 const savedNotice = ref('')
 const saving = ref(false)
 const confirmingDelete = ref(false)
+const imagesEditor = useTemplateRef<InstanceType<typeof ProductImagesEditor>>('imagesEditor')
+/** Changes on every open, so the images editor starts fresh and forgets unsaved descriptions */
+const session = ref(0)
 
 const categoryOptions = computed(() =>
   props.categories.map((category) => ({ value: String(category.categoryId), label: category.name })),
@@ -65,6 +68,7 @@ const hasPrice = computed(() => form.price.trim() !== '')
 
 watch(open, (isOpen) => {
   if (!isOpen) return
+  session.value++
   current.value = props.product
   fill(props.product)
   confirmingDelete.value = false
@@ -120,13 +124,17 @@ async function save() {
       : await createProduct(request)
     if (result.ok) {
       const created = current.value === null
-      current.value = result.value
+      // Changed image descriptions are part of this form; their errors show in the images section
+      const descriptionsSaved = created || ((await imagesEditor.value?.saveDescriptions()) ?? true)
+      current.value = { ...result.value, images: current.value?.images ?? result.value.images }
       fill(result.value)
       emit('changed')
       if (created) {
         savedNotice.value = 'Produkt angelegt. Jetzt kannst du Bilder hochladen.'
-      } else {
+      } else if (descriptionsSaved) {
         open.value = false
+      } else {
+        formError.value = 'Das Produkt ist gespeichert, aber nicht alle Bildbeschreibungen. Siehe Bilder.'
       }
     } else if (result.reason === 'invalid') {
       errors.categoryId = result.errors.categoryId?.join(' ') ?? ''
@@ -219,6 +227,9 @@ function imagesChanged(images: ProductImage[]) {
 
       <ProductImagesEditor
         v-if="current"
+        :key="session"
+        ref="imagesEditor"
+        :form-id="formId"
         :product-id="current.productId"
         :product-name="current.name"
         :images="current.images"
@@ -247,7 +258,7 @@ function imagesChanged(images: ProductImage[]) {
         Löschen
       </BaseButton>
       <BaseButton variant="secondary" :disabled="saving" @click="open = false">
-        {{ current && !product ? 'Fertig' : 'Abbrechen' }}
+        Abbrechen
       </BaseButton>
       <BaseButton type="submit" :form="formId" :loading="saving">
         {{ current ? 'Speichern' : 'Anlegen' }}
