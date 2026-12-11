@@ -1,3 +1,4 @@
+using System.Net.Security;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -13,6 +14,12 @@ namespace Schuelerfirma.Api.Infrastructure.Email;
 /// </summary>
 public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
 {
+    /// <summary>
+    /// Only for tests against a local test mail server with its own certificate. <c>null</c> (always in the
+    /// application) keeps MailKit's check against the trusted certificates of the system.
+    /// </summary>
+    internal RemoteCertificateValidationCallback? ServerCertificateValidation { get; init; }
+
     /// <inheritdoc />
     public async Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
     {
@@ -20,6 +27,11 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
         using var mime = CreateMessage(message, settings);
 
         using var client = new SmtpClient { Timeout = (int)settings.Timeout.TotalMilliseconds };
+        if (ServerCertificateValidation is not null)
+        {
+            client.ServerCertificateValidationCallback = ServerCertificateValidation;
+        }
+
         await client.ConnectAsync(settings.Host!, settings.Port, ToSocketOptions(settings.Security), cancellationToken);
         if (!string.IsNullOrEmpty(settings.Username))
         {
