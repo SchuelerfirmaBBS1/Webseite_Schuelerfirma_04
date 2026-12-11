@@ -20,6 +20,8 @@ export interface SliderImage {
  * Screen readers hear "Bild x von y".
  * Use frame organic/plain (offset and blob shadows would be clipped by the scroller).
  * Emits `change` with the index of the image in view, so text beside the slider can follow it.
+ * With `zoomable` every image is a button that emits `open` with its index (e.g. for a lightbox
+ * in a BaseModal); `start` picks the image shown first, `fit="contain"` shows whole photos.
  */
 const props = withDefaults(
   defineProps<{
@@ -29,18 +31,29 @@ const props = withDefaults(
     /** Same values as BaseImage ratio, e.g. '1 / 1', '4 / 3' */
     ratio?: string
     frame?: 'organic' | 'plain'
+    /** Same as BaseImage fit: cover crops to the ratio, contain shows the whole photo on cream */
+    fit?: 'cover' | 'contain'
+    /** Index of the image shown first */
+    start?: number
+    /** Images are buttons that emit `open` (enlarge) */
+    zoomable?: boolean
+    /** inside: on the image edges (compact, e.g. cards); outside: in their own columns beside the
+     *  image, so they cover nothing (where there is room, e.g. a modal) */
+    arrows?: 'inside' | 'outside'
   }>(),
-  { ratio: '4 / 3', frame: 'organic' },
+  { ratio: '4 / 3', frame: 'organic', fit: 'cover', start: 0, zoomable: false, arrows: 'inside' },
 )
 
 const emit = defineEmits<{
   /** Index of the image now in view (0 .. images.length - 1) */
   change: [index: number]
+  /** A zoomable image was clicked */
+  open: [index: number]
 }>()
 
 const track = ref<HTMLElement | null>(null)
 /** Index of the image shown (0 .. count - 1) */
-const current = ref(0)
+const current = ref(Math.min(Math.max(props.start, 0), Math.max(props.images.length - 1, 0)))
 watch(current, (index) => emit('change', index))
 
 const count = computed(() => props.images.length)
@@ -95,6 +108,7 @@ function go(step: number) {
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
+  if (current.value > 0) scrollToIndex(current.value, false)
   track.value?.addEventListener('scrollend', onSettled)
   // Keep the same image in view when the width changes (the scroll offset depends on it)
   if (typeof ResizeObserver !== 'undefined' && track.value) {
@@ -113,7 +127,10 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="base-slider"
-    :class="{ 'base-slider--organic': frame === 'organic' }"
+    :class="{
+      'base-slider--organic': frame === 'organic',
+      'base-slider--arrows-outside': arrows === 'outside' && count > 1,
+    }"
     role="region"
     aria-roledescription="Karussell"
     :aria-label="label"
@@ -126,7 +143,16 @@ onBeforeUnmount(() => {
         aria-roledescription="Bild"
         :aria-label="`${index + 1} von ${count}`"
       >
-        <BaseImage :src="image.src" :alt="image.alt" :ratio="ratio" frame="plain" />
+        <button
+          v-if="zoomable"
+          type="button"
+          class="base-slider__zoom"
+          :aria-label="`Bild vergrößern: ${image.alt}`"
+          @click="emit('open', index)"
+        >
+          <BaseImage :src="image.src" alt="" :ratio="ratio" :fit="fit" frame="plain" />
+        </button>
+        <BaseImage v-else :src="image.src" :alt="image.alt" :ratio="ratio" :fit="fit" frame="plain" />
       </li>
     </ul>
 
@@ -187,6 +213,34 @@ onBeforeUnmount(() => {
   scroll-snap-align: start;
 }
 
+/* The whole image is the button; the focus ring sits inside, the track clips everything outside */
+.base-slider__zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* The ring is drawn on a layer above the image (a shadow on the button itself would sit under
+   it): --focus-ring turned inward, written out because the token lists two shadows */
+.base-slider__zoom:focus-visible {
+  outline-offset: -5px;
+  box-shadow: none;
+}
+
+.base-slider__zoom:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 3px var(--color-white),
+    inset 0 0 0 5px var(--color-blue);
+  content: '';
+  pointer-events: none;
+}
+
 /* The track already rounds the outer corners; slides stay square so no gap shows mid-swipe */
 .base-slider__slide :deep(.base-image) {
   border-radius: 0;
@@ -223,6 +277,37 @@ onBeforeUnmount(() => {
 .base-slider__arrow[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Arrows outside: three columns, the image in the middle keeps the frame's corners */
+.base-slider--arrows-outside {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  border-radius: 0;
+}
+
+.base-slider--arrows-outside .base-slider__track {
+  grid-area: 1 / 2;
+  border-radius: var(--radius-md);
+}
+
+.base-slider--organic.base-slider--arrows-outside .base-slider__track {
+  border-radius: var(--radius-organic);
+}
+
+.base-slider--arrows-outside .base-slider__arrow {
+  position: static;
+  transform: none;
+}
+
+.base-slider--arrows-outside .base-slider__arrow--prev {
+  grid-area: 1 / 1;
+}
+
+.base-slider--arrows-outside .base-slider__arrow--next {
+  grid-area: 1 / 3;
 }
 
 @media (hover: hover) {

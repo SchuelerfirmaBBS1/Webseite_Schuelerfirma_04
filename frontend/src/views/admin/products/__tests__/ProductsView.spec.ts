@@ -183,8 +183,8 @@ describe('ProductsView', () => {
     wrapper.unmount()
   })
 
-  it('counts down the 140 characters and refuses an older, longer description', async () => {
-    const longText = 'x'.repeat(150)
+  it('counts down the 150 characters and refuses an older, longer description', async () => {
+    const longText = 'x'.repeat(160)
     const fetchMock = mockApi({
       'GET /api/admin/products': () => json([product({ description: longText })]),
     })
@@ -193,16 +193,16 @@ describe('ProductsView', () => {
     await wrapper.findAll('button').find((b) => b.text().startsWith('Bearbeiten'))!.trigger('click')
     const modal = wrapper.getComponent(ProductEditModal)
     const textarea = modal.get('textarea')
-    expect(textarea.attributes('maxlength')).toBe('140')
-    expect(modal.text()).toContain('höchstens 140 Zeichen (10 zu viel)')
+    expect(textarea.attributes('maxlength')).toBe('150')
+    expect(modal.text()).toContain('höchstens 150 Zeichen (10 zu viel)')
 
     await modal.get('form').trigger('submit')
     await flushPromises()
-    expect(modal.text()).toContain('Bitte kürze die Beschreibung auf höchstens 140 Zeichen.')
+    expect(modal.text()).toContain('Bitte kürze die Beschreibung auf höchstens 150 Zeichen.')
     expect(callsTo(fetchMock, 'PUT', '/api/admin/products/1')).toHaveLength(0)
 
     await textarea.setValue('Kurz.')
-    expect(modal.text()).toContain('(noch 135)')
+    expect(modal.text()).toContain('(noch 145)')
     wrapper.unmount()
   })
 

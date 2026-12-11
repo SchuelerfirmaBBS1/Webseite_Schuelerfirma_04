@@ -115,6 +115,35 @@ describe('BaseSlider', () => {
     expect(wrapper.emitted('change')).toEqual([[1], [2]])
   })
 
+  it('makes every image a button that asks to enlarge it, when zoomable', async () => {
+    const wrapper = mount(BaseSlider, { props: { images, label: 'Anhänger', zoomable: true } })
+    const buttons = wrapper.findAll('li button')
+    expect(buttons.map((b) => b.attributes('aria-label'))).toEqual([
+      'Bild vergrößern: A',
+      'Bild vergrößern: B',
+      'Bild vergrößern: C',
+    ])
+    // The button names the image; the image inside would only repeat it
+    expect(buttons[0]!.get('img').attributes('alt')).toBe('')
+    await buttons[1]!.trigger('click')
+    expect(wrapper.emitted('open')).toEqual([[1]])
+  })
+
+  it('starts at the given image', () => {
+    const wrapper = mount(BaseSlider, { props: { images, label: 'Anhänger', start: 2 } })
+    expect(scrollLeft).toBe(2 * WIDTH)
+    expect(wrapper.get('[aria-live]').text()).toBe('Bild 3 von 3')
+    expect(wrapper.get('[aria-label="Nächstes Bild"]').attributes('aria-disabled')).toBe('true')
+  })
+
+  it('puts the arrows beside the image when asked, not with a single image', () => {
+    const outside = mount(BaseSlider, { props: { images, label: 'Anhänger', arrows: 'outside' } })
+    expect(outside.classes()).toContain('base-slider--arrows-outside')
+    expect(mountSlider().classes()).not.toContain('base-slider--arrows-outside')
+    const single = mount(BaseSlider, { props: { images: [images[0]!], label: 'Anhänger', arrows: 'outside' } })
+    expect(single.classes()).not.toContain('base-slider--arrows-outside')
+  })
+
   it('shows no arrows for a single image', () => {
     const wrapper = mountSlider([images[0]!])
     expect(wrapper.findAll('button')).toHaveLength(0)

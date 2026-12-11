@@ -33,6 +33,13 @@ function mockApi(answer: (path: string) => Response) {
 beforeEach(() => {
   // jsdom has no element scrolling; BaseSlider scrolls its track on mount
   Element.prototype.scrollTo = vi.fn() as unknown as Element['scrollTo']
+  // jsdom has no showModal/close on <dialog>
+  HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+  })
+  HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+    this.removeAttribute('open')
+  })
 })
 
 afterEach(() => {
@@ -45,7 +52,7 @@ describe('ProductPageView', () => {
     const wrapper = mount(ProductPageView)
     await flushPromises()
 
-    expect(wrapper.findAll('h2').map((h) => h.text())).toEqual(['Print', 'Bite', 'Handwerk', 'Kerzen'])
+    expect(wrapper.findAll('.base-heading h2').map((h) => h.text())).toEqual(['Print', 'Bite', 'Handwerk', 'Kerzen'])
   })
 
   it('shows a card per product with all its images in a slider, main image first', async () => {
@@ -57,9 +64,10 @@ describe('ProductPageView', () => {
     expect(cards.map((card) => card.get('h3').text())).toEqual(['Schlüsselanhänger Lüneburg', 'Vase'])
     const slider = cards[0]!.get('[aria-roledescription="Karussell"]')
     expect(slider.attributes('aria-label')).toBe('Bilder: Schlüsselanhänger Lüneburg')
-    expect(slider.findAll('img').map((img) => img.attributes('alt'))).toEqual([
-      'Grauer Anhänger mit Herz',
-      'Grüner Anhänger',
+    // Each image is a button named by the image description
+    expect(slider.findAll('.base-slider__zoom').map((b) => b.attributes('aria-label'))).toEqual([
+      'Bild vergrößern: Grauer Anhänger mit Herz',
+      'Bild vergrößern: Grüner Anhänger',
     ])
     // Without images: the card's icon area (Print: printer), no slider and no placeholder box
     expect(cards[1]!.find('[aria-roledescription="Karussell"]').exists()).toBe(false)
@@ -118,6 +126,30 @@ describe('ProductPageView', () => {
     await flushPromises()
 
     expect(wrapper.find('[aria-expanded]').exists()).toBe(false)
+  })
+
+  it('enlarges the clicked image in a modal with only that product\'s images', async () => {
+    mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
+    const wrapper = mount(ProductPageView, { attachTo: document.body })
+    await flushPromises()
+    const print = wrapper.findAll('main > section')[0]!
+    const dialog = print.get('dialog')
+    expect(dialog.attributes('open')).toBeUndefined()
+
+    await print.get('article [aria-label="Bild vergrößern: Grüner Anhänger"]').trigger('click')
+    await flushPromises()
+
+    expect(dialog.attributes('open')).toBeDefined()
+    expect(dialog.get('h2').text()).toBe('Schlüsselanhänger Lüneburg')
+    const big = dialog.get('[aria-roledescription="Karussell"]')
+    expect(big.findAll('img').map((img) => img.attributes('alt'))).toEqual([
+      'Grauer Anhänger mit Herz',
+      'Grüner Anhänger',
+    ])
+    // Starts at the clicked (second) image; no further zoom inside the modal
+    expect(big.get('[aria-live]').text()).toBe('Bild 2 von 2')
+    expect(big.find('.base-slider__zoom').exists()).toBe(false)
+    wrapper.unmount()
   })
 
   it('offers a retry when the API is unreachable', async () => {

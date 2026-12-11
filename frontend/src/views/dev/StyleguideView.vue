@@ -973,7 +973,10 @@ function fakeSubmit() {
         letzten Bild ist der Pfeil in diese Richtung ausgegraut (bewusst kein Endlos-Slider); auf dem
         Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
         <code>plain</code>, alle Bilder im gleichen Seitenverhältnis. Jedes Bild braucht einen eigenen
-        Alt-Text, der Slider ein <code>label</code>.
+        Alt-Text, der Slider ein <code>label</code>. Mit <code>zoomable</code> ist jedes Bild ein Knopf
+        („Bild vergrößern“), der eine vergrößerte Ansicht in einem <code>BaseModal</code> öffnet; dort zeigt
+        <code>fit="contain"</code> das ganze Foto auf Creme, <code>start</code> beginnt beim angeklickten Bild und <code>arrows="outside"</code> stellt die Pfeile
+        neben das Bild, damit sie nichts verdecken.
       </p>
       <div class="slider-demo">
         <BaseSlider :images="sliderSamples" label="Beispiel-Slider" ratio="4 / 3" />

@@ -6,6 +6,7 @@ import BaseCard from '@/components/base/BaseCard.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
+import BaseModal from '@/components/base/BaseModal.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSlider, { type SliderImage } from '@/components/base/BaseSlider.vue'
 import { formatPrice } from '@/utils/price'
@@ -17,6 +18,8 @@ import { formatPrice } from '@/utils/price'
  * Sliders use 4 / 3 like that icon area, so cards with and without photos line up.
  * Collapsed, two rows are shown: 2 cards while the grid has one column, 6 once it has three
  * (BaseCardGrid switches at 48rem of its own width); a chevron below shows the rest.
+ * A click on an image opens that product's images enlarged in a modal (whole photos, starting at
+ * the clicked one). Only that product: for another one, close it and click there.
  */
 const props = withDefaults(
   defineProps<{
@@ -38,6 +41,15 @@ const ROWS_WIDE = 6
 
 const listId = useId()
 const expanded = ref(false)
+
+/** The product shown enlarged and the image to start with */
+const enlarged = ref<{ product: PublicProduct; start: number } | null>(null)
+const lightboxOpen = ref(false)
+
+function enlarge(product: PublicProduct, start: number) {
+  enlarged.value = { product, start }
+  lightboxOpen.value = true
+}
 
 /** Main image first, the others in the order the team set */
 function slidesOf(product: PublicProduct): SliderImage[] {
@@ -69,7 +81,14 @@ const toggleLabel = computed(() =>
           <li v-for="product in products" :key="product.id">
             <BaseCard :title="product.name" :icon="icon">
               <template v-if="product.images.length > 0" #media>
-                <BaseSlider :images="slidesOf(product)" :label="`Bilder: ${product.name}`" ratio="4 / 3" frame="plain" />
+                <BaseSlider
+                  :images="slidesOf(product)"
+                  :label="`Bilder: ${product.name}`"
+                  ratio="4 / 3"
+                  frame="plain"
+                  zoomable
+                  @open="enlarge(product, $event)"
+                />
               </template>
               <p v-if="product.description" class="product__description">{{ product.description }}</p>
               <p v-if="product.price !== null" class="product__price">{{ formatPrice(product.price) }}</p>
@@ -88,6 +107,20 @@ const toggleLabel = computed(() =>
     </template>
 
     <p v-else class="category__soon">Hier kommen bald Produkte dazu.</p>
+
+    <BaseModal v-model:open="lightboxOpen" size="lg" :title="enlarged?.product.name ?? ''">
+      <!-- Mounted per opening, so it starts at the clicked image -->
+      <BaseSlider
+        v-if="lightboxOpen && enlarged"
+        :images="slidesOf(enlarged.product)"
+        :label="`Bilder: ${enlarged.product.name}`"
+        :start="enlarged.start"
+        ratio="4 / 3"
+        fit="contain"
+        frame="plain"
+        arrows="outside"
+      />
+    </BaseModal>
   </BaseSection>
 </template>
 
