@@ -42,9 +42,9 @@ function toggleLanguage() {
           {{ t('navigation.archive') }}
         </RouterLink>
 
-        <a href="/#ueber-uns" class="nav-link">
+        <RouterLink to="/ueber-uns" class="nav-link">
           {{ t('navigation.about') }}
-        </a>
+        </RouterLink>
 
         <BaseButton variant="secondary" size="sm" to="/kontakt">
           {{ t('navigation.contact') }}
