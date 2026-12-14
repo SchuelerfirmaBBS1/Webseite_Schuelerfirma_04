@@ -102,6 +102,11 @@ function anchorOf(category: PublicCategory): string {
   return slug || `kategorie-${category.id}`
 }
 
+/** Jump links to every section, shown as an eyebrow row above each category heading */
+const categoryIndex = computed(() =>
+  orderedCategories.value.map((category) => ({ name: category.name, href: `#${anchorOf(category)}` })),
+)
+
 /** The sections only exist once loaded, so the browser can't jump to an anchor in the URL on its own */
 async function scrollToUrlAnchor() {
   const id = decodeURIComponent(window.location.hash.slice(1))
@@ -143,17 +148,6 @@ onMounted(load)
           <BaseHeading eyebrow="Unsere Produkte" title="Unsere Produkte" :level="1">
             <p>Alles, was wir in der Schülerfirma drucken, backen und bauen.</p>
           </BaseHeading>
-
-          <!-- Index: one link per category, in the order of the sections below -->
-          <nav v-if="!loading && !loadError && orderedCategories.length > 0" aria-label="Kategorien">
-            <ul class="hero__index">
-              <li v-for="category in orderedCategories" :key="category.id">
-                <BaseButton variant="secondary" size="sm" :href="`#${anchorOf(category)}`">
-                  {{ category.name }}
-                </BaseButton>
-              </li>
-            </ul>
-          </nav>
         </div>
 
         <div class="hero__art enter enter--delay">
@@ -215,6 +209,7 @@ onMounted(load)
         :icon="areaOf(category)?.icon"
         :tone="index % 2 === 0 ? 'light' : 'cream'"
         :decoration="decorationOf(index)"
+        :category-index="categoryIndex"
       />
     </template>
   </main>
@@ -249,23 +244,6 @@ onMounted(load)
   bottom: 0;
   left: 0;
   width: 42%;
-}
-
-/* Text column: heading, then the category index */
-.hero__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-lg);
-}
-
-.hero__index {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* Grains placed by their centre in cqw of the collage, so they stay in the gaps at every size */

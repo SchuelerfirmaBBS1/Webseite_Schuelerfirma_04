@@ -46,6 +46,9 @@ const props = withDefaults(
     icon?: LucideIcon
     /** Decoration set; none if left out */
     decoration?: CategoryDecoration
+    /** Jump links to all categories of the page, shown like an eyebrow above the heading; the entry
+     *  with this section's name is marked as the current one instead of being a link */
+    categoryIndex?: { name: string; href: string }[]
   }>(),
   { tone: 'light', icon: () => Package },
 )
@@ -83,6 +86,18 @@ const toggleLabel = computed(() =>
 
 <template>
   <BaseSection :tone="tone" class="category">
+    <!-- Eyebrow-style index: all categories, the current one with the eyebrow's terracotta dash -->
+    <nav v-if="categoryIndex && categoryIndex.length > 1" class="category__index" :aria-label="`Kategorien (hier: ${name})`">
+      <ul>
+        <li v-for="entry in categoryIndex" :key="entry.href">
+          <span v-if="entry.name === name" class="category__index-item category__index-item--current" aria-current="location">
+            {{ entry.name }}
+          </span>
+          <a v-else :href="entry.href" class="category__index-item tap-target">{{ entry.name }}</a>
+        </li>
+      </ul>
+    </nav>
+
     <div class="category__head">
       <BaseHeading :eyebrow="eyebrow" :title="name">
         <!-- Conditional slot: without intro BaseHeading renders no empty lead block -->
@@ -155,6 +170,56 @@ const toggleLabel = computed(() =>
 </template>
 
 <style scoped>
+/* Index row: same type as BaseHeading's eyebrow (bold uppercase label), wrapping on phones */
+.category__index {
+  margin-bottom: var(--space-sm);
+}
+
+.category__index ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each entry is its own flex line box, so the current one (with its dash) lines up with the links */
+.category__index li {
+  display: flex;
+}
+
+.category__index-item {
+  display: inline-flex;
+  line-height: 1;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* The current category carries the eyebrow's terracotta dash */
+.category__index-item--current::before {
+  width: 1.5rem;
+  height: 2px;
+  background: var(--color-terracotta);
+  content: '';
+}
+
+@media (hover: hover) {
+  a.category__index-item:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-terracotta);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+}
+
 /* Heading left, decoration right, centred on each other; the heading may wrap, the decoration
    keeps its size */
 .category__head {

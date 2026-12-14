@@ -55,32 +55,37 @@ describe('ProductPageView', () => {
     expect(wrapper.findAll('.base-heading h2').map((h) => h.text())).toEqual(['Print', 'Bite', 'Handwerk', 'Kerzen'])
   })
 
-  it('links each category from the index under the intro, in section order', async () => {
+  it('shows an index of all categories above each category, marking the current one', async () => {
     const withSpecial: PublicCategory[] = [...categories, { id: 9, name: 'Kooperation & Hände' }]
     mockApi((path) => Response.json(path.endsWith('categories') ? withSpecial : products))
     const wrapper = mount(ProductPageView)
     await flushPromises()
 
-    const links = wrapper.findAll('nav[aria-label="Kategorien"] a')
-    expect(links.map((link) => link.attributes('href'))).toEqual([
+    const sections = wrapper.findAll('main > section')
+    expect(sections.map((section) => section.attributes('id'))).toEqual([
+      'print',
+      'bite',
+      'handwerk',
+      'kerzen',
+      'kooperation-haende',
+    ])
+    // In the Bite section: Bite is the current entry, the others link to their sections
+    const index = sections[1]!.get('nav')
+    expect(index.findAll('li').map((li) => li.text())).toEqual(['Print', 'Bite', 'Handwerk', 'Kerzen', 'Kooperation & Hände'])
+    expect(index.get('[aria-current="location"]').text()).toBe('Bite')
+    expect(index.findAll('a').map((link) => link.attributes('href'))).toEqual([
       '#print',
-      '#bite',
       '#handwerk',
       '#kerzen',
       '#kooperation-haende',
     ])
-    expect(links.map((link) => link.text())).toEqual(['Print', 'Bite', 'Handwerk', 'Kerzen', 'Kooperation & Hände'])
-    for (const link of links) {
-      expect(wrapper.find(`section${link.attributes('href')}`).exists()).toBe(true)
-    }
   })
 
-  it('shows no index while loading or when loading failed', async () => {
-    mockApi(() => new Response(null, { status: 500 }))
+  it('shows no index for a single category', async () => {
+    mockApi((path) => Response.json(path.endsWith('categories') ? [{ id: 1, name: 'Print' }] : products))
     const wrapper = mount(ProductPageView)
-    expect(wrapper.find('nav[aria-label="Kategorien"]').exists()).toBe(false)
     await flushPromises()
-    expect(wrapper.find('nav[aria-label="Kategorien"]').exists()).toBe(false)
+    expect(wrapper.find('main > section nav').exists()).toBe(false)
   })
 
   it('decorates every second category, cycling through the decoration sets', async () => {
