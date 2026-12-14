@@ -4,12 +4,25 @@ import { Package, type LucideIcon } from '@lucide/vue'
 import type { PublicProduct } from '@/api/catalog'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
+import BaseDecor from '@/components/base/BaseDecor.vue'
 import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSlider, { type SliderImage } from '@/components/base/BaseSlider.vue'
 import { formatPrice } from '@/utils/price'
+
+/**
+ * Decoration set of a category section (playful accents from the styleguide). The set sits fully
+ * visible at the right end of the heading row, flush with the card grid's right edge; that spot is
+ * free at every width, so it never touches the heading text, cards or buttons:
+ * - swirl: a blue swirl
+ * - salt: a sage salt cluster with a loose terracotta grain
+ * - mixed: a small sage swirl next to a terracotta salt cluster and a grain
+ * Colours are chosen for cream sections (the page decorates every second, cream section);
+ * terracotta lines look pale on cream, so the swirls are blue and sage.
+ */
+export type CategoryDecoration = 'swirl' | 'salt' | 'mixed'
 
 /**
  * One category of the product page: heading and intro, then one card per product. Each card
@@ -31,6 +44,8 @@ const props = withDefaults(
     tone?: 'light' | 'cream'
     /** Shown on cards of products without images */
     icon?: LucideIcon
+    /** Decoration set; none if left out */
+    decoration?: CategoryDecoration
   }>(),
   { tone: 'light', icon: () => Package },
 )
@@ -68,12 +83,27 @@ const toggleLabel = computed(() =>
 
 <template>
   <BaseSection :tone="tone" class="category">
-    <BaseHeading :eyebrow="eyebrow" :title="name">
-      <!-- Conditional slot: without intro BaseHeading renders no empty lead block -->
-      <template v-if="intro" #default>
-        <p>{{ intro }}</p>
-      </template>
-    </BaseHeading>
+    <div class="category__head">
+      <BaseHeading :eyebrow="eyebrow" :title="name">
+        <!-- Conditional slot: without intro BaseHeading renders no empty lead block -->
+        <template v-if="intro" #default>
+          <p>{{ intro }}</p>
+        </template>
+      </BaseHeading>
+
+      <div v-if="decoration" class="decor">
+        <BaseDecor v-if="decoration === 'swirl'" kind="swirl" color="blue" class="decor__swirl" />
+        <template v-else-if="decoration === 'salt'">
+          <BaseDecor kind="grain" size="sm" class="decor__grain" />
+          <BaseDecor kind="salt" color="sage" class="decor__salt" />
+        </template>
+        <template v-else>
+          <BaseDecor kind="swirl" size="sm" color="sage" class="decor__swirl decor__swirl--small" />
+          <BaseDecor kind="salt" class="decor__salt" />
+          <BaseDecor kind="grain" size="sm" color="sage" class="decor__grain" />
+        </template>
+      </div>
+    </div>
 
     <template v-if="products.length > 0">
       <div :id="listId" class="category__products" :class="{ 'category__products--collapsed': !expanded }">
@@ -125,6 +155,46 @@ const toggleLabel = computed(() =>
 </template>
 
 <style scoped>
+/* Heading left, decoration right, centred on each other; the heading may wrap, the decoration
+   keeps its size */
+.category__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.category__head > :first-child {
+  min-width: 0;
+}
+
+/* Decoration group: one row, aligned to the bottom so the grains sit low beside the clusters */
+.decor {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: var(--space-xs);
+}
+
+.decor__swirl {
+  rotate: 20deg;
+}
+
+.decor__salt {
+  rotate: -15deg;
+}
+
+/* The loose grain sits a little apart and higher, so the group doesn't look tidy */
+.decor__grain {
+  margin-bottom: var(--space-sm);
+  rotate: 30deg;
+}
+
+/* Mixed set: the small swirl rides higher than the cluster */
+.decor__swirl--small {
+  align-self: flex-start;
+}
+
 .category__products,
 .category__soon {
   margin-top: var(--space-lg);

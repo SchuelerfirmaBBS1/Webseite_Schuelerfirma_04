@@ -55,6 +55,50 @@ describe('ProductPageView', () => {
     expect(wrapper.findAll('.base-heading h2').map((h) => h.text())).toEqual(['Print', 'Bite', 'Handwerk', 'Kerzen'])
   })
 
+  it('links each category from the index under the intro, in section order', async () => {
+    const withSpecial: PublicCategory[] = [...categories, { id: 9, name: 'Kooperation & Hände' }]
+    mockApi((path) => Response.json(path.endsWith('categories') ? withSpecial : products))
+    const wrapper = mount(ProductPageView)
+    await flushPromises()
+
+    const links = wrapper.findAll('nav[aria-label="Kategorien"] a')
+    expect(links.map((link) => link.attributes('href'))).toEqual([
+      '#print',
+      '#bite',
+      '#handwerk',
+      '#kerzen',
+      '#kooperation-haende',
+    ])
+    expect(links.map((link) => link.text())).toEqual(['Print', 'Bite', 'Handwerk', 'Kerzen', 'Kooperation & Hände'])
+    for (const link of links) {
+      expect(wrapper.find(`section${link.attributes('href')}`).exists()).toBe(true)
+    }
+  })
+
+  it('shows no index while loading or when loading failed', async () => {
+    mockApi(() => new Response(null, { status: 500 }))
+    const wrapper = mount(ProductPageView)
+    expect(wrapper.find('nav[aria-label="Kategorien"]').exists()).toBe(false)
+    await flushPromises()
+    expect(wrapper.find('nav[aria-label="Kategorien"]').exists()).toBe(false)
+  })
+
+  it('decorates every second category, cycling through the decoration sets', async () => {
+    const many: PublicCategory[] = Array.from({ length: 9 }, (_, i) => ({ id: 10 + i, name: `Kategorie ${i}` }))
+    mockApi((path) => Response.json(path.endsWith('categories') ? many : []))
+    const wrapper = mount(ProductPageView)
+    await flushPromises()
+
+    const sections = wrapper.findAll('main > section')
+    const decor = (i: number) =>
+      sections[i]!.findAll('.decor svg').map((d) => d.classes().find((c) => c.startsWith('decor__')))
+    expect([0, 2, 4, 6, 8].map((i) => sections[i]!.find('.decor').exists())).toEqual([false, false, false, false, false])
+    expect(decor(1)).toEqual(['decor__swirl'])
+    expect(decor(3)).toEqual(['decor__grain', 'decor__salt'])
+    expect(decor(5)).toEqual(['decor__swirl', 'decor__salt', 'decor__grain'])
+    expect(decor(7)).toEqual(['decor__swirl'])
+  })
+
   it('shows a card per product with all its images in a slider, main image first', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
     const wrapper = mount(ProductPageView)
