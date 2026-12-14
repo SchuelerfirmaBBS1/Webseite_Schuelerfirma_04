@@ -41,6 +41,7 @@ import {
   Check,
   CircleAlert,
   Clock,
+  Cookie,
   Copy,
   Croissant,
   Hammer,
@@ -51,6 +52,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  Map as MapIcon,
   MapPin,
   Menu,
   MoonStar,
@@ -142,10 +144,12 @@ const iconSet = [
   { icon: Search, name: 'Search', use: 'Suche' },
   { icon: Check, name: 'Check', use: 'Erledigt, Auswahl' },
   { icon: Info, name: 'Info', use: 'Hinweis' },
+  { icon: Cookie, name: 'Cookie', use: 'Cookie-Einstellungen (Footer)' },
   { icon: CircleAlert, name: 'CircleAlert', use: 'Fehlermeldung (BaseNotice)' },
   { icon: Mail, name: 'Mail', use: 'E-Mail, Kontakt' },
   { icon: Phone, name: 'Phone', use: 'Telefon' },
   { icon: MapPin, name: 'MapPin', use: 'Ort, Anfahrt' },
+  { icon: MapIcon, name: 'Map', use: 'Platzhalter, solange die Karte nicht geladen ist' },
   { icon: Clock, name: 'Clock', use: 'Uhrzeit' },
   { icon: CalendarDays, name: 'CalendarDays', use: 'Datum, Termine' },
   { icon: Images, name: 'Images', use: 'Archiv, Galerie' },
@@ -533,6 +537,7 @@ function fakeSubmit() {
         <span class="icon-size"><BaseIcon :icon="Mail" size="sm" /> <code>sm</code> 16 px, in kleinem Text</span>
         <span class="icon-size"><BaseIcon :icon="Mail" /> <code>md</code> 20 px, Standard</span>
         <span class="icon-size"><BaseIcon :icon="Mail" size="lg" /> <code>lg</code> 24 px, alleinstehend</span>
+        <span class="icon-size"><BaseIcon :icon="Mail" size="xl" /> <code>xl</code> 48 px, ein großes Deko-Icon (z. B. am Modal-Titel); Linie wächst mit (4 px), sonst wirkt es zu dünn</span>
       </div>
 
       <h3 class="sub-title">Im Einsatz</h3>
@@ -860,6 +865,7 @@ function fakeSubmit() {
           Schließen-Button beenden es; der Fokus bleibt im Dialog. Mit <code>persistent</code> schließen
           nur der Schließen-Button und eigene Aktionen, z. B. solange ein einmaliges Passwort angezeigt wird.
           <code>size</code>: sm (kurze Bestätigungen), md (Standard), lg (Formulare mit mehreren Aktionen).
+          <code>icon</code> setzt ein großes Icon (48 px, Dunkelblau) vor den Titel; der Slot <code>icon</code> ersetzt es, z. B. für den Cookie in Terrakotta im Cookie-Dialog.
         </p>
       </BaseHeading>
       <div class="demo-rows">
@@ -880,7 +886,7 @@ function fakeSubmit() {
         </template>
       </BaseModal>
 
-      <BaseModal v-model:open="smallModalOpen" size="sm" title="Nachricht gesendet">
+      <BaseModal v-model:open="smallModalOpen" size="sm" title="Nachricht gesendet" :icon="Check">
         <p>Danke! Wir melden uns bald bei dir.</p>
         <template #actions>
           <BaseButton variant="accent" size="sm" @click="smallModalOpen = false">Alles klar</BaseButton>
@@ -1074,7 +1080,8 @@ function fakeSubmit() {
       </div>
       <p class="note">
         Ein wichtiger Fakt pro Bereich (z. B. im Hero). Das Icon erscheint erst ab Tablet-Breite, damit der
-        Fakt auf dem Handy Platz hat.
+        Fakt auf dem Handy Platz hat. Der Slot <code>media</code> nimmt etwas Breites unter dem Fakt auf,
+        z. B. die Karte auf der Kontaktseite; die Karte ist dann so breit wie ihr Platz.
       </p>
 
       <h3 class="sub-title">BaseFeatureList</h3>

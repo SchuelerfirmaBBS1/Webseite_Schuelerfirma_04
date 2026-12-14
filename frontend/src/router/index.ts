@@ -32,6 +32,11 @@ const router = createRouter({
       component: () => import('../views/AboutView.vue'),
     },
     {
+      path: '/kontakt',
+      name: 'kontakt',
+      component: () => import('../views/ContactView.vue'),
+    },
+    {
       path: '/admin/login',
       name: 'admin-login',
       // Admin pages are lazy-loaded, so public visitors never download them

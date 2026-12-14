@@ -35,6 +35,13 @@ describe('router', () => {
     expect(route.meta.adminShell).toBeUndefined()
   })
 
+  it('serves the contact page at /kontakt, outside the admin shell', () => {
+    const route = router.resolve('/kontakt')
+    expect(route.name).toBe('kontakt')
+    expect(route.meta.requiresAuth).toBeUndefined()
+    expect(route.meta.adminShell).toBeUndefined()
+  })
+
   it('keeps the admin area behind requiresAuth', () => {
     // resolve() merges the meta of parent routes, as the guard sees it
     for (const path of ['/admin', '/admin/passwort-aendern']) {

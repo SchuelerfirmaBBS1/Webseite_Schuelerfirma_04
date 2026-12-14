@@ -18,6 +18,13 @@ describe('BaseIcon', () => {
     expect(mount(BaseIcon, { props: { icon: Mail, size: 'lg' } }).get('svg').attributes('width')).toBe('24')
   })
 
+  it('scales the line with the xl icon (48px, 4px line) so it does not look thin', () => {
+    const svg = mount(BaseIcon, { props: { icon: Mail, size: 'xl' } }).get('svg')
+    expect(svg.attributes('width')).toBe('48')
+    // Relative stroke in Lucide's 24px viewBox: 2 units = 4px at 48px
+    expect(Number(svg.attributes('stroke-width'))).toBe(2)
+  })
+
   it('is decorative and hidden from screen readers without a label', () => {
     const svg = mount(BaseIcon, { props: { icon: Mail } }).get('svg')
     expect(svg.attributes('aria-hidden')).toBe('true')
