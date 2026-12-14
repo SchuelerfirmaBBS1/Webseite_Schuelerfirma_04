@@ -63,6 +63,10 @@
      Small controls keep their look and get the class .tap-target from base.css */
   --tap-min: 44px;
 
+  /* Height of the sticky public header; App.vue overwrites it on <html> with the measured
+     height (the header wraps on phones). 0 where there is no public header (admin shell) */
+  --header-height: 0px;
+
   /* Shapes */
   --radius-sm: 6px; /* fields, stickers */
   --radius-md: 12px; /* images */
