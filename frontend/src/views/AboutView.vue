@@ -15,7 +15,6 @@ import BaseFrame from '@/components/base/BaseFrame.vue'
 import BaseFeatureList, { type FeatureItem } from '@/components/base/BaseFeatureList.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
-import BaseInfoCard from '@/components/base/BaseInfoCard.vue'
 import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
@@ -41,7 +40,7 @@ const areas: FeatureItem[] = [
     icon: Hammer,
     title: 'Handwerk',
     text: 'Holzprodukte der BBS II, die wir in Kooperation an unseren Ständen verkaufen.',
-    href: '/#handwerk',
+    href: '#handwerk',
     linkLabel: 'Mehr zu Handwerk',
   },
 ]
@@ -147,8 +146,8 @@ const tasks = [
       </BaseMediaText>
     </BaseSection>
 
-    <!-- Print: how a keychain is made. The printer is a cut-out on white like the graffiti (the
-         light section is white too, so it needs no frame); the printer's name as a sticker and
+    <!-- Print: how a keychain is made. The printer is a cut-out on white (the light section
+         is white too, so it needs no frame); the printer's name as a sticker and
          a keychain made on it in a round frame, laid out like the hero collage -->
     <BaseSection id="print" tone="light">
       <BaseMediaText>
@@ -234,21 +233,21 @@ const tasks = [
       </BaseMediaText>
     </BaseSection>
 
-    <!-- Spotlight on the graffiti lettering: the cut-out large on white (the light section is
-         white too, so it needs no frame) next to its story; no accents, the lettering is the focus -->
-    <BaseSection tone="light">
+    <!-- Handwerk: the wood products of BBS II as a blob photo (styleguide: media +
+         text gets a blob photo or an organic one), next to the cooperation and the link to the school -->
+    <BaseSection id="handwerk" tone="light">
       <BaseMediaText>
         <template #media>
+          <!-- Web copy of the group shot assets/holz/f4a87560-....jpeg, cropped square -->
           <BaseImage
-            src="/images/artefakt/graffiti-schriftzug.jpg"
-            alt="Schriftzug PRINT&BITE als orangefarbenes Graffiti, von Hand mit Marker gezeichnet"
-            ratio="9 / 10"
-            frame="plain"
+            src="/images/artefakt/handwerk-holzprodukte.jpg"
+            alt="Holzprodukte der BBS II vor einer weißen Wand: eine Vogel-Garderobe auf einem halbrunden Tisch, Regale, ein Puzzleteil und ein Tablett"
+            ratio="1 / 1"
+            frame="blob"
           />
         </template>
 
         <BaseHeading eyebrow="Handwerk" title="Gesägt und Gehobelt">
-          <!-- PLACEHOLDER: name the artist only with their consent -->
           <p>
             Wir arbeiten in Kooperation mit der BBS II. Die Schüler dort stellen handgefertigte Kunstwerke aus Holz her, und wir verkaufen diese an unseren Ständen.
           </p>
@@ -267,7 +266,7 @@ const tasks = [
       </BaseMediaText>
     </BaseSection>
 
-    <!-- Call to action; cream after the light graffiti section, and never dark as the last section -->
+    <!-- Call to action; cream after the light Handwerk section, and never dark as the last section -->
     <BaseSection tone="cream">
       <BaseSectionHead>
         <BaseHeading eyebrow="Vorbeischauen" title="Komm an unseren Stand">
@@ -460,12 +459,6 @@ const tasks = [
   right: calc(var(--space-md) - var(--space-sm));
   bottom: calc(var(--space-md) - var(--space-sm));
   transform: translate(50%, 50%) rotate(150deg);
-}
-
-/* Link on its own line below the detail text in the BBS II card */
-.coop__link {
-  display: block;
-  margin-top: var(--space-xs);
 }
 
 .cta__actions {
