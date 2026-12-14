@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, useId, watch } from 'vue'
-import { X } from '@lucide/vue'
+import { X, type LucideIcon } from '@lucide/vue'
 import BaseIcon from './BaseIcon.vue'
 
 /**
@@ -13,6 +13,8 @@ const props = withDefaults(
     title: string
     /** Small label above the title */
     eyebrow?: string
+    /** Optional large Lucide icon (48px, ink) before the title; decorative. Slot `icon` replaces it */
+    icon?: LucideIcon
     /** sm 26rem (short confirmations), md 36rem (default), lg 44rem (forms with several actions) */
     size?: 'sm' | 'md' | 'lg'
     /**
@@ -67,9 +69,14 @@ function onCancel(event: Event) {
   >
     <div class="base-modal__panel">
       <header class="base-modal__header">
-        <div>
-          <p v-if="eyebrow" class="base-modal__eyebrow">{{ eyebrow }}</p>
-          <h2 :id="titleId" class="base-modal__title">{{ title }}</h2>
+        <div class="base-modal__heading">
+          <slot name="icon">
+            <BaseIcon v-if="icon" :icon="icon" size="xl" class="base-modal__icon" />
+          </slot>
+          <div>
+            <p v-if="eyebrow" class="base-modal__eyebrow">{{ eyebrow }}</p>
+            <h2 :id="titleId" class="base-modal__title">{{ title }}</h2>
+          </div>
         </div>
         <button type="button" class="base-modal__close tap-target" aria-label="Schließen" @click="open = false">
           <BaseIcon :icon="X" />
@@ -127,6 +134,16 @@ function onCancel(event: Event) {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-sm);
+}
+
+.base-modal__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.base-modal__icon {
+  color: var(--color-ink);
 }
 
 .base-modal__eyebrow {

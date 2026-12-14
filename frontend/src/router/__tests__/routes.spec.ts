@@ -38,6 +38,9 @@ describe('router', () => {
   it('serves the product page publicly', () => {
     const route = router.resolve('/produkte')
     expect(route.name).toBe('produkte')
+  it('serves the contact page at /kontakt, outside the admin shell', () => {
+    const route = router.resolve('/kontakt')
+    expect(route.name).toBe('kontakt')
     expect(route.meta.requiresAuth).toBeUndefined()
     expect(route.meta.adminShell).toBeUndefined()
   })

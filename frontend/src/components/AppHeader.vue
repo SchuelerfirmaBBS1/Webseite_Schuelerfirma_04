@@ -1,17 +1,7 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
 import logoText from '@/assets/brand/logo-text-light.svg'
 import BaseButton from '@/components/base/BaseButton.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
-
-const { t, locale } = useI18n()
-
-function toggleLanguage() {
-  const newLanguage = locale.value === 'de' ? 'en' : 'de'
-
-  locale.value = newLanguage
-  localStorage.setItem('language', newLanguage)
-}
 </script>
 
 <template>
@@ -27,38 +17,28 @@ function toggleLanguage() {
       <!-- Navigation -->
       <nav class="navigation" aria-label="Hauptnavigation">
         <RouterLink to="/" class="nav-link">
-          {{ t('navigation.home') }}
+          Startseite
         </RouterLink>
 
         <RouterLink to="/produkte" class="nav-link">
-          {{ t('navigation.products') }}
-        </RouterLink>
+            Produkte
+          </RouterLink>
 
         <RouterLink to="/termine" class="nav-link">
-          {{ t('navigation.dates') }}
+          Termine
         </RouterLink>
 
         <RouterLink to="/archiv" class="nav-link">
-          {{ t('navigation.archive') }}
+          Archiv
         </RouterLink>
 
         <RouterLink to="/ueber-uns" class="nav-link">
-          {{ t('navigation.about') }}
+          Über uns
         </RouterLink>
 
         <BaseButton variant="secondary" size="sm" to="/kontakt">
-          {{ t('navigation.contact') }}
+          Kontakt
         </BaseButton>
-
-        <!-- Language Switch -->
-        <button
-          class="language-button tap-target"
-          type="button"
-          :aria-label="locale === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln'"
-          @click="toggleLanguage"
-        >
-          {{ locale === 'de' ? 'EN' : 'DE' }}
-        </button>
 
         <!-- Light/dark mode (not functional yet) -->
         <ThemeToggle />
@@ -149,24 +129,6 @@ function toggleLanguage() {
   transform: scaleX(1);
 }
 
-/* Language switch: small outlined pill (tap area via .tap-target) */
-.language-button {
-  min-height: 36px;
-  padding: 0 var(--space-xs);
-  border: 2px solid var(--color-white);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-white);
-  font-family: var(--font-body), sans-serif;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-normal) var(--ease-out),
-    color var(--duration-normal) var(--ease-out);
-}
-
 @media (hover: hover) {
   .nav-link:hover {
     color: var(--color-white);
@@ -174,11 +136,6 @@ function toggleLanguage() {
 
   .nav-link:hover::after {
     transform: scaleX(1);
-  }
-
-  .language-button:hover {
-    background: var(--color-white);
-    color: var(--color-ink);
   }
 }
 

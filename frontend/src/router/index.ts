@@ -35,6 +35,9 @@ const router = createRouter({
       path: '/produkte',
       name: 'produkte',
       component: () => import('../views/ProductPageView.vue'),
+      path: '/kontakt',
+      name: 'kontakt',
+      component: () => import('../views/ContactView.vue'),
     },
     {
       path: '/admin/login',

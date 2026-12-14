@@ -6,7 +6,8 @@ import BaseIconBadge from './BaseIconBadge.vue'
  * Small white card for one key fact, e.g. the next sales stand: an uppercase label,
  * the fact itself in the heading font (default slot, can hold a <time>) and an optional
  * detail line (slot `detail`). The icon badge only shows from tablet width, so the fact
- * keeps the room on phones.
+ * keeps the room on phones. Slot `media` (e.g. a map) spans the whole card below the fact; with it the
+ * card becomes a block that takes the width its parent gives it.
  */
 withDefaults(
   defineProps<{
@@ -22,7 +23,7 @@ withDefaults(
 </script>
 
 <template>
-  <component :is="as" class="base-info-card">
+  <component :is="as" class="base-info-card" :class="{ 'base-info-card--media': $slots.media }">
     <span v-if="icon" class="base-info-card__icon">
       <BaseIconBadge :icon="icon" />
     </span>
@@ -31,6 +32,7 @@ withDefaults(
       <span class="base-info-card__value"><slot /></span>
       <span v-if="$slots.detail" class="base-info-card__detail"><slot name="detail" /></span>
     </span>
+    <span v-if="$slots.media" class="base-info-card__media"><slot name="media" /></span>
   </component>
 </template>
 
@@ -47,8 +49,19 @@ withDefaults(
   color: var(--color-ink);
 }
 
+.base-info-card--media {
+  display: flex;
+  flex-wrap: wrap;
+  padding-bottom: var(--space-md);
+}
+
 .base-info-card__icon {
   display: none;
+}
+
+.base-info-card__media {
+  display: block;
+  flex-basis: 100%;
 }
 
 .base-info-card__body,
