@@ -1,7 +1,7 @@
 
 /* Product teaser */
 .products-section {
-  padding: 5.5rem 7%;
+  padding: var(--space-xl) var(--page-gutter);
   background: #f5f4ef;
   color: #1e222c;
 }
@@ -12,11 +12,12 @@
 }
 
 .products-teaser-heading {
+  /* Eyebrow, heading, then the text below it, like BaseHeading */
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 3rem;
-  margin-bottom: 2.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
 }
 
 .products-teaser-heading > div {
@@ -25,10 +26,7 @@
 
 .products-teaser-heading h2 {
   margin: 0;
-  font-size: clamp(3rem, 5vw, 4.7rem);
-  font-weight: 800;
-  letter-spacing: -0.075em;
-  line-height: 0.98;
+  font-size: var(--text-xl);
 }
 
 .products-teaser-heading h2 span {
@@ -37,18 +35,17 @@
 }
 
 .products-teaser-heading > p {
-  max-width: 370px;
-  margin: 0 0 0.3rem;
+  max-width: 36rem;
+  margin: 0;
   color: #68717c;
-  font-size: 0.9rem;
-  line-height: 1.8;
+  font-size: var(--text-md);
 }
 
 /* Main product cards */
 .products-teaser-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: var(--space-md);
 }
 
 .products-teaser-card {
@@ -61,7 +58,7 @@
 }
 
 .products-teaser-card:nth-child(2) {
-  margin-top: 1.2rem;
+  margin-top: var(--space-sm);
   border-radius: 8px 25px 8px 25px;
 }
 
@@ -94,33 +91,32 @@
   top: 1.2rem;
   left: 1.3rem;
   color: rgb(30 34 44 / 60%);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
 }
 
 .teaser-word {
   position: relative;
   z-index: 1;
   color: #1e222c;
-  font-size: clamp(4rem, 7vw, 6.5rem);
-  font-weight: 800;
-  letter-spacing: -0.09em;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-heading);
   line-height: 1;
 }
 
 .handwerk-teaser .teaser-word {
-  font-size: clamp(3rem, 5.5vw, 5rem);
 }
 
 .teaser-tag {
   position: relative;
   z-index: 1;
-  margin-top: 0.7rem;
+  margin-top: var(--space-xs);
   color: #4d648a;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
   text-align: center;
 }
 
@@ -150,24 +146,21 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1.5rem;
-  padding: 1.4rem 1.5rem;
+  gap: var(--space-md);
+  padding: var(--space-md);
 }
 
 .teaser-info h3 {
-  margin: 0 0 0.45rem;
+  margin: 0 0 var(--space-xs);
   color: #1e222c;
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: -0.045em;
+  font-size: var(--text-lg);
 }
 
 .teaser-info p {
   max-width: 440px;
   margin: 0;
   color: #68717c;
-  font-size: 0.82rem;
-  line-height: 1.7;
+  font-size: var(--text-sm);
 }
 
 .teaser-arrow {
@@ -180,7 +173,6 @@
   border-radius: 50%;
   background: #e8e5dc;
   color: #1e222c;
-  font-size: 1.1rem;
   transition: transform 0.2s ease;
 }
 
@@ -192,9 +184,9 @@
 .products-bite-note {
   display: flex;
   align-items: center;
-  gap: 1.2rem;
-  margin-top: 2rem;
-  padding: 1.2rem 1.5rem;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
   border: 1px solid #e3e1d9;
   border-radius: 8px 20px 8px 20px;
   background: #ffffff;
@@ -219,43 +211,31 @@
 
 .bite-note-label {
   color: #b98559;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
 }
 
 .bite-note-copy p {
-  margin: 0.3rem 0 0;
+  margin: var(--space-xs) 0 0;
   color: #68717c;
-  font-size: 0.82rem;
-  line-height: 1.7;
+  font-size: var(--text-sm);
 }
 
 .bite-note-word {
   color: #1e222c;
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.08em;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-heading);
 }
 
 /* Responsive */
 @media (max-width: 850px) {
-  .products-section {
-    padding: 4.5rem 6%;
-  }
 
-  .products-teaser-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1rem;
-  }
 
-  .products-teaser-heading > p {
-    max-width: 500px;
-  }
 
   .products-teaser-grid {
-    gap: 1rem;
+    gap: var(--space-sm);
   }
 
   .teaser-visual {
@@ -264,17 +244,14 @@
 }
 
 @media (max-width: 600px) {
-  .products-section {
-    padding: 4rem 1.25rem;
-  }
+
 
   .products-teaser-heading h2 {
-    font-size: clamp(2.8rem, 11vw, 4rem);
   }
 
   .products-teaser-grid {
     grid-template-columns: 1fr;
-    gap: 1.2rem;
+    gap: var(--space-sm);
   }
 
   .products-teaser-card:nth-child(2) {
@@ -286,21 +263,18 @@
   }
 
   .teaser-word {
-    font-size: 5rem;
   }
 
   .handwerk-teaser .teaser-word {
-    font-size: 3.7rem;
   }
 
   .products-bite-note {
     align-items: flex-start;
-    gap: 0.9rem;
-    padding: 1rem;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
   }
 
   .bite-note-word {
-    font-size: 1.5rem;
   }
 }
 

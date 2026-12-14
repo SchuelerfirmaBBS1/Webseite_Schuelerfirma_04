@@ -7,7 +7,8 @@
   overflow: hidden;
   background: #cecdcc;
   color: #1e222c;
-  padding: 4.5rem 0 0 6%;
+  /* Text on the content edge; the image keeps running to the right screen edge */
+  padding: var(--space-xl) 0 0 var(--page-gutter);
 }
 
 .hero-content {
@@ -23,7 +24,7 @@
 }
 
 .hero-visual {
-  padding-bottom: 1rem;
+  padding-bottom: var(--space-sm);
 }
 
 /* =========================================
@@ -36,22 +37,25 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 0;
+  /* Same room below the buttons as the section has above the headline; the image column keeps
+     running to the bottom edge */
+  padding: 0 0 var(--space-xl);
   min-width: 0;
 }
 
 .hero-heading-row {
-  margin-bottom: 2.8rem;
+  margin-bottom: var(--space-lg);
 }
 
 .hero-heading {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  font-size: clamp(4rem, 6.5vw, 6.5rem);
-  font-weight: 950;
+  /* Deliberate exception to the type scale (user, 2026-12-15): the front page title keeps Micky's
+     large, tightly stacked look with the staggered words. Bigger than --text-2xl (about 3rem on
+     phones up to her 6.5rem) and her tight line height instead of --leading-heading */
+  font-size: clamp(2.5rem, 1rem + 6.5vw, 6.5rem);
   line-height: 0.83;
-  letter-spacing: -0.085em;
 }
 
 .hero-heading span {
@@ -87,43 +91,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.2rem;
-}
-
-.primary-link,
-.secondary-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.8rem;
-  text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 700;
-  transition: transform 0.25s ease,
-              box-shadow 0.25s ease,
-              color 0.25s ease;
-}
-
-.primary-link {
-  padding: 1rem 1.4rem;
-  border-radius: 50px;
-  background: #4d648a;
-  color: #ffffff;
-  box-shadow: 4px 5px 0 #d9a477;
-}
-
-.primary-link:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 3px 0 #d9a477;
-}
-
-.secondary-link {
-  padding: 0.8rem 0;
-  color: #1e222c;
-}
-
-.secondary-link:hover {
-  color: #4d648a;
+  gap: var(--space-sm);
 }
 
 /* =========================================
@@ -167,21 +135,20 @@
 
 @media (max-width: 1050px) {
   .hero {
-    padding-left: 5%;
+    padding-left: var(--page-gutter);
   }
 
   .hero-content {
     grid-template-columns: 0.9fr 1.1fr;
-    gap: 1rem;
+    gap: var(--space-sm);
     min-height: 0;
   }
 
   .hero-copy {
-    padding: 0;
+    padding: 0 0 var(--space-xl);
   }
 
   .hero-heading {
-    font-size: clamp(3rem, 5.5vw, 4.8rem);
   }
 
   .hero-visual {
@@ -206,7 +173,7 @@
 @media (max-width: 750px) {
 
   .hero {
-    padding: 2.5rem 5%;
+    padding: var(--space-xl) var(--page-gutter);
   }
 
   .hero-content {
@@ -219,46 +186,27 @@
     display: flex;
     flex-direction: row;
     align-items: flex-start;
-    gap: 1rem;
+    gap: var(--space-sm);
     padding: 0;
   }
 
-  .hero-logo {
-    width: 45px;
-    flex-shrink: 0;
-    margin-top: 0.5rem;
-  }
-
-  .hero-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    width: 100%;
-  }
-
   .hero-heading {
-    font-size: clamp(2.8rem, 9vw, 4.2rem);
     line-height: 0.88;
   }
 
   .hero-heading-row {
-    margin-bottom: 1.8rem;
+    margin-bottom: var(--space-md);
   }
 
   .hero-actions {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.8rem;
+    gap: var(--space-sm);
   }
 
   .hero-visual {
     display: none;
-  }
-
-  .primary-link,
-  .secondary-link {
-    font-size: 0.8rem;
   }
 }
 
@@ -269,11 +217,6 @@
 @media (max-width: 480px) {
 
   .hero-heading {
-    font-size: clamp(2.5rem, 10vw, 3.5rem);
-  }
-
-  .hero-logo {
-    width: 38px;
   }
 }
 
@@ -294,38 +237,30 @@
 }
 @media (max-width: 750px) {
 
+  /* One column: the small logo that used to sit left of the heading is gone, so the text starts
+     on the content edge like every other section */
   .hero-copy {
     display: grid !important;
-    grid-template-columns: 45px minmax(0, 1fr) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: auto auto !important;
-    column-gap: 1rem;
-    row-gap: 1.5rem;
+    row-gap: var(--space-md);
     align-items: start;
   }
 
-  .hero-logo {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .hero-text {
-    display: contents !important;
-  }
-
   .hero-heading-row {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
     margin-bottom: 0;
   }
 
   .hero-actions {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2;
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.8rem;
+    gap: var(--space-sm);
   }
 
   .hero-visual {

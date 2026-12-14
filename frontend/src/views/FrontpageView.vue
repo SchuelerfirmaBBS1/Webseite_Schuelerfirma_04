@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { events } from '../data/events'
+import BaseButton from '@/components/base/BaseButton.vue'
+import BaseDecor from '@/components/base/BaseDecor.vue'
+import BaseImage from '@/components/base/BaseImage.vue'
+import BaseSticker from '@/components/base/BaseSticker.vue'
 
 /* Convert a date in DD.MM.YYYY format into a Date object */
 function parseEventDate(dateString: string): Date {
@@ -61,22 +65,18 @@ function getMonth(dateString: string): string {
     <!-- LEFT SIDE -->
     <div class="hero-copy">
     <div class="hero-heading-row">
-      <div class="hero-heading">
+      <!-- The page title (was a div, so the front page had no h1) -->
+      <h1 class="hero-heading">
         <span class="headline-one">GUTE</span>
         <span class="headline-two">IDEEN.</span>
         <span class="headline-three">SELBST</span>
         <span class="headline-four">GEMACHT.</span>
-      </div>
+      </h1>
     </div>
       <div class="hero-actions">
-        <a href="#produkte" class="primary-link">
-          Unsere Produkte entdecken
-          <span aria-hidden="true">↗</span>
-        </a>
-
-        <a href="#ueber-uns" class="secondary-link">
-          Unser Team kennenlernen
-        </a>
+        <!-- Styleguide: one primary per area, the second action secondary; primary never has an arrow -->
+        <BaseButton variant="primary" href="#produkte">Unsere Produkte entdecken</BaseButton>
+        <BaseButton variant="secondary" href="#ueber-uns">Unser Team kennenlernen</BaseButton>
       </div>
 
       <div class="hero-visual">
@@ -101,7 +101,7 @@ function getMonth(dateString: string): string {
 
     <div class="products-teaser-heading">
       <div>
-        <span class="section-eyebrow">UNSERE PRODUKTWELT</span>
+        <span class="eyebrow">UNSERE PRODUKTWELT</span>
         <h2>
           Kreative Ideen.
           <span>Handgemacht & durchdacht.</span>
@@ -122,7 +122,7 @@ function getMonth(dateString: string): string {
         <div class="teaser-visual">
           <img
             class="teaser-image"
-            src="\images\3D-Druck.png"
+            src="/images/3D-Druck.png"
             alt="3D-gedrucktes Objekt neben einem 3D-Drucker"
             loading="lazy"
           />
@@ -142,7 +142,7 @@ function getMonth(dateString: string): string {
               praktische und kreative 3D-Druck-Produkte.
             </p>
           </div>
-          <span class="teaser-arrow" aria-hidden="true">↗</span>
+          <span class="teaser-arrow" aria-hidden="true"></span>
         </div>
       </article>
 
@@ -151,7 +151,7 @@ function getMonth(dateString: string): string {
         <div class="teaser-visual">
           <img
             class="teaser-image"
-            src="\images\Handwerk.png"
+            src="/images/Handwerk.png"
             alt="Handgefertigte Holzfiguren und Holzarbeiten"
             loading="lazy"
           />
@@ -172,7 +172,7 @@ function getMonth(dateString: string): string {
               handwerkliches Können zusammenkommen.
             </p>
           </div>
-          <span class="teaser-arrow" aria-hidden="true">↗</span>
+          <span class="teaser-arrow" aria-hidden="true"></span>
         </div>
       </article>
 
@@ -202,10 +202,7 @@ function getMonth(dateString: string): string {
 <section class="sustainability-section">
   <div class="sustainability-layout">
     <div class="sustainability-copy">
-      <div class="sustainability-kicker">
-        <span></span>
-        NACHHALTIGKEIT · NEU GEDACHT
-      </div>
+      <p class="eyebrow eyebrow--inverse">NACHHALTIGKEIT NEU GEDACHT</p>
 
       <h2>
         Aus Alt wird
@@ -228,31 +225,26 @@ function getMonth(dateString: string): string {
         Braunschweig.
       </p>
 
-      <a
+      <!-- Standalone link: text variant with the curl arrow (styleguide example) -->
+      <BaseButton
+        variant="text"
+        curl
         href="https://www.recyclingfabrik.com/"
         target="_blank"
         rel="noopener noreferrer"
         class="sustainability-link"
       >
-        <span>Die Recyclingfabrik kennenlernen</span>
-        <span aria-hidden="true">↗</span>
-      </a>
+        Die Recyclingfabrik kennenlernen
+      </BaseButton>
     </div>
 
     <div class="recycling-process">
-      <div class="process-heading">
-        <span>VOM DRUCKREST ZUR NEUEN ROLLE</span>
-        <span>IN DREI SCHRITTEN</span>
-      </div>
 
       <div class="process-grid">
         <article class="process-card">
           <div class="process-image">
-            <img
-              src="https://images.ndr.de/image/beb0e5cd-9b94-4fdb-a73b-5449fd8bafde/AAABlb3YzvM/AAABnR8VW9w/original/recyclingfabrik102.jpg"
-              alt="Gesammelte und zerkleinerte Reste aus dem 3D-Druck"
-              loading="lazy"
-            />
+            <!-- PLACEHOLDER: was an external image (ndr.de); own photo follows -->
+            <BaseImage alt="Platzhalter: Foto von gesammelten Resten aus dem 3D-Druck folgt" frame="plain" class="process-placeholder" />
             <span class="process-number">01</span>
           </div>
 
@@ -268,11 +260,8 @@ function getMonth(dateString: string): string {
 
         <article class="process-card">
           <div class="process-image">
-            <img
-              src="https://die-region.de/fileadmin/user_upload/blogbeitraege/2022/12_Dezember/DSCF0080.jpg"
-              alt="Kleine Kunststoffstücke nach der Zerkleinerung"
-              loading="lazy"
-            />
+            <!-- PLACEHOLDER: was an external image (die-region.de); own photo follows -->
+            <BaseImage alt="Platzhalter: Foto von zerkleinertem Kunststoff folgt" frame="plain" class="process-placeholder" />
             <span class="process-number">02</span>
           </div>
 
@@ -288,11 +277,8 @@ function getMonth(dateString: string): string {
 
         <article class="process-card">
           <div class="process-image">
-            <img
-              src="https://colorfabb.com/media/catalog/product/c/o/color_per_batch4.jpg?bg-color=255%2C255%2C255&canvas=500%3A500&fit=bounds&height=500&optimize=medium&width=500"
-              alt="Rolle mit recyceltem Kunststofffilament"
-              loading="lazy"
-            />
+            <!-- PLACEHOLDER: was an external image (colorfabb.com); own photo follows -->
+            <BaseImage alt="Platzhalter: Foto einer Rolle mit recyceltem Filament folgt" frame="plain" class="process-placeholder" />
             <span class="process-number">03</span>
           </div>
 
@@ -311,7 +297,7 @@ function getMonth(dateString: string): string {
 
   <div class="sustainability-quiz">
     <div class="quiz-copy">
-      <span class="quiz-label">WISSEN ENTDECKEN</span>
+      <span class="eyebrow">WISSEN ENTDECKEN</span>
       <h3>Wie gut kennst du dich mit Plastik und Wasser aus?</h3>
       <p>
         Teste dein Wissen und entdecke spannende Fakten
@@ -342,10 +328,8 @@ function getMonth(dateString: string): string {
       </p>
     </div>
 
-    <RouterLink to="/termine" class="all-events-link">
-      Alle Termine entdecken
-      <span aria-hidden="true">↗</span>
-    </RouterLink>
+    <!-- Standalone link beside the heading: secondary with the curl arrow (styleguide example) -->
+    <BaseButton variant="secondary" curl to="/termine" class="all-events-link">Alle Termine entdecken</BaseButton>
   </div>
 
   <div v-if="upcomingEvents.length > 0" class="events-preview-grid">
@@ -391,7 +375,6 @@ function getMonth(dateString: string): string {
 
       <div class="event-card-bottom">
         <span>PRINT&BITE · HA26B</span>
-        <span aria-hidden="true">↗</span>
       </div>
     </article>
   </div>
@@ -404,10 +387,8 @@ function getMonth(dateString: string): string {
 
   <div class="events-preview-footer">
     <span>Wir freuen uns darauf, dich bei unseren Veranstaltungen zu sehen.</span>
-    <RouterLink to="/termine">
-      Zur vollständigen Terminübersicht
-      <span aria-hidden="true">↗</span>
-    </RouterLink>
+    <!-- Same target as "Alle Termine entdecken" above: plain text link, the curl stays with that one -->
+    <BaseButton variant="text" to="/termine">Zur vollständigen Terminübersicht</BaseButton>
   </div>
 </section>
 
@@ -419,17 +400,18 @@ function getMonth(dateString: string): string {
 
     <div class="about-intro">
       <div class="about-photo">
+        <!-- Big swirl behind the photo's top left corner, peeking out -->
+        <BaseDecor kind="swirl" size="lg" class="about-photo-swirl" />
+        <!-- Same team photo as on the about page -->
         <img
-          src="/images/ha26b_image.jpeg"
-          alt="Die Klasse HA26B – das Team hinter Print & Bite"
+          src="/images/artefakt/team-ha26b-gross.jpg"
+          alt="Die Klasse HA26B, das Team hinter PRINT&BITE"
         />
-        <span class="about-photo-caption">
-          Das Team hinter Print & Bite
-        </span>
+        <BaseSticker tilt="left" class="about-photo-caption">Das Team hinter Print & Bite</BaseSticker>
       </div>
 
       <div class="about-intro-copy">
-        <span class="section-eyebrow">DAS TEAM HINTER PRINT & BITE</span>
+        <span class="eyebrow">DAS TEAM HINTER PRINT & BITE</span>
         <h2>Wir sind <span>Print & Bite!</span></h2>
 
         <p>
@@ -446,11 +428,14 @@ function getMonth(dateString: string): string {
           Wir verbinden moderne Technologie mit leckerem Genuss und
           handgemachter Qualität.
         </p>
+
+        <!-- Standalone link: secondary with the curl arrow (styleguide) -->
+        <BaseButton variant="secondary" curl to="/ueber-uns" class="about-more-link">Mehr über uns</BaseButton>
       </div>
     </div>
 
     <div class="about-who">
-      <span class="section-eyebrow">WER WIR SIND</span>
+      <span class="eyebrow">WER WIR SIND</span>
       <h3>Eine Klasse. Ein Unternehmen. Viele Ideen.</h3>
 
       <p>
@@ -464,7 +449,7 @@ function getMonth(dateString: string): string {
 
     <div class="about-areas">
       <div class="about-areas-heading">
-        <span class="section-eyebrow">WAS WIR MACHEN</span>
+        <span class="eyebrow">WAS WIR MACHEN</span>
         <h3>Drei Bereiche, eine gemeinsame Idee.</h3>
         <p>
           Unsere Schülerfirma teilt sich in drei kreative und nachhaltige
@@ -508,7 +493,7 @@ function getMonth(dateString: string): string {
 
     <div class="about-why">
       <div class="about-why-heading">
-        <span class="section-eyebrow">WARUM WIR DAS MACHEN</span>
+        <span class="eyebrow eyebrow--inverse">WARUM WIR DAS MACHEN</span>
         <h3>Mehr als nur Unterricht.</h3>
       </div>
 
@@ -543,47 +528,11 @@ function getMonth(dateString: string): string {
 <style scoped src="../assets/css/home/about.css"></style>
 
 <style scoped>
-/* Responsive */
+/* Page-specific responsive rules (the rest lives in assets/css/home/) */
 @media (max-width: 1000px) {
-
-.hero {
-  padding-right: 5%;
-  padding-left: 5%;
-}
-
-.hero-content {
-  gap: 2rem;
-}
-
-.hero-composition {
-  min-height: 390px;
-}
-
-.hero-card {
-  width: 190px;
-  height: 205px;
-  padding: 1.1rem;
-}
-
-.hero-card-image {
-  height: 90px;
-}
-
-.hero-composition {
-  min-height: 430px;
-}
-.hero-card strong {
-  font-size: 1.7rem;
-}
-
-.hero-shape-back {
-  width: 220px;
-  height: 220px;
-}
-
-.product-visual {
-  min-height: 350px;
-}
+  .hero-content {
+    gap: var(--space-lg);
+  }
 
   .events-preview-grid {
     grid-template-columns: 1fr;
@@ -592,101 +541,10 @@ function getMonth(dateString: string): string {
   .event-preview-card {
     min-height: auto;
   }
-
-  .about-content {
-    gap: 2.5rem;
-  }
-
-  .about-image-placeholder {
-    min-height: 400px;
-  }
-
-  .contact-content {
-    gap: 2.5rem;
-  }
-}
-
-@media (max-width: 700px) {
-
-.hero {
-  padding: 2.5rem 1.25rem;
-}
-
-.hero-content {
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
-}
-
-.hero-copy {
-  padding: 0;
-}
-
-.hero-copy h1 {
-  font-size: clamp(2.8rem, 12vw, 4.5rem);
-}
-
-.hero-bottom-note {
-  margin-top: 2.5rem;
-}
-
-.hero-visual {
-  width: auto;
-  max-width: 500px;
-  margin: 0 auto;
-  transform: none;
-}
-
-.hero-composition {
-  min-height: 390px;
-}
-.hero-card {
-  width: 180px;
-  height: 195px;
-  padding: 1rem;
-}
-
-.hero-card-image {
-  height: 85px;
-}
-
-
-  .products-section {
-    padding: 3.5rem 1.25rem;
-  }
-
-.product-grid {
-  grid-template-columns: 1fr;
-  gap: 2rem;
-}
-
-.product-visual {
-  min-height: 350px;
-}
-}
-
-@media (max-width: 450px) {
-
-  .form-row {
-    grid-template-columns: 1fr;
-  }
-
-  .visual-category {
-    font-size: 0.55rem;
-  }
-
-  .print-visual::before {
-    width: 180px;
-    height: 180px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .primary-link,
-  .product-arrow,
-  .sustainability-link,
-  .event-preview-card,
-  .all-events-link,
-  .contact-submit {
+  .event-preview-card {
     transition: none;
   }
 }
