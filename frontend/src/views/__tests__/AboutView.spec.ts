@@ -32,10 +32,12 @@ describe('AboutView', () => {
     expect(wrapper.text()).toContain('Schülerunternehmen der BBS I Lüneburg')
   })
 
-  it('shows the three areas with links to their front page sections', async () => {
+  it('links the Print and Bite areas to their sections on this page', async () => {
     const wrapper = await mountAbout()
     const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
-    expect(hrefs).toEqual(expect.arrayContaining(['/#print', '/#handwerk', '/#bite']))
+    expect(hrefs).toEqual(expect.arrayContaining(['#print', '#bite']))
+    expect(wrapper.find('section#print').exists()).toBe(true)
+    expect(wrapper.find('section#bite').exists()).toBe(true)
   })
 
   it('ends with links to the events and the contact page', async () => {

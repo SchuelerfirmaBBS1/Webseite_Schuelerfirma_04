@@ -21,19 +21,20 @@ import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
+/** The three areas; the links jump to their sections further down this page */
 const areas: FeatureItem[] = [
   {
     icon: Printer,
     title: 'Print',
     text: 'Schlüsselanhänger aus dem 3D-Drucker, gedruckt mit recyceltem Filament.',
-    href: '/#print',
+    href: '#print',
     linkLabel: 'Mehr zu Print',
   },
   {
     icon: Croissant,
     title: 'Bite',
     text: 'Pizzaschnecken und Brezeln, liebevoll selbst gebacken.',
-    href: '/#bite',
+    href: '#bite',
     linkLabel: 'Mehr zu Bite',
   },
   {
@@ -157,7 +158,7 @@ const tasks = [
     <!-- Print: how a keychain is made. The printer is a cut-out on white like the graffiti (the
          light section is white too, so it needs no frame); the printer's name as a sticker and
          a keychain made on it in a round frame, laid out like the hero collage -->
-    <BaseSection tone="light">
+    <BaseSection id="print" tone="light">
       <BaseMediaText>
         <template #media>
           <div class="print__stage">
@@ -197,7 +198,7 @@ const tasks = [
     </BaseSection>
 
     <!-- Bite: the one dark band of the page (never the last section) -->
-    <BaseSection tone="dark">
+    <BaseSection id="bite" tone="dark">
       <BaseMediaText reverse>
         <template #media>
           <div class="bite__media">
