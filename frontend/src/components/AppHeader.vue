@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
 import logoText from '@/assets/brand/logo-text-light.svg'
 import BaseButton from '@/components/base/BaseButton.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
-
-const { t } = useI18n()
 </script>
 
 <template>
@@ -20,27 +17,27 @@ const { t } = useI18n()
       <!-- Navigation -->
       <nav class="navigation" aria-label="Hauptnavigation">
         <RouterLink to="/" class="nav-link">
-          {{ t('navigation.home') }}
+          Startseite
         </RouterLink>
 
         <a href="/#produkte" class="nav-link">
-          {{ t('navigation.products') }}
+          Produkte
         </a>
 
         <RouterLink to="/termine" class="nav-link">
-          {{ t('navigation.dates') }}
+          Termine
         </RouterLink>
 
         <RouterLink to="/archiv" class="nav-link">
-          {{ t('navigation.archive') }}
+          Archiv
         </RouterLink>
 
         <RouterLink to="/ueber-uns" class="nav-link">
-          {{ t('navigation.about') }}
+          Über uns
         </RouterLink>
 
         <BaseButton variant="secondary" size="sm" to="/kontakt">
-          {{ t('navigation.contact') }}
+          Kontakt
         </BaseButton>
 
         <!-- Light/dark mode (not functional yet) -->
