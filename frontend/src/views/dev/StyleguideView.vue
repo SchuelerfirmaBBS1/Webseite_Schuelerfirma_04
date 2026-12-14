@@ -537,6 +537,7 @@ function fakeSubmit() {
         <span class="icon-size"><BaseIcon :icon="Mail" size="sm" /> <code>sm</code> 16 px, in kleinem Text</span>
         <span class="icon-size"><BaseIcon :icon="Mail" /> <code>md</code> 20 px, Standard</span>
         <span class="icon-size"><BaseIcon :icon="Mail" size="lg" /> <code>lg</code> 24 px, alleinstehend</span>
+        <span class="icon-size"><BaseIcon :icon="Mail" size="xl" /> <code>xl</code> 48 px, ein großes Deko-Icon (z. B. am Modal-Titel); Linie wächst mit (4 px), sonst wirkt es zu dünn</span>
       </div>
 
       <h3 class="sub-title">Im Einsatz</h3>
@@ -864,6 +865,7 @@ function fakeSubmit() {
           Schließen-Button beenden es; der Fokus bleibt im Dialog. Mit <code>persistent</code> schließen
           nur der Schließen-Button und eigene Aktionen, z. B. solange ein einmaliges Passwort angezeigt wird.
           <code>size</code>: sm (kurze Bestätigungen), md (Standard), lg (Formulare mit mehreren Aktionen).
+          <code>icon</code> setzt ein großes Icon (48 px, Dunkelblau) vor den Titel; der Slot <code>icon</code> ersetzt es, z. B. für den Cookie in Terrakotta im Cookie-Dialog.
         </p>
       </BaseHeading>
       <div class="demo-rows">
@@ -884,7 +886,7 @@ function fakeSubmit() {
         </template>
       </BaseModal>
 
-      <BaseModal v-model:open="smallModalOpen" size="sm" title="Nachricht gesendet">
+      <BaseModal v-model:open="smallModalOpen" size="sm" title="Nachricht gesendet" :icon="Check">
         <p>Danke! Wir melden uns bald bei dir.</p>
         <template #actions>
           <BaseButton variant="accent" size="sm" @click="smallModalOpen = false">Alles klar</BaseButton>

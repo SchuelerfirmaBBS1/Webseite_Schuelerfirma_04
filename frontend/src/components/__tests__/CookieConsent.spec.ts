@@ -56,6 +56,8 @@ describe('cookie consent', () => {
   it('asks on the first visit and loads no map until allowed', async () => {
     const { wrapper } = await mountAt('/')
     expect(dialogOpen()).toBe(true)
+    expect(document.querySelector('dialog .lucide-cookie.cookie-consent__icon')).not.toBeNull()
+    expect(document.querySelectorAll('dialog .base-modal__actions .cookie-consent__crumb')).toHaveLength(5)
     expect(wrapper.find('iframe').exists()).toBe(false)
     expect(wrapper.find('.location-map--blocked .lucide-map').exists()).toBe(true)
   })

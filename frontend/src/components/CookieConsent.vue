@@ -7,11 +7,62 @@
  */
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { Cookie } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseDecor from '@/components/base/BaseDecor.vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
 import { useConsentStore } from '@/stores/consent'
 
 const LEGAL_PATHS = ['/datenschutz', '/impressum']
+
+interface Crumb {
+  kind: 'salt' | 'grain'
+  size: 'sm' | 'md'
+  style: Record<string, string>
+}
+
+/**
+ * Crumbs keep the same room to the dialog edge and to the buttons at every width, because every
+ * distance is built from the padding (--space-lg): half the padding (EDGE) puts a grain right in the
+ * middle between edge and button.
+ */
+const EDGE = 'var(--space-lg) / 2'
+
+/** A single grain (sm box 1.5rem), placed by its centre against a lower corner of the dialog */
+function grain(side: 'left' | 'right', x: string, y: string, scale: number, turn: number): Crumb {
+  return {
+    kind: 'grain',
+    size: 'sm',
+    style: {
+      [side]: `calc(${x} - 0.75rem)`,
+      bottom: `calc(${y} - 0.75rem)`,
+      transform: `scale(${scale}) rotate(${turn}deg)`,
+    },
+  }
+}
+
+/**
+ * The salt cluster as on /styleguide (md, unscaled: scaling a smaller one would also scale its 3px
+ * outlines and close the gaps between the grains). Its grains start 0.45rem from the box's left and end
+ * 0.55rem above its bottom, so the cluster itself starts on the text's left edge (--space-lg). The left
+ * side sits 0.5rem (8px) higher than the grains on the right.
+ */
+const cluster: Crumb = {
+  kind: 'salt',
+  size: 'md',
+  style: { left: 'calc(var(--space-lg) - 0.45rem)', bottom: `calc(${EDGE} - 0.05rem)` },
+}
+
+/** Left: the cluster and one grain before "Nur notwendige"; right: three grains in the padding beside
+ *  and below "Google Maps erlauben" */
+const crumbs: Crumb[] = [
+  cluster,
+  grain('left', 'var(--space-lg) + 4rem', `${EDGE} + 0.5rem`, 0.6, -15),
+  grain('right', EDGE, 'var(--space-lg) + 2.4rem', 0.5, 20),
+  grain('right', EDGE, 'var(--space-lg) + 0.9rem', 0.6, -40),
+  grain('right', `${EDGE} + 1.4rem`, EDGE, 0.6, 30),
+]
 
 const consent = useConsentStore()
 const route = useRoute()
@@ -28,6 +79,10 @@ const open = computed({
 
 <template>
   <BaseModal v-model:open="open" title="Cookies und externe Inhalte" persistent>
+    <template #icon>
+      <BaseIcon :icon="Cookie" size="xl" class="cookie-consent__icon" />
+    </template>
+
     <div class="cookie-consent">
       <p>
         Wir setzen nur Cookies, die für die Webseite technisch nötig sind. Für die Karte zu unserem
@@ -47,11 +102,38 @@ const open = computed({
       <!-- Same variant for both on purpose: declining must be as easy and as visible as accepting -->
       <BaseButton variant="secondary" @click="consent.decide(false)">Nur notwendige</BaseButton>
       <BaseButton variant="secondary" @click="consent.decide(true)">Google Maps erlauben</BaseButton>
+
+      <!-- Crumbs from 48rem (on phones the buttons fill the width) -->
+      <BaseDecor
+        v-for="(item, index) in crumbs"
+        :key="index"
+        :kind="item.kind"
+        :size="item.size"
+        class="cookie-consent__crumb"
+        :style="item.style"
+      />
     </template>
   </BaseModal>
 </template>
 
 <style scoped>
+.cookie-consent__icon {
+  color: var(--color-terracotta);
+}
+
+/* Crumbs: terracotta salt clusters and grains, placed against the dialog (the nearest positioned
+   box); positions in `crumbs` */
+.cookie-consent__crumb {
+  position: absolute;
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .cookie-consent__crumb {
+    display: block;
+  }
+}
+
 .cookie-consent {
   display: flex;
   flex-direction: column;
