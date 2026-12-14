@@ -223,12 +223,6 @@ const tasks = [
           <p>Wir backen frisch und 100% selbstgemacht. An unseren Ständen kann man unsere dampfenden Köstlichkeiten probieren.</p>
         </BaseHeading>
 
-        <ol class="steps">
-          <li v-for="step in bakingSteps" :key="step.title" class="steps__item">
-            <strong>{{ step.title }}:</strong> {{ step.text }}
-          </li>
-        </ol>
-
         <BaseSticker tone="cream" tilt="left">Jeden Verkaufstag frisch</BaseSticker>
       </BaseMediaText>
     </BaseSection>
@@ -358,7 +352,7 @@ const tasks = [
   margin-top: var(--space-lg);
 }
 
-/* Step lists (print, baking, how we work): plain numbered list like the recycling steps on
+/* Step lists (print, how we work): plain numbered list like the recycling steps on
    the front page */
 .steps {
   display: grid;
