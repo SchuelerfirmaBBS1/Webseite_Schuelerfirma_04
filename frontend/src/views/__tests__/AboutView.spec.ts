@@ -40,6 +40,14 @@ describe('AboutView', () => {
     expect(wrapper.find('section#bite').exists()).toBe(true)
   })
 
+  it('links the Recyclingfabrik in the Print section, in a new tab', async () => {
+    const wrapper = await mountAbout()
+    const link = wrapper.find('section#print a[href="https://www.recyclingfabrik.com/"]')
+    expect(link.text()).toContain('Recyclingfabrik Braunschweig')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toBe('noopener noreferrer')
+  })
+
   it('ends with links to the events and the contact page', async () => {
     const wrapper = await mountAbout()
     const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))

@@ -194,6 +194,18 @@ const tasks = [
             <strong>{{ step.title }}:</strong> {{ step.text }}
           </li>
         </ol>
+
+        <!-- Standalone text link, so it gets the curl arrow (styleguide rule); external like the
+             footer links, so it opens in a new tab -->
+        <BaseButton
+          variant="text"
+          curl
+          href="https://www.recyclingfabrik.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Recyclingfabrik Braunschweig
+        </BaseButton>
       </BaseMediaText>
     </BaseSection>
 
