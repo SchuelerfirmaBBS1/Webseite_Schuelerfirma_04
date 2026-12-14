@@ -21,7 +21,6 @@ import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
-/** The three areas in the order Print, Bite, Handwerk; the links lead to their sections on the front page */
 const areas: FeatureItem[] = [
   {
     icon: Printer,
@@ -33,7 +32,7 @@ const areas: FeatureItem[] = [
   {
     icon: Croissant,
     title: 'Bite',
-    text: 'Pizzaschnecken und Brezeln, selbst gebacken für zwischendurch.',
+    text: 'Pizzaschnecken und Brezeln, liebevoll selbst gebacken.',
     href: '/#bite',
     linkLabel: 'Mehr zu Bite',
   },
@@ -46,15 +45,15 @@ const areas: FeatureItem[] = [
   },
 ]
 
-/** How a keychain is made; PLACEHOLDER: confirm the steps with the print team */
+/** How a keychain is made */
 const printSteps = [
-  { title: 'Entwerfen', text: 'Am Computer zeichnen wir das Modell, zum Beispiel ein Herz zum Teilen.' },
+  { title: 'Entwerfen', text: 'Am Computer wird das Modell in einem 3D-Programm entworfen.' },
   { title: 'Drucken', text: 'Der 3D-Drucker baut es Schicht für Schicht aus recyceltem Filament auf.' },
   { title: 'Nacharbeiten', text: 'Wir entfernen Reste vom Druck und bringen Ring und Karabiner an.' },
-  { title: 'Prüfen', text: 'Nur Anhänger, die gut halten und sauber aussehen, kommen an den Stand.' },
+  { title: 'Prüfen', text: 'Nur Anhänger, die gut halten und sauber aussehen kommen an den Stand.' },
 ]
 
-/** How the pizza snails are made; PLACEHOLDER: confirm the steps with the baking team */
+/** How the pizza snails are made */
 const bakingSteps = [
   { title: 'Teig', text: 'Wir bereiten den Teig vor und lassen ihn gehen.' },
   { title: 'Belegen', text: 'Ausrollen, belegen, zum Beispiel mit Käse und Schinken, und aufrollen.' },
@@ -62,11 +61,11 @@ const bakingSteps = [
   { title: 'Verkaufen', text: 'Noch am selben Tag gibt es sie an unserem Stand.' },
 ]
 
-/** What the class does itself; PLACEHOLDER: confirm the tasks with the team */
+/** What the class does itself */
 const tasks = [
   { title: 'Planen', text: 'Wir suchen Termine aus, planen den Stand und teilen die Schichten ein.' },
   { title: 'Kalkulieren', text: 'Wir rechnen Material und Zeit durch und legen fest, was wir verkaufen.' },
-  { title: 'Herstellen', text: 'Wir drucken die Anhänger und backen am Verkaufstag frisch.' },
+  { title: 'Herstellen', text: 'Wir drucken die Anhänger nach Bedarf und backen am Verkaufstag frisch.' },
   { title: 'Verkaufen', text: 'Am Stand beraten wir, kassieren und werten danach aus, was gut lief.' },
 ]
 </script>
@@ -79,9 +78,9 @@ const tasks = [
         <div class="hero__copy enter">
           <BaseHeading :level="1" eyebrow="Über uns" title="Wir sind" highlight="PRINT&amp;BITE">
             <p>
-              Wir sind die einjährige Berufsfachschule Wirtschaft mit Schwerpunkt Handel und IT an der
-              BBS&nbsp;I Lüneburg. Wirtschaft lernen wir hier nicht nur im Unterricht, sondern im eigenen
-              Unternehmen.
+              Wir sind die Berufsfachschule Wirtschaft an der BBS&nbsp;I Lüneburg.
+              <br>Wirtschaft lernen wir hier nicht nur im Unterricht, sondern praxisnah im eigenen Schülerunternehmen.
+              Wir übernehmen die Planung, Herstellung und den Verkauf an unserem eigenen Ständen.
             </p>
           </BaseHeading>
         </div>
@@ -93,13 +92,13 @@ const tasks = [
                class stays visible. The small one is a close-up of the products at our sales stand. -->
           <BaseFrame
             src="/images/artefakt/team-ha26b-gross.jpg"
-            alt="Die Klasse HA26B, das Team hinter PRINT&BITE, auf einer Wiese unter Bäumen"
+            alt="Die Klasse HA26B, das Team hinter PRINT&BITE"
             plate="blue"
             class="hero__frame-main"
           />
           <BaseFrame
             src="/images/artefakt/verkauf-ente-anhaenger.jpg"
-            alt="Unser Verkaufsstand: eine Holzente aus der BBS II mit bunten Schlüsselanhängern aus dem 3D-Drucker, davor Schilder mit den Produkten"
+            alt="Unser Verkaufsstand: eine Holzente aus der BBS II mit bunten Schlüsselanhängern aus dem 3D-Drucker"
             plate="terracotta"
             tilt="right"
             label="Am Stand"
@@ -116,7 +115,7 @@ const tasks = [
 
     <!-- What we do: the three areas -->
     <BaseSection tone="light">
-      <BaseHeading eyebrow="Was wir machen" title="Drei Bereiche, ein Stand">
+      <BaseHeading eyebrow="Was wir machen" title="Unsere Bereiche">
         <p>Alles, was wir herstellen oder anbieten, verkaufen wir an unseren Ständen in der Schule und auf Veranstaltungen.</p>
       </BaseHeading>
       <BaseFeatureList :items="areas" class="areas" />
@@ -141,7 +140,7 @@ const tasks = [
 
         <BaseHeading eyebrow="So arbeiten wir" title="Vom ersten Entwurf bis zur Kasse">
           <p>
-            3D-Druck, Backen, Verkauf und Marketing liegen komplett in unserer Hand. Dabei übernehmen wir
+            Herstellung, Verkauf und Marketing liegen komplett in unserer Hand. Dabei übernehmen wir
             als Team Verantwortung für jede Entscheidung.
           </p>
         </BaseHeading>
