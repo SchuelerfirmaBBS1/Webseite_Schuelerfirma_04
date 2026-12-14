@@ -25,11 +25,10 @@ const messages = {
   },
 }
 
-const savedLocale = localStorage.getItem('language')
 
 const i18n = createI18n({
   legacy: false,
-  locale: savedLocale === 'en' ? 'en' : 'de',
+  locale: 'de',
   fallbackLocale: 'de',
   messages,
 })
