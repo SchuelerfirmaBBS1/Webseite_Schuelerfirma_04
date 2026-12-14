@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * About page (/ueber-uns, issue #2): who runs PRINT&BITE, what we do, how we work and the
- * notice that we are a student company of BBS I (Lastenheft requirement 2).
+ * About page (/ueber-uns, issue #2): who runs PRINT&BITE, what we do and how we work. The
+ * notice that we are a student company of BBS I (Lastenheft requirement 2) is in the footer.
  * Built only from design system blocks; sections alternate cream / light, the last one is
  * never dark (it would merge with the ink footer).
  *
@@ -200,7 +200,7 @@ const tasks = [
           target="_blank"
           rel="noopener noreferrer"
         >
-          zur Recyclingfabrik Braunschweig
+          zur Recyclingfabrik
         </BaseButton>
       </BaseMediaText>
     </BaseSection>
@@ -220,7 +220,7 @@ const tasks = [
           </div>
         </template>
 
-        <BaseHeading eyebrow="Bite" title="Frisch gebacken" highlight="für euch." inverse>
+        <BaseHeading eyebrow="Bite" title="Frisch gebacken" highlight="für euch" inverse>
           <p>Wir backen frisch und 100% selbstgemacht. An unseren Ständen kann man unsere dampfenden Köstlichkeiten probieren.</p>
         </BaseHeading>
 
@@ -247,39 +247,28 @@ const tasks = [
           />
         </template>
 
-        <BaseHeading eyebrow="Selbst gestaltet" title="Vom Stand-Schild auf die Webseite">
+        <BaseHeading eyebrow="Handwerk" title="Gesägt und Gehobelt">
           <!-- PLACEHOLDER: name the artist only with their consent -->
           <p>
-            Unseren Schriftzug hat jemand aus der Klasse von Hand mit Marker auf das Schild an unserem
-            Stand gezeichnet. Er gefiel uns so gut, dass er jetzt auch hier zu sehen ist.
+            Wir arbeiten in Kooperation mit der BBS II. Die Schüler dort stellen handgefertigte Kunstwerke aus Holz her, und wir verkaufen diese an unseren Ständen.
           </p>
         </BaseHeading>
+
+        <BaseButton
+          variant="text"
+          curl
+          href="https://www.georg-sonnin-schule.de/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          zur Georg-Sonnin-Schule
+        </BaseButton>
+
       </BaseMediaText>
     </BaseSection>
 
-    <!-- Key facts and the student company notice (Lastenheft requirement 2) -->
+    <!-- Call to action; cream after the light graffiti section, and never dark as the last section -->
     <BaseSection tone="cream">
-      <BaseHeading eyebrow="Auf einen Blick" title="Ein Schülerunternehmen der BBS&nbsp;I">
-        <!-- PLACEHOLDER: legal wording to be checked with the school (see Impressum, issue #8) -->
-        <p>
-          PRINT&amp;BITE ist ein Schülerunternehmen der BBS&nbsp;I Lüneburg. Wir arbeiten im Rahmen des
-          Unterrichts und werden dabei von unseren Lehrkräften begleitet.
-        </p>
-      </BaseHeading>
-
-      <!-- One key fact per area (styleguide rule for BaseInfoCard); school and class are in the text above -->
-      <div class="facts">
-        <BaseInfoCard label="Kooperation" :icon="Hammer">
-          BBS&nbsp;II
-          <template #detail>Die Holzprodukte an unseren Ständen kommen aus der BBS&nbsp;II.</template>
-        </BaseInfoCard>
-        <!-- Small sage salt centred on the card's top right corner (empty padding there) -->
-        <BaseDecor kind="salt" color="sage" size="sm" class="facts__salt" />
-      </div>
-    </BaseSection>
-
-    <!-- Call to action; light, since the last section is never dark -->
-    <BaseSection tone="light">
       <BaseSectionHead>
         <BaseHeading eyebrow="Vorbeischauen" title="Komm an unseren Stand">
           <p>Am Stand erzählen wir dir gern mehr. Oder schreib uns einfach.</p>
@@ -366,8 +355,7 @@ const tasks = [
   }
 }
 
-.areas,
-.facts {
+.areas {
   margin-top: var(--space-lg);
 }
 
@@ -420,12 +408,15 @@ const tasks = [
   width: 62%;
 }
 
-/* Printer name centred on the printer's top edge, at the left over the filament box.
+/* Printer name on the front of the filament box (AMS), hanging out past the printer's left
+   side into the page gutter; capped by --container-padding like the hero swirl, so it never
+   leaves the screen on phones. Its height follows the printer image, which scales with the
+   stage width (cqw), so it stays on the box at every size.
    translate, not transform: transform would replace the sticker's own tilt */
 .print__sticker {
   position: absolute;
-  top: var(--space-md);
-  left: 0;
+  top: calc(var(--space-md) + 6cqw);
+  left: calc(min(var(--space-lg), var(--container-padding)) * -1);
   translate: 0 -50%;
 }
 
@@ -434,20 +425,6 @@ const tasks = [
   right: 0;
   bottom: 0;
   width: 52%;
-}
-
-/* Fact card with the salt on its corner; as wide as the card */
-.facts {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-}
-
-.facts__salt {
-  position: absolute;
-  top: 0;
-  right: 0;
-  transform: translate(50%, -50%) rotate(15deg);
 }
 
 /* Bite: the padding is the room around the photo for the salt, so nothing leaves the screen
@@ -483,6 +460,12 @@ const tasks = [
   right: calc(var(--space-md) - var(--space-sm));
   bottom: calc(var(--space-md) - var(--space-sm));
   transform: translate(50%, 50%) rotate(150deg);
+}
+
+/* Link on its own line below the detail text in the BBS II card */
+.coop__link {
+  display: block;
+  margin-top: var(--space-xs);
 }
 
 .cta__actions {
