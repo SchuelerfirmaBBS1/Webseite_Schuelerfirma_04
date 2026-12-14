@@ -40,7 +40,7 @@ const AREAS: { name: string; icon: LucideIcon }[] = [
 
 /** Decoration sets, in turn: every second category (the 2nd, 4th, ...) gets the next one, so
  *  decorated and plain sections alternate and the decorations don't repeat right away */
-const DECORATIONS: CategoryDecoration[] = ['swirl', 'salt', 'mixed']
+const DECORATIONS: CategoryDecoration[] = ['swirl', 'salt', 'mixed', 'crumbs']
 
 function decorationOf(index: number): CategoryDecoration | undefined {
   if (index % 2 === 0) return undefined
