@@ -20,9 +20,9 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
           Startseite
         </RouterLink>
 
-        <a href="/#produkte" class="nav-link">
+        <RouterLink to="/produkte" class="nav-link">
           Produkte
-        </a>
+        </RouterLink>
 
         <RouterLink to="/termine" class="nav-link">
           Termine

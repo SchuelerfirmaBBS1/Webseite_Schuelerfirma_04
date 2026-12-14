@@ -19,8 +19,10 @@ const props = withDefaults(
     frame?: 'offset' | 'organic' | 'blob' | 'plain'
     /** Outline for frame="blob"; alternate when two blob photos are near each other */
     blobShape?: BlobShape
+    /** cover fills the ratio and crops; contain shows the whole photo on cream (e.g. enlarged views) */
+    fit?: 'cover' | 'contain'
   }>(),
-  { alt: '', ratio: '4 / 3', frame: 'offset', blobShape: 1 },
+  { alt: '', ratio: '4 / 3', frame: 'offset', blobShape: 1, fit: 'cover' },
 )
 
 // Every instance needs its own clipPath id, or two blob photos would share one outline
@@ -38,6 +40,7 @@ const clipStyle = computed(() =>
       'base-image--organic': frame === 'organic',
       'base-image--blob': frame === 'blob',
       'base-image--plain': frame === 'plain',
+      'base-image--contain': fit === 'contain',
     }"
     :style="{ aspectRatio: ratio }"
   >
@@ -85,6 +88,14 @@ const clipStyle = computed(() =>
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
+}
+
+.base-image--contain {
+  background: var(--color-cream);
+}
+
+.base-image--contain .base-image__img {
+  object-fit: contain;
 }
 
 .base-image--offset {

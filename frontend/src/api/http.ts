@@ -13,8 +13,8 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'TRACE'])
 export const REQUEST_TIMEOUT_MS = 10_000
 
 /** The caller's abort signal (if any) combined with the request timeout. */
-function withTimeout(signal: AbortSignal | null | undefined): AbortSignal {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+function withTimeout(signal: AbortSignal | null | undefined, ms = REQUEST_TIMEOUT_MS): AbortSignal {
+  const timeout = AbortSignal.timeout(ms)
   return signal ? AbortSignal.any([signal, timeout]) : timeout
 }
 
@@ -66,6 +66,10 @@ export function assertAuthorized(response: Response): void {
 export interface ApiRequestInit extends Omit<RequestInit, 'body'> {
   /** Sent as JSON body with the matching Content-Type */
   json?: unknown
+  /** Sent as multipart/form-data (file uploads); the browser sets the Content-Type with its boundary */
+  form?: FormData
+  /** Own time limit instead of REQUEST_TIMEOUT_MS, e.g. for large uploads */
+  timeoutMs?: number
 }
 
 /** Current value of the CSRF cookie. Read fresh for every request, never cached (the token changes on login/logout). */
@@ -115,7 +119,7 @@ async function isCsrfRejection(response: Response): Promise<boolean> {
 }
 
 function send(path: string, init: ApiRequestInit, method: string): Promise<Response> {
-  const { json, headers: initHeaders, signal, ...rest } = init
+  const { json, form, timeoutMs, headers: initHeaders, signal, ...rest } = init
   const headers = new Headers(initHeaders)
 
   if (json !== undefined) {
@@ -132,8 +136,8 @@ function send(path: string, init: ApiRequestInit, method: string): Promise<Respo
     ...rest,
     method,
     headers,
-    signal: withTimeout(signal),
-    body: json === undefined ? undefined : JSON.stringify(json),
+    signal: withTimeout(signal, timeoutMs),
+    body: json === undefined ? form : JSON.stringify(json),
   })
 }
 
