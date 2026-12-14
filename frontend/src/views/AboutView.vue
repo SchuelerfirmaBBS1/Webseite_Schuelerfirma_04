@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * About page (/ueber-uns, issue #2): who runs PRINT&BITE, what we do, how we work and the
- * notice that we are a student company of BBS I (Lastenheft requirement 2).
+ * About page (/ueber-uns, issue #2): who runs PRINT&BITE, what we do and how we work. The
+ * notice that we are a student company of BBS I (Lastenheft requirement 2) is in the footer.
  * Built only from design system blocks; sections alternate cream / light, the last one is
  * never dark (it would merge with the ink footer).
  *
@@ -15,58 +15,49 @@ import BaseFrame from '@/components/base/BaseFrame.vue'
 import BaseFeatureList, { type FeatureItem } from '@/components/base/BaseFeatureList.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
-import BaseInfoCard from '@/components/base/BaseInfoCard.vue'
 import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
-/** The three areas in the order Print, Bite, Handwerk; the links lead to their sections on the front page */
+/** The three areas; the links jump to their sections further down this page */
 const areas: FeatureItem[] = [
   {
     icon: Printer,
     title: 'Print',
     text: 'Schlüsselanhänger aus dem 3D-Drucker, gedruckt mit recyceltem Filament.',
-    href: '/#print',
+    href: '#print',
     linkLabel: 'Mehr zu Print',
   },
   {
     icon: Croissant,
     title: 'Bite',
-    text: 'Pizzaschnecken und Brezeln, selbst gebacken für zwischendurch.',
-    href: '/#bite',
+    text: 'Pizzaschnecken und Brezeln, liebevoll selbst gebacken.',
+    href: '#bite',
     linkLabel: 'Mehr zu Bite',
   },
   {
     icon: Hammer,
     title: 'Handwerk',
     text: 'Holzprodukte der BBS II, die wir in Kooperation an unseren Ständen verkaufen.',
-    href: '/#handwerk',
+    href: '#handwerk',
     linkLabel: 'Mehr zu Handwerk',
   },
 ]
 
-/** How a keychain is made; PLACEHOLDER: confirm the steps with the print team */
+/** How a keychain is made */
 const printSteps = [
-  { title: 'Entwerfen', text: 'Am Computer zeichnen wir das Modell, zum Beispiel ein Herz zum Teilen.' },
+  { title: 'Entwerfen', text: 'Am Computer wird das Modell in einem 3D-Programm entworfen.' },
   { title: 'Drucken', text: 'Der 3D-Drucker baut es Schicht für Schicht aus recyceltem Filament auf.' },
   { title: 'Nacharbeiten', text: 'Wir entfernen Reste vom Druck und bringen Ring und Karabiner an.' },
-  { title: 'Prüfen', text: 'Nur Anhänger, die gut halten und sauber aussehen, kommen an den Stand.' },
+  { title: 'Prüfen', text: 'Nur Anhänger, die gut halten und sauber aussehen kommen an den Stand.' },
 ]
 
-/** How the pizza snails are made; PLACEHOLDER: confirm the steps with the baking team */
-const bakingSteps = [
-  { title: 'Teig', text: 'Wir bereiten den Teig vor und lassen ihn gehen.' },
-  { title: 'Belegen', text: 'Ausrollen, belegen, zum Beispiel mit Käse und Schinken, und aufrollen.' },
-  { title: 'Backen', text: 'In Scheiben geschnitten kommen die Schnecken frisch in den Ofen.' },
-  { title: 'Verkaufen', text: 'Noch am selben Tag gibt es sie an unserem Stand.' },
-]
-
-/** What the class does itself; PLACEHOLDER: confirm the tasks with the team */
+/** What the class does itself */
 const tasks = [
   { title: 'Planen', text: 'Wir suchen Termine aus, planen den Stand und teilen die Schichten ein.' },
   { title: 'Kalkulieren', text: 'Wir rechnen Material und Zeit durch und legen fest, was wir verkaufen.' },
-  { title: 'Herstellen', text: 'Wir drucken die Anhänger und backen am Verkaufstag frisch.' },
+  { title: 'Herstellen', text: 'Wir drucken die Anhänger nach Bedarf und backen am Verkaufstag frisch.' },
   { title: 'Verkaufen', text: 'Am Stand beraten wir, kassieren und werten danach aus, was gut lief.' },
 ]
 </script>
@@ -79,9 +70,9 @@ const tasks = [
         <div class="hero__copy enter">
           <BaseHeading :level="1" eyebrow="Über uns" title="Wir sind" highlight="PRINT&amp;BITE">
             <p>
-              Wir sind die einjährige Berufsfachschule Wirtschaft mit Schwerpunkt Handel und IT an der
-              BBS&nbsp;I Lüneburg. Wirtschaft lernen wir hier nicht nur im Unterricht, sondern im eigenen
-              Unternehmen.
+              Wir sind die Berufsfachschule Wirtschaft an der BBS&nbsp;I Lüneburg.
+              <br>Wirtschaft lernen wir hier nicht nur im Unterricht, sondern praxisnah im eigenen Schülerunternehmen.
+              Wir übernehmen die Planung, Herstellung und den Verkauf an unserem eigenen Ständen.
             </p>
           </BaseHeading>
         </div>
@@ -93,13 +84,13 @@ const tasks = [
                class stays visible. The small one is a close-up of the products at our sales stand. -->
           <BaseFrame
             src="/images/artefakt/team-ha26b-gross.jpg"
-            alt="Die Klasse HA26B, das Team hinter PRINT&BITE, auf einer Wiese unter Bäumen"
+            alt="Die Klasse HA26B, das Team hinter PRINT&BITE"
             plate="blue"
             class="hero__frame-main"
           />
           <BaseFrame
             src="/images/artefakt/verkauf-ente-anhaenger.jpg"
-            alt="Unser Verkaufsstand: eine Holzente aus der BBS II mit bunten Schlüsselanhängern aus dem 3D-Drucker, davor Schilder mit den Produkten"
+            alt="Unser Verkaufsstand: eine Holzente aus der BBS II mit bunten Schlüsselanhängern aus dem 3D-Drucker"
             plate="terracotta"
             tilt="right"
             label="Am Stand"
@@ -116,7 +107,7 @@ const tasks = [
 
     <!-- What we do: the three areas -->
     <BaseSection tone="light">
-      <BaseHeading eyebrow="Was wir machen" title="Drei Bereiche, ein Stand">
+      <BaseHeading eyebrow="Was wir machen" title="Unsere Bereiche">
         <p>Alles, was wir herstellen oder anbieten, verkaufen wir an unseren Ständen in der Schule und auf Veranstaltungen.</p>
       </BaseHeading>
       <BaseFeatureList :items="areas" class="areas" />
@@ -139,9 +130,9 @@ const tasks = [
           </div>
         </template>
 
-        <BaseHeading eyebrow="So arbeiten wir" title="Vom ersten Entwurf bis zur Kasse">
+        <BaseHeading eyebrow="So arbeiten wir" title="Vom ersten Entwurf" highlight="bis zur Kasse">
           <p>
-            3D-Druck, Backen, Verkauf und Marketing liegen komplett in unserer Hand. Dabei übernehmen wir
+            Herstellung, Verkauf und Marketing liegen komplett in unserer Hand. Dabei übernehmen wir
             als Team Verantwortung für jede Entscheidung.
           </p>
         </BaseHeading>
@@ -155,10 +146,10 @@ const tasks = [
       </BaseMediaText>
     </BaseSection>
 
-    <!-- Print: how a keychain is made. The printer is a cut-out on white like the graffiti (the
-         light section is white too, so it needs no frame); the printer's name as a sticker and
+    <!-- Print: how a keychain is made. The printer is a cut-out on white (the light section
+         is white too, so it needs no frame); the printer's name as a sticker and
          a keychain made on it in a round frame, laid out like the hero collage -->
-    <BaseSection tone="light">
+    <BaseSection id="print" tone="light">
       <BaseMediaText>
         <template #media>
           <div class="print__stage">
@@ -186,7 +177,7 @@ const tasks = [
         </template>
 
         <BaseHeading eyebrow="Print" title="So entsteht ein Anhänger">
-          <p>Unsere Schlüsselanhänger drucken wir selbst, vom ersten Entwurf bis zum fertigen Stück.</p>
+          <p>Unsere Schlüsselanhänger drucken wir selbst, vom ersten Entwurf bis zum fertigen Stück. Zum Drucken nutzen wir unseren Bambu Lab P1S.</p>
         </BaseHeading>
 
         <ol class="steps">
@@ -194,11 +185,27 @@ const tasks = [
             <strong>{{ step.title }}:</strong> {{ step.text }}
           </li>
         </ol>
+
+        <p>
+          Unser Filament beziehen wir aus der Recyclingfabrik in Braunschweig, welche branchenweit Recyclingprodukte entwickeln und begleiten, mit dem Ziel
+        nachhaltige Materialien, Produkte und Denkweisen zu fördern.
+        </p>
+
+
+        <BaseButton
+          variant="text"
+          curl
+          href="https://www.recyclingfabrik.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          zur Recyclingfabrik
+        </BaseButton>
       </BaseMediaText>
     </BaseSection>
 
     <!-- Bite: the one dark band of the page (never the last section) -->
-    <BaseSection tone="dark">
+    <BaseSection id="bite" tone="dark">
       <BaseMediaText reverse>
         <template #media>
           <div class="bite__media">
@@ -212,66 +219,49 @@ const tasks = [
           </div>
         </template>
 
-        <BaseHeading eyebrow="Bite" title="Frisch gebacken" highlight="von uns." inverse>
-          <p>Unsere Pizzaschnecken backen wir selbst, und zwar am Verkaufstag.</p>
+        <BaseHeading eyebrow="Bite" title="Frisch gebacken" highlight="für euch" inverse>
+          <p>Wir backen frisch und 100% selbstgemacht. An unseren Ständen kann man unsere dampfenden Köstlichkeiten probieren.</p>
         </BaseHeading>
-
-        <ol class="steps">
-          <li v-for="step in bakingSteps" :key="step.title" class="steps__item">
-            <strong>{{ step.title }}:</strong> {{ step.text }}
-          </li>
-        </ol>
 
         <BaseSticker tone="cream" tilt="left">Jeden Verkaufstag frisch</BaseSticker>
       </BaseMediaText>
     </BaseSection>
 
-    <!-- Spotlight on the graffiti lettering: the cut-out large on white (the light section is
-         white too, so it needs no frame) next to its story; no accents, the lettering is the focus -->
-    <BaseSection tone="light">
+    <!-- Handwerk: the wood products of BBS II as a blob photo (styleguide: media +
+         text gets a blob photo or an organic one), next to the cooperation and the link to the school -->
+    <BaseSection id="handwerk" tone="light">
       <BaseMediaText>
         <template #media>
+          <!-- Web copy of the group shot assets/holz/f4a87560-....jpeg, cropped square -->
           <BaseImage
-            src="/images/artefakt/graffiti-schriftzug.jpg"
-            alt="Schriftzug PRINT&BITE als orangefarbenes Graffiti, von Hand mit Marker gezeichnet"
-            ratio="9 / 10"
-            frame="plain"
+            src="/images/artefakt/handwerk-holzprodukte.jpg"
+            alt="Holzprodukte der BBS II vor einer weißen Wand: eine Vogel-Garderobe auf einem halbrunden Tisch, Regale, ein Puzzleteil und ein Tablett"
+            ratio="1 / 1"
+            frame="blob"
           />
         </template>
 
-        <BaseHeading eyebrow="Selbst gestaltet" title="Vom Stand-Schild auf die Webseite">
-          <!-- PLACEHOLDER: name the artist only with their consent -->
+        <BaseHeading eyebrow="Handwerk" title="Gesägt und Gehobelt">
           <p>
-            Unseren Schriftzug hat jemand aus der Klasse von Hand mit Marker auf das Schild an unserem
-            Stand gezeichnet. Er gefiel uns so gut, dass er jetzt auch hier zu sehen ist.
+            Wir arbeiten in Kooperation mit der BBS II. Die Schüler dort stellen handgefertigte Kunstwerke aus Holz her, und wir verkaufen diese an unseren Ständen.
           </p>
         </BaseHeading>
+
+        <BaseButton
+          variant="text"
+          curl
+          href="https://www.georg-sonnin-schule.de/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          zur Georg-Sonnin-Schule
+        </BaseButton>
+
       </BaseMediaText>
     </BaseSection>
 
-    <!-- Key facts and the student company notice (Lastenheft requirement 2) -->
+    <!-- Call to action; cream after the light Handwerk section, and never dark as the last section -->
     <BaseSection tone="cream">
-      <BaseHeading eyebrow="Auf einen Blick" title="Ein Schülerunternehmen der BBS&nbsp;I">
-        <!-- PLACEHOLDER: legal wording to be checked with the school (see Impressum, issue #8) -->
-        <p>
-          PRINT&amp;BITE ist ein Schülerunternehmen der BBS&nbsp;I Lüneburg. Wir arbeiten im Rahmen des
-          Unterrichts und werden dabei von unseren Lehrkräften begleitet.
-        </p>
-      </BaseHeading>
-
-      <!-- One key fact per area (styleguide rule for BaseInfoCard); school and class are in the text above -->
-      <div class="facts">
-        <BaseInfoCard label="Kooperation" :icon="Hammer">
-          BBS&nbsp;II
-          <template #detail>Die Holzprodukte an unseren Ständen kommen aus der BBS&nbsp;II.</template>
-        </BaseInfoCard>
-        <!-- Small sage salt centred on the card's top right corner (empty padding there) -->
-        <BaseDecor kind="salt" color="sage" size="sm" class="facts__salt" />
-      </div>
-    </BaseSection>
-
-    <!-- Call to action; light, since the last section is never dark -->
-    <BaseSection tone="light">
       <BaseSectionHead>
         <BaseHeading eyebrow="Vorbeischauen" title="Komm an unseren Stand">
           <p>Am Stand erzählen wir dir gern mehr. Oder schreib uns einfach.</p>
@@ -358,12 +348,11 @@ const tasks = [
   }
 }
 
-.areas,
-.facts {
+.areas {
   margin-top: var(--space-lg);
 }
 
-/* Step lists (print, baking, how we work): plain numbered list like the recycling steps on
+/* Step lists (print, how we work): plain numbered list like the recycling steps on
    the front page */
 .steps {
   display: grid;
@@ -412,12 +401,15 @@ const tasks = [
   width: 62%;
 }
 
-/* Printer name centred on the printer's top edge, at the left over the filament box.
+/* Printer name on the front of the filament box (AMS), hanging out past the printer's left
+   side into the page gutter; capped by --container-padding like the hero swirl, so it never
+   leaves the screen on phones. Its height follows the printer image, which scales with the
+   stage width (cqw), so it stays on the box at every size.
    translate, not transform: transform would replace the sticker's own tilt */
 .print__sticker {
   position: absolute;
-  top: var(--space-md);
-  left: 0;
+  top: calc(var(--space-md) + 6cqw);
+  left: calc(min(var(--space-lg), var(--container-padding)) * -1);
   translate: 0 -50%;
 }
 
@@ -426,20 +418,6 @@ const tasks = [
   right: 0;
   bottom: 0;
   width: 52%;
-}
-
-/* Fact card with the salt on its corner; as wide as the card */
-.facts {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-}
-
-.facts__salt {
-  position: absolute;
-  top: 0;
-  right: 0;
-  transform: translate(50%, -50%) rotate(15deg);
 }
 
 /* Bite: the padding is the room around the photo for the salt, so nothing leaves the screen

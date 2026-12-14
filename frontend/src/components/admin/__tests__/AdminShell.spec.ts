@@ -194,15 +194,20 @@ describe('App frame', () => {
   it('shows the public header, footer and cookie consent outside the admin shell only', async () => {
     useAuthStore().user = admin
 
+    const root = document.documentElement
     const publicPage = await mountAt('/', App)
     expect(publicPage.findComponent({ name: 'AppHeader' }).exists()).toBe(true)
     expect(publicPage.findComponent({ name: 'AppFooter' }).exists()).toBe(true)
     expect(publicPage.findComponent({ name: 'CookieConsent' }).exists()).toBe(true)
+    // The sticky header's height feeds scroll-padding-top, so anchor targets stay visible
+    expect(root.style.getPropertyValue('--header-height')).toMatch(/^\d+px$/)
 
     await router.push('/admin')
     await flushPromises()
     expect(publicPage.findComponent({ name: 'AppHeader' }).exists()).toBe(false)
     expect(publicPage.findComponent({ name: 'AppFooter' }).exists()).toBe(false)
     expect(publicPage.findComponent({ name: 'CookieConsent' }).exists()).toBe(false)
+    expect(root.style.getPropertyValue('--header-height')).toBe('')
+    publicPage.unmount()
   })
 })

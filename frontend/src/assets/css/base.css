@@ -11,6 +11,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Keeps anchor targets and focused elements clear of the sticky header (height set in App.vue) */
+  scroll-padding-top: var(--header-height);
 }
 
 body {

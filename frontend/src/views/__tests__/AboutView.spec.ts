@@ -27,15 +27,29 @@ describe('AboutView', () => {
     expect(headings[0]!.text()).toContain('Wir sind PRINT&BITE')
   })
 
-  it('says that we are a student company of BBS I', async () => {
-    const wrapper = await mountAbout()
-    expect(wrapper.text()).toContain('Schülerunternehmen der BBS I Lüneburg')
-  })
-
-  it('shows the three areas with links to their front page sections', async () => {
+  it('links the three areas to their sections on this page', async () => {
     const wrapper = await mountAbout()
     const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
-    expect(hrefs).toEqual(expect.arrayContaining(['/#print', '/#handwerk', '/#bite']))
+    expect(hrefs).toEqual(expect.arrayContaining(['#print', '#bite', '#handwerk']))
+    expect(wrapper.find('section#print').exists()).toBe(true)
+    expect(wrapper.find('section#bite').exists()).toBe(true)
+    expect(wrapper.find('section#handwerk').exists()).toBe(true)
+  })
+
+  it('links the Recyclingfabrik in the Print section, in a new tab', async () => {
+    const wrapper = await mountAbout()
+    const link = wrapper.find('section#print a[href="https://www.recyclingfabrik.com/"]')
+    expect(link.text()).toContain('Recyclingfabrik')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toBe('noopener noreferrer')
+  })
+
+  it('links the BBS II website in the Handwerk section, in a new tab', async () => {
+    const wrapper = await mountAbout()
+    const link = wrapper.find('section#handwerk a[href="https://www.georg-sonnin-schule.de/"]')
+    expect(link.text()).toContain('Georg-Sonnin-Schule')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toBe('noopener noreferrer')
   })
 
   it('ends with links to the events and the contact page', async () => {
