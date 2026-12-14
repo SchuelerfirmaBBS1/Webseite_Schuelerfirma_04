@@ -1,15 +1,7 @@
-
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-
-const { t, locale } = useI18n()
-
-function toggleLanguage() {
-  const newLanguage = locale.value === 'de' ? 'en' : 'de'
-
-  locale.value = newLanguage
-  localStorage.setItem('language', newLanguage)
-}
+import logoText from '@/assets/brand/logo-text-light.svg'
+import BaseButton from '@/components/base/BaseButton.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 </script>
 
 <template>
@@ -17,58 +9,39 @@ function toggleLanguage() {
     <div class="header-inner">
 
       <!-- Brand -->
-      <RouterLink to="/" class="brand" aria-label="PRINT&BITE – Startseite">
-        <img
-          src="/images/logo-header.png"
-          alt="PRINT&BITE"
-          class="brand-logo"
-        />
-
-        <span class="brand-text">
-          <span class="brand-name">PRINT&BITE</span>
-          <span class="brand-subtitle">
-            Schülerunternehmen
-            <span>der BBS I Lüneburg</span>
-          </span>
-        </span>
+      <!-- Logo: text version, light for the dark header (styleguide logo rules) -->
+      <RouterLink to="/" class="brand">
+        <img :src="logoText" alt="PRINT&BITE – Startseite" class="brand-wordmark" />
       </RouterLink>
 
       <!-- Navigation -->
       <nav class="navigation" aria-label="Hauptnavigation">
         <RouterLink to="/" class="nav-link">
-          {{ t('navigation.home') }}
+          Startseite
         </RouterLink>
 
-        <a href="/#produkte" class="nav-link">
-          {{ t('navigation.products') }}
-        </a>
+        <RouterLink to="/produkte" class="nav-link">
+          Produkte
+        </RouterLink>
 
         <RouterLink to="/termine" class="nav-link">
-          {{ t('navigation.dates') }}
+          Termine
         </RouterLink>
 
         <RouterLink to="/archiv" class="nav-link">
-          {{ t('navigation.archive') }}
+          Archiv
         </RouterLink>
 
-        <a href="/#ueber-uns" class="nav-link">
-          {{ t('navigation.about') }}
-        </a>
+        <RouterLink to="/ueber-uns" class="nav-link">
+          Über uns
+        </RouterLink>
 
-        <a href="/#kontakt" class="contact-link">
-          {{ t('navigation.contact') }}
-          <span aria-hidden="true">↗</span>
-        </a>
+        <BaseButton variant="secondary" size="sm" to="/kontakt">
+          Kontakt
+        </BaseButton>
 
-        <!-- Language Switch -->
-        <button
-          class="language-button"
-          type="button"
-          @click="toggleLanguage"
-          :aria-label="locale === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln'"
-        >
-          {{ locale === 'de' ? 'EN' : 'DE' }}
-        </button>
+        <!-- Light/dark mode (not functional yet) -->
+        <ThemeToggle />
       </nav>
 
     </div>
@@ -76,237 +49,123 @@ function toggleLanguage() {
 </template>
 
 <style scoped>
+/* Built on the design tokens (see /styleguide); dark surface, so shadows are terracotta */
 .header {
+  --shadow-color: var(--color-terracotta);
+  --color-fg: var(--color-white);
+  --color-bg: var(--color-ink);
+  --color-line: var(--color-white);
+  --color-highlight: var(--color-terracotta);
+
   position: sticky;
   top: 0;
   z-index: 100;
   width: 100%;
-  background: #1e222c;
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-white) 12%, transparent);
+  background: var(--color-ink);
+  color: var(--color-white);
 }
 
+/* Same container as BaseSection, so logo and content line up.
+   Mobile first: logo above a centred, wrapping navigation; one row from 64rem */
 .header-inner {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  max-width: 1500px;
-  min-height: 74px;
+  gap: var(--space-xs);
+  max-width: var(--container-width);
   margin: 0 auto;
-  padding: 0.5rem 5%;
+  padding: var(--space-sm) var(--container-padding) var(--space-xs);
 }
 
-/* Brand */
 .brand {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: 0.9rem;
-  color: #ffffff;
-  text-decoration: none;
 }
 
-.brand-logo {
+.brand-wordmark {
   display: block;
-  width: 85px;
+  width: 180px;
   height: auto;
-  object-fit: contain;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.brand-name {
-  color: #ffffff;
-  font-family: Georgia, serif;
-  font-size: 1.45rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-}
-
-.brand-subtitle {
-  display: flex;
-  flex-direction: column;
-  color: #b8bec8;
-  font-family: Arial, sans-serif;
-  font-size: 0.68rem;
-  font-weight: 400;
-  letter-spacing: 0.025em;
-  line-height: 1.4;
 }
 
 /* Navigation */
 .navigation {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2rem;
+  justify-content: center;
+  gap: 0 var(--space-sm);
 }
 
+/* Each link is a full 44px tap area; the underline sits right below the text */
 .nav-link {
   position: relative;
-  padding: 0.7rem 0;
-  color: #e1e4e9;
-  font-family: "Trebuchet MS", sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--color-white);
+  font-family: var(--font-body), sans-serif;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   text-decoration: none;
-  transition: color 0.25s ease;
 }
 
+/* Terracotta underline grows in on hover and marks the active page */
 .nav-link::after {
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: var(--space-xs);
   left: 0;
   height: 2px;
-  border-radius: 2px;
-  background: #d9a477;
-  content: "";
+  background: var(--color-terracotta);
+  content: '';
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.25s ease;
+  transition: transform var(--duration-normal) var(--ease-out);
 }
 
-.nav-link:hover,
-.nav-link.router-link-active {
-  color: #ffffff;
-}
-
-.nav-link:hover::after,
-.nav-link.router-link-active::after {
+/* RouterLink sets aria-current="page" on the link of the current page */
+.nav-link[aria-current='page']::after {
   transform: scaleX(1);
 }
 
-/* Contact link */
-.contact-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.7rem;
-  padding: 0.85rem 1.5rem;
-  border: 1px solid #d9a477;
-  border-radius: 50px;
-  background: #d9a477;
-  color: #1e222c;
-  font-family: "Trebuchet MS", sans-serif;
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background 0.25s ease, color 0.25s ease;
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--color-white);
+  }
+
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
 }
 
-.contact-link:hover {
-  background: transparent;
-  color: #d9a477;
+/* Tablet: larger logo, more air between the links */
+@media (min-width: 48rem) {
+  .brand-wordmark {
+    width: 220px;
+  }
+
+  .navigation {
+    gap: 0 var(--space-md);
+  }
 }
 
-.contact-link span {
-  font-size: 1rem;
-}
-
-/* Language Switch */
-.language-button {
-  padding: 0.55rem 0.8rem;
-  border: 1px solid rgb(255 255 255 / 35%);
-  border-radius: 50px;
-  background: transparent;
-  color: #ffffff;
-  font-family: "Trebuchet MS", sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-
-.language-button:hover {
-  border-color: #d9a477;
-  background: #d9a477;
-  color: #1e222c;
-}
-
-/* Responsive */
-@media (max-width: 1150px) {
+/* Desktop: logo and navigation in one row */
+@media (min-width: 64rem) {
   .header-inner {
-    padding-right: 4%;
-    padding-left: 4%;
-    gap: 1.2rem;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-bottom: var(--space-sm);
   }
 
-  .brand-logo {
-    width: 105px;
-  }
-
-  .brand {
-    gap: 0.7rem;
-  }
-
-  .brand-name {
-    font-size: 1.25rem;
+  .brand-wordmark {
+    width: 200px;
   }
 
   .navigation {
-    gap: 1.1rem;
-  }
-
-  .nav-link {
-    font-size: 0.9rem;
-  }
-}
-
-@media (max-width: 850px) {
-  .header-inner {
-    flex-direction: column;
-    justify-content: center;
-    gap: 1rem;
-    padding: 0.9rem 1rem;
-  }
-
-  .brand-logo {
-    width: 115px;
-  }
-
-  .navigation {
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.6rem 1.3rem;
-  }
-
-  .contact-link {
-    padding: 0.6rem 1rem;
-  }
-}
-
-@media (max-width: 420px) {
-  .brand-logo {
-    width: 95px;
-  }
-
-  .brand-name {
-    font-size: 1.15rem;
-  }
-
-  .brand-subtitle {
-    font-size: 0.62rem;
-  }
-
-  .navigation {
-    gap: 0.5rem 0.9rem;
-  }
-
-  .nav-link,
-  .contact-link {
-    font-size: 0.76rem;
-  }
-
-  .language-button {
-    font-size: 0.76rem;
-    padding: 0.45rem 0.65rem;
+    flex-wrap: nowrap;
+    gap: var(--space-sm);
   }
 }
 </style>

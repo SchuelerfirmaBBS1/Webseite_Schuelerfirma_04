@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { events } from '../data/events'
 
 /* Convert a date in DD.MM.YYYY format into a Date object */
@@ -48,21 +48,6 @@ function getMonth(dateString: string): string {
     'NOV',
     'DEZ',
   ][month - 1] ?? ''
-}
-
-/* Contact form */
-const contactForm = ref({
-  name: '',
-  email: '',
-  subject: '',
-  message: '',
-})
-
-const contactFeedback = ref('')
-
-function handleContactSubmit() {
-  contactFeedback.value =
-    'Das Formular ist noch nicht verbunden. Deine Nachricht wurde nicht versendet.'
 }
 </script>
 

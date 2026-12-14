@@ -35,11 +35,11 @@ onUnmounted(() => {
     ref="animationStage"
     class="print-animation"
     :class="{ 'is-visible': isVisible }"
-    aria-label="Ein kleiner 3D-Drucker stellt einen Anhänger her"
+    aria-label="Ein kleiner 3D-Drucker stellt einen AnhÃ¤nger her"
   >
     <div class="animation-heading">
       <span>FROM IDEA TO OBJECT</span>
-      <span>3D PRINTING · HA26B</span>
+      <span>3D PRINTING Â· HA26B</span>
     </div>
 
     <svg

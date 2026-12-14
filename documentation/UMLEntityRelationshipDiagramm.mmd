@@ -7,11 +7,24 @@ erDiagram
         string Email
         string PasswordHash
         bool IsActive
+        int FailedLoginCount
+        datetime? LockoutEnd
+        bool MustChangePassword
+        datetime CreatedAt
+        datetime? LastLoginAt
     }
 
     ROLES {
         int RoleId PK
         string Name
+    }
+
+    USER_SESSIONS {
+        string SessionKeyHash PK
+        int UserId FK
+        byte[] Ticket
+        datetime CreatedAt
+        datetime ExpiresAt
     }
 
     CATEGORIES {
@@ -26,18 +39,8 @@ erDiagram
         string Name
         string? Description
         decimal? Price
+        bool IsPriceVisible
         bool IsActive
-    }
-
-    PRODUCT_IMAGES {
-        int ProductImageId PK
-        int ProductId FK
-        string FileName
-        string? Description
-        string ContentType
-        string FilePath
-        int SortOrder
-        bool IsPrimary
     }
 
     EVENTS {
@@ -49,14 +52,33 @@ erDiagram
         datetime? EndDateTime
     }
 
-    EVENT_IMAGES {
-        int EventImageId PK
-        int EventId FK
+    %% Owners point to their images through an assignment table; IMAGES knows no owner.
+    %% EVENT_IMAGES comes with the events (#14).
+    IMAGES {
+        int ImageId PK
         string FileName
         string? Description
         string ContentType
-        string FilePath
+        long Length
+    }
+
+    PRODUCT_IMAGES {
+        int ImageId PK, FK
+        int ProductId FK
         int SortOrder
+        bool IsPrimary
+    }
+
+    EVENT_IMAGES {
+        int ImageId PK, FK
+        int EventId FK
+        int SortOrder
+        bool IsPrimary
+    }
+
+    IMAGE_CONTENTS {
+        int ImageId PK, FK
+        byte[] Data
     }
 
     CONTACT_REQUESTS {
@@ -77,6 +99,10 @@ erDiagram
 
     CATEGORIES ||--o{ PRODUCTS : contains
     PRODUCTS ||--o{ PRODUCT_IMAGES : has
+    PRODUCT_IMAGES |o--|| IMAGES : assigns
     EVENTS ||--o{ EVENT_IMAGES : has
+    EVENT_IMAGES |o--|| IMAGES : assigns
+    IMAGES ||--|| IMAGE_CONTENTS : stores
 
     ROLES ||--o{ USERS : assigned_to
+    USERS ||--o{ USER_SESSIONS : has
