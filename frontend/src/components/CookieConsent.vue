@@ -78,32 +78,34 @@ const open = computed({
 </script>
 
 <template>
-  <BaseModal v-model:open="open" title="Cookies und externe Inhalte" persistent>
+  <BaseModal v-model:open="open" title="Cookies und externe Inhalte" size="lg" persistent>
     <template #icon>
       <BaseIcon :icon="Cookie" size="xl" class="cookie-consent__icon" />
     </template>
 
     <div class="cookie-consent">
       <p>
-        Wir setzen nur Cookies, die für die Webseite technisch nötig sind. Für die Karte zu unserem
-        Standort binden wir Google Maps ein. Dabei überträgt dein Browser Daten wie deine IP-Adresse an
-        Google, und Google kann Cookies setzen. Die Karte laden wir deshalb nur, wenn du zustimmst.
+        Wir verwenden nur Cookies, die für den Betrieb dieser Website technisch notwendig sind. Für die
+        Karte mit unserem Standort nutzen wir Google Maps. Dabei überträgt dein Browser Daten wie deine
+        IP-Adresse an Google, außerdem kann Google Cookies setzen. Deshalb laden wir die Karte nur mit
+        deiner Zustimmung.
       </p>
       <p>
-        Deine Wahl kannst du jederzeit über das Cookie-Symbol unten auf der Seite ändern. Mehr dazu in
-        unserer <RouterLink to="/datenschutz" @click="consent.postpone()">Datenschutzerklärung</RouterLink>.
+        Deine Auswahl kannst du jederzeit über das Cookie-Symbol unten auf der Seite ändern. Mehr dazu
+        erfährst du in unserer
+        <RouterLink to="/datenschutz" @click="consent.postpone()">Datenschutzerklärung</RouterLink>.
       </p>
       <p v-if="consent.decided" class="cookie-consent__current">
-        Zurzeit: Google Maps {{ consent.googleMaps ? 'erlaubt' : 'nicht erlaubt' }}.
+        Aktuelle Auswahl: Google Maps ist {{ consent.googleMaps ? 'erlaubt' : 'nicht erlaubt' }}.
       </p>
     </div>
 
     <template #actions>
       <!-- Same variant for both on purpose: declining must be as easy and as visible as accepting -->
-      <BaseButton variant="secondary" @click="consent.decide(false)">Nur notwendige</BaseButton>
+      <BaseButton variant="secondary" @click="consent.decide(false)">Nur notwendige Cookies</BaseButton>
       <BaseButton variant="secondary" @click="consent.decide(true)">Google Maps erlauben</BaseButton>
 
-      <!-- Crumbs from 48rem (on phones the buttons fill the width) -->
+      <!-- Crumbs from 48rem, where the lg dialog leaves room beside the buttons -->
       <BaseDecor
         v-for="(item, index) in crumbs"
         :key="index"
@@ -122,7 +124,8 @@ const open = computed({
 }
 
 /* Crumbs: terracotta salt clusters and grains, placed against the dialog (the nearest positioned
-   box); positions in `crumbs` */
+   box); positions in `crumbs`. Only from 48rem: from there the dialog has its full lg width (44rem),
+   which leaves room left of the buttons for the cluster; below, the buttons fill the width */
 .cookie-consent__crumb {
   position: absolute;
   display: none;

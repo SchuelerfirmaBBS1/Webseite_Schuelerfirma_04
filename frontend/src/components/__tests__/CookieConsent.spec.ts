@@ -64,14 +64,14 @@ describe('cookie consent', () => {
 
   it('offers both choices with the same button style', async () => {
     const { wrapper } = await mountAt('/')
-    const decline = buttonByText(wrapper, 'Nur notwendige')
+    const decline = buttonByText(wrapper, 'Nur notwendige Cookies')
     const accept = buttonByText(wrapper, 'Google Maps erlauben')
     expect(decline.classes()).toEqual(accept.classes())
   })
 
   it('keeps the map off after declining', async () => {
     const { wrapper } = await mountAt('/')
-    await buttonByText(wrapper, 'Nur notwendige').trigger('click')
+    await buttonByText(wrapper, 'Nur notwendige Cookies').trigger('click')
     await flushPromises()
     expect(dialogOpen()).toBe(false)
     expect(useConsentStore().decided).toBe(true)
@@ -109,9 +109,9 @@ describe('cookie consent', () => {
     await wrapper.find('button[aria-label="Cookie-Einstellungen"]').trigger('click')
     await flushPromises()
     expect(dialogOpen()).toBe(true)
-    expect(wrapper.text()).toContain('Zurzeit: Google Maps erlaubt.')
+    expect(wrapper.text()).toContain('Aktuelle Auswahl: Google Maps ist erlaubt.')
 
-    await buttonByText(wrapper, 'Nur notwendige').trigger('click')
+    await buttonByText(wrapper, 'Nur notwendige Cookies').trigger('click')
     await flushPromises()
     expect(wrapper.find('iframe').exists()).toBe(false)
   })
