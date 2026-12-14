@@ -54,14 +54,6 @@ const printSteps = [
   { title: 'Prüfen', text: 'Nur Anhänger, die gut halten und sauber aussehen kommen an den Stand.' },
 ]
 
-/** How the pizza snails are made */
-const bakingSteps = [
-  { title: 'Teig', text: 'Wir bereiten den Teig vor und lassen ihn gehen.' },
-  { title: 'Belegen', text: 'Ausrollen, belegen, zum Beispiel mit Käse und Schinken, und aufrollen.' },
-  { title: 'Backen', text: 'In Scheiben geschnitten kommen die Schnecken frisch in den Ofen.' },
-  { title: 'Verkaufen', text: 'Noch am selben Tag gibt es sie an unserem Stand.' },
-]
-
 /** What the class does itself */
 const tasks = [
   { title: 'Planen', text: 'Wir suchen Termine aus, planen den Stand und teilen die Schichten ein.' },
@@ -139,7 +131,7 @@ const tasks = [
           </div>
         </template>
 
-        <BaseHeading eyebrow="So arbeiten wir" title="Vom ersten Entwurf bis zur Kasse">
+        <BaseHeading eyebrow="So arbeiten wir" title="Vom ersten Entwurf" highlight="bis zur Kasse">
           <p>
             Herstellung, Verkauf und Marketing liegen komplett in unserer Hand. Dabei übernehmen wir
             als Team Verantwortung für jede Entscheidung.
@@ -186,7 +178,7 @@ const tasks = [
         </template>
 
         <BaseHeading eyebrow="Print" title="So entsteht ein Anhänger">
-          <p>Unsere Schlüsselanhänger drucken wir selbst, vom ersten Entwurf bis zum fertigen Stück.</p>
+          <p>Unsere Schlüsselanhänger drucken wir selbst, vom ersten Entwurf bis zum fertigen Stück. Zum Drucken nutzen wir unseren Bambu Lab P1S.</p>
         </BaseHeading>
 
         <ol class="steps">
@@ -195,8 +187,12 @@ const tasks = [
           </li>
         </ol>
 
-        <!-- Standalone text link, so it gets the curl arrow (styleguide rule); external like the
-             footer links, so it opens in a new tab -->
+        <p>
+          Unser Filament beziehen wir aus der Recyclingfabrik in Braunschweig, welche branchenweit Recyclingprodukte entwickeln und begleiten, mit dem Ziel
+        nachhaltige Materialien, Produkte und Denkweisen zu fördern.
+        </p>
+
+
         <BaseButton
           variant="text"
           curl
@@ -204,7 +200,7 @@ const tasks = [
           target="_blank"
           rel="noopener noreferrer"
         >
-          Recyclingfabrik Braunschweig
+          zur Recyclingfabrik Braunschweig
         </BaseButton>
       </BaseMediaText>
     </BaseSection>
@@ -224,8 +220,8 @@ const tasks = [
           </div>
         </template>
 
-        <BaseHeading eyebrow="Bite" title="Frisch gebacken" highlight="von uns." inverse>
-          <p>Unsere Pizzaschnecken backen wir selbst, und zwar am Verkaufstag.</p>
+        <BaseHeading eyebrow="Bite" title="Frisch gebacken" highlight="für euch." inverse>
+          <p>Wir backen frisch und 100% selbstgemacht. An unseren Ständen kann man unsere dampfenden Köstlichkeiten probieren.</p>
         </BaseHeading>
 
         <ol class="steps">
