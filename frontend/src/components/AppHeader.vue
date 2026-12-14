@@ -21,8 +21,8 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
         </RouterLink>
 
         <RouterLink to="/produkte" class="nav-link">
-            Produkte
-          </RouterLink>
+          Produkte
+        </RouterLink>
 
         <RouterLink to="/termine" class="nav-link">
           Termine
