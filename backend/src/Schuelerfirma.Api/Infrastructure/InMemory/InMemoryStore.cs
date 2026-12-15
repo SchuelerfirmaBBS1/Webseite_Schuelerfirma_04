@@ -32,9 +32,16 @@ public sealed class InMemoryStore
     /// <summary>Which image belongs to which product.</summary>
     internal List<ProductImage> ProductImages { get; } = [];
 
+    internal List<Event> Events { get; } = [];
+
+    /// <summary>Which image belongs to which event.</summary>
+    internal List<EventImage> EventImages { get; } = [];
+
     internal int LastCategoryId { get; set; }
 
     internal int LastProductId { get; set; }
+
+    internal int LastEventId { get; set; }
 
     internal int LastImageId { get; set; }
 
@@ -106,12 +113,51 @@ public sealed class InMemoryStore
         return copy;
     }
 
+    /// <summary>Copy of an assignment without navigations.</summary>
+    internal static EventImage Copy(EventImage assignment) => new()
+    {
+        ImageId = assignment.ImageId,
+        EventId = assignment.EventId,
+        SortOrder = assignment.SortOrder,
+        IsPrimary = assignment.IsPrimary,
+    };
+
+    /// <summary>Copy of a stored assignment with its image record loaded.</summary>
+    internal EventImage Materialize(EventImage stored)
+    {
+        var copy = Copy(stored);
+        copy.Image = Copy(Images.Single(i => i.ImageId == stored.ImageId));
+        return copy;
+    }
+
+    /// <summary>Copy of a stored event with its images (ordered) loaded.</summary>
+    internal Event Materialize(Event stored) => new()
+    {
+        EventId = stored.EventId,
+        Name = stored.Name,
+        Description = stored.Description,
+        Location = stored.Location,
+        StartDate = stored.StartDate,
+        StartTime = stored.StartTime,
+        EndDate = stored.EndDate,
+        EndTime = stored.EndTime,
+        Images =
+        [
+            .. EventImages
+                .Where(e => e.EventId == stored.EventId)
+                .OrderBy(e => e.SortOrder)
+                .ThenBy(e => e.ImageId)
+                .Select(Materialize),
+        ],
+    };
+
     /// <summary>Removes an image with its data and every assignment to it.</summary>
     internal void RemoveImage(int imageId)
     {
         Images.RemoveAll(i => i.ImageId == imageId);
         ImageContents.Remove(imageId);
         ProductImages.RemoveAll(p => p.ImageId == imageId);
+        EventImages.RemoveAll(e => e.ImageId == imageId);
     }
 
     /// <summary>Copy of a stored user with its role loaded.</summary>

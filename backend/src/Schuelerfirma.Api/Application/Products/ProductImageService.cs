@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Options;
 using Schuelerfirma.Api.Application.Abstractions;
 using Schuelerfirma.Api.Application.Auth;
 using Schuelerfirma.Api.Application.Images;
@@ -11,26 +10,17 @@ namespace Schuelerfirma.Api.Application.Products;
 /// into HTTP; checks, rules and log entries live here.
 /// </summary>
 /// <remarks>
-/// Every uploaded file goes through <see cref="IImageProcessor"/>, and only its result is stored. An upload with
-/// several files is checked completely first and then stored in one transaction: if one file is rejected or storing
-/// fails, none is stored.
+/// The files are checked and converted by <see cref="ImageUploadPreparer"/> (the same rules for every owner of images),
+/// and only its result is stored. An upload with several files is checked completely first and then stored in one
+/// transaction: if one file is rejected or storing fails, none is stored.
 /// </remarks>
 public sealed class ProductImageService(
     IProductRepository products,
     IProductImageRepository productImages,
     IImageRepository images,
-    IImageProcessor processor,
-    IOptions<ImageUploadOptions> options,
+    ImageUploadPreparer preparer,
     ILogger<ProductImageService> logger)
 {
-    /// <summary>Name of the form field with the files; also the field of error messages about them.</summary>
-    public const string FilesField = "files";
-
-    /// <summary>Name used when the client sends no usable file name.</summary>
-    public const string DefaultFileName = "bild";
-
-    private readonly ImageUploadOptions settings = options.Value;
-
     /// <summary>
     /// Checks, converts and stores <paramref name="files"/> as new images of the product, appended after the existing
     /// ones. If the product has no main image yet, the first new image becomes it.
@@ -39,7 +29,10 @@ public sealed class ProductImageService(
     /// <param name="productId">The product.</param>
     /// <param name="files">The uploaded files.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The new images; invalid at <see cref="FilesField"/> if a file is rejected, not found for an unknown product.</returns>
+    /// <returns>
+    /// The new images; invalid at <see cref="ImageUploadPreparer.FilesField"/> if a file is rejected, not found for an
+    /// unknown product.
+    /// </returns>
     public async Task<CatalogResult<IReadOnlyList<ProductImage>>> UploadAsync(
         int actingUserId, int productId, IReadOnlyList<ImageUpload> files, CancellationToken cancellationToken = default)
     {
@@ -51,41 +44,24 @@ public sealed class ProductImageService(
             return CatalogResult<IReadOnlyList<ProductImage>>.NotFound;
         }
 
-        if (files.Count == 0)
+        var prepared = await preparer.PrepareAsync(files, cancellationToken);
+        if (!prepared.IsAccepted)
         {
-            return CatalogResult<IReadOnlyList<ProductImage>>.Invalid(FilesField, "Bitte mindestens ein Bild auswählen.");
-        }
-
-        if (files.Count > settings.MaxFilesPerRequest)
-        {
-            return CatalogResult<IReadOnlyList<ProductImage>>.Invalid(
-                FilesField, $"Es können höchstens {settings.MaxFilesPerRequest} Bilder auf einmal hochgeladen werden.");
-        }
-
-        var accepted = new List<NewImage>(files.Count);
-        foreach (var file in files)
-        {
-            var fileName = CleanFileName(file.FileName);
-            var result = await processor.ProcessAsync(file.Data, cancellationToken);
-            if (result.Image is null)
+            if (prepared.RejectedFileName is not null)
             {
                 logger.LogInformation(
                     "User {ActorId} uploaded a rejected image {FileName} for product {ProductId}: {Rejection}",
-                    actingUserId, LogText.Safe(fileName), productId, result.Rejection);
-                return CatalogResult<IReadOnlyList<ProductImage>>.Invalid(FilesField, RejectionMessage(fileName, result.Rejection));
+                    actingUserId, LogText.Safe(prepared.RejectedFileName), productId, prepared.Rejection);
             }
 
-            var processed = result.Image;
-            accepted.Add(new NewImage(
-                new Image { FileName = fileName, ContentType = processed.ContentType, Length = processed.Data.Length },
-                processed.Data));
+            return CatalogResult<IReadOnlyList<ProductImage>>.Invalid(ImageUploadPreparer.FilesField, prepared.Message!);
         }
 
         IReadOnlyList<ProductImage> saved;
         try
         {
             // One transaction for all files: either the whole upload is stored or nothing.
-            saved = await productImages.AddAsync(productId, accepted, cancellationToken);
+            saved = await productImages.AddAsync(productId, prepared.Images, cancellationToken);
         }
         catch (ReferencedEntityNotFoundException)
         {
@@ -110,24 +86,17 @@ public sealed class ProductImageService(
     {
         ArgumentNullException.ThrowIfNull(input);
 
-        var description = ProductRules.NormalizeOptional(input.Description);
-        if (description?.Length > Image.DescriptionMaxLength)
+        var check = ImageRules.Check(input);
+        if (!check.IsValid)
         {
-            return CatalogResult<ProductImage>.Invalid(
-                nameof(ImageInput.Description),
-                $"Die Beschreibung darf höchstens {Image.DescriptionMaxLength} Zeichen lang sein.");
-        }
-
-        if (input.SortOrder is < 0 or > ImageInput.MaxSortOrder)
-        {
-            return CatalogResult<ProductImage>.Invalid(nameof(ImageInput.SortOrder), ImageInput.InvalidSortOrderMessage);
+            return CatalogResult<ProductImage>.Invalid(check.Field!, check.Message!);
         }
 
         var assignment = new ProductImage
         {
             ProductId = productId,
             ImageId = imageId,
-            Image = new Image { ImageId = imageId, Description = description },
+            Image = new Image { ImageId = imageId, Description = check.Description },
             SortOrder = input.SortOrder,
             IsPrimary = input.IsPrimary,
         };
@@ -171,30 +140,4 @@ public sealed class ProductImageService(
         await productImages.ContainsAsync(productId, imageId, visibleOnly: true, cancellationToken)
             ? await images.GetFileAsync(imageId, cancellationToken)
             : null;
-
-    /// <summary>
-    /// The part after the last slash or backslash, without control characters, trimmed and shortened to
-    /// <see cref="Image.FileNameMaxLength"/>; <see cref="DefaultFileName"/> if nothing is left.
-    /// </summary>
-    public static string CleanFileName(string? fileName)
-    {
-        var name = fileName ?? string.Empty;
-        name = name[(name.LastIndexOfAny(['/', '\\']) + 1)..];
-        name = new string([.. name.Where(c => !char.IsControl(c))]).Trim();
-        if (name.Length > Image.FileNameMaxLength)
-        {
-            name = name[..Image.FileNameMaxLength];
-        }
-
-        return name.Length == 0 ? DefaultFileName : name;
-    }
-
-    private string RejectionMessage(string fileName, ImageRejection rejection) => rejection switch
-    {
-        ImageRejection.UnsupportedFormat => $"„{fileName}“ ist kein unterstütztes Bild. Erlaubt sind JPEG, PNG und WebP.",
-        ImageRejection.TooManyPixels =>
-            $"„{fileName}“ hat zu viele Pixel (höchstens {settings.MaxSourcePixels / 1_000_000.0:0.#} Megapixel).",
-        ImageRejection.TooLarge => $"„{fileName}“ ist auch nach dem Verkleinern noch zu groß.",
-        _ => $"„{fileName}“ ist beschädigt oder unvollständig.",
-    };
 }

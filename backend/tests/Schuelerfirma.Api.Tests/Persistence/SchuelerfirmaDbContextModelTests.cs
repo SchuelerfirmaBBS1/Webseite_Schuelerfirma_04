@@ -35,6 +35,37 @@ public sealed class SchuelerfirmaDbContextModelTests
         Assert.NotNull(model.FindEntityType(typeof(Image)));
         Assert.NotNull(model.FindEntityType(typeof(ImageContent)));
         Assert.NotNull(model.FindEntityType(typeof(ProductImage)));
+        Assert.NotNull(model.FindEntityType(typeof(Event)));
+        Assert.NotNull(model.FindEntityType(typeof(EventImage)));
+    }
+
+    [Fact]
+    public void Event_stores_local_dates_and_times_without_utc_conversion()
+    {
+        // Berlin local values (see Event): date columns and time(0), no DateTime and so no UtcDateTimeConverter.
+        using var context = CreateContext();
+        var entity = GetModel(context).FindEntityType(typeof(Event))!;
+
+        Assert.Equal("Events", entity.GetTableName());
+        Assert.Equal("date", entity.FindProperty(nameof(Event.StartDate))!.GetColumnType());
+        Assert.Equal("date", entity.FindProperty(nameof(Event.EndDate))!.GetColumnType());
+        Assert.Equal("time(0)", entity.FindProperty(nameof(Event.StartTime))!.GetColumnType());
+        Assert.Equal("time(0)", entity.FindProperty(nameof(Event.EndTime))!.GetColumnType());
+        Assert.All(entity.GetProperties(), property => Assert.Null(property.GetValueConverter()));
+    }
+
+    [Fact]
+    public void EventImage_is_keyed_by_the_image_and_cascades_from_event_and_image()
+    {
+        using var context = CreateContext();
+        var entity = GetModel(context).FindEntityType(typeof(EventImage))!;
+
+        Assert.Equal("EventImages", entity.GetTableName());
+        Assert.Equal([nameof(EventImage.ImageId)], entity.FindPrimaryKey()!.Properties.Select(p => p.Name));
+        Assert.All(entity.GetForeignKeys(), key => Assert.Equal(DeleteBehavior.Cascade, key.DeleteBehavior));
+        Assert.Equal(
+            [typeof(Event), typeof(Image)],
+            entity.GetForeignKeys().Select(key => key.PrincipalEntityType.ClrType).OrderBy(type => type.Name));
     }
 
     [Fact]
@@ -52,7 +83,7 @@ public sealed class SchuelerfirmaDbContextModelTests
     [Fact]
     public void Image_does_not_point_to_an_owner()
     {
-        // Owners point to their images (ProductImages, later EventImages), so a new owner leaves Image as it is.
+        // Owners point to their images (ProductImages, EventImages), so a new owner leaves Image as it is.
         using var context = CreateContext();
         var image = GetModel(context).FindEntityType(typeof(Image))!;
 

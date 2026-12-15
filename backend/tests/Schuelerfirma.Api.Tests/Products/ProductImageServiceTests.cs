@@ -36,8 +36,7 @@ public class ProductImageServiceTests
             new InMemoryProductRepository(store),
             productImages,
             new InMemoryImageRepository(store),
-            new SkiaImageProcessor(options),
-            options,
+            new ImageUploadPreparer(new SkiaImageProcessor(options), options),
             NullLogger<ProductImageService>.Instance);
     }
 

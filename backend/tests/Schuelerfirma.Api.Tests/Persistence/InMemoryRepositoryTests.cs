@@ -16,7 +16,9 @@ internal static class InMemoryRepositories
             new InMemoryCategoryRepository(store),
             new InMemoryProductRepository(store),
             new InMemoryImageRepository(store),
-            new InMemoryProductImageRepository(store));
+            new InMemoryProductImageRepository(store),
+            new InMemoryEventRepository(store),
+            new InMemoryEventImageRepository(store));
     }
 }
 
@@ -46,6 +48,16 @@ public class InMemoryProductRepositoryTests : ProductRepositoryContractTests
 }
 
 public class InMemoryProductImageRepositoryTests : ProductImageRepositoryContractTests
+{
+    protected override Repositories CreateRepositories() => InMemoryRepositories.Create();
+}
+
+public class InMemoryEventRepositoryTests : EventRepositoryContractTests
+{
+    protected override Repositories CreateRepositories() => InMemoryRepositories.Create();
+}
+
+public class InMemoryEventImageRepositoryTests : EventImageRepositoryContractTests
 {
     protected override Repositories CreateRepositories() => InMemoryRepositories.Create();
 }

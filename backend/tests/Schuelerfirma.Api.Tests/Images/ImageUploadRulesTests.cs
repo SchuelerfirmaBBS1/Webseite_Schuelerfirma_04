@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using Schuelerfirma.Api.Application.Images;
-using Schuelerfirma.Api.Application.Products;
 
 namespace Schuelerfirma.Api.Tests.Images;
 
@@ -16,13 +15,53 @@ public class ImageUploadRulesTests
     [InlineData(null, "bild")]
     public void FileNames_AreOnlyKeptAsText_WithoutPathOrControlCharacters(string? sent, string stored)
     {
-        Assert.Equal(stored, ProductImageService.CleanFileName(sent));
+        Assert.Equal(stored, ImageUploadPreparer.CleanFileName(sent));
     }
 
     [Fact]
     public void LongFileNames_AreShortened()
     {
-        Assert.Equal(255, ProductImageService.CleanFileName(new string('a', 400) + ".jpg").Length);
+        Assert.Equal(255, ImageUploadPreparer.CleanFileName(new string('a', 400) + ".jpg").Length);
+    }
+
+    [Theory]
+    [InlineData("  Apfelsaft im Glas  ", "Apfelsaft im Glas")]
+    [InlineData("   ", null)]
+    [InlineData(null, null)]
+    public void ImageInput_Description_IsTrimmed_AndBlankMeansNone(string? sent, string? stored)
+    {
+        var check = ImageRules.Check(new ImageInput(sent, 0, false));
+
+        Assert.True(check.IsValid);
+        Assert.Equal(stored, check.Description);
+    }
+
+    [Fact]
+    public void ImageInput_TooLongDescription_IsInvalidAtDescription()
+    {
+        var check = ImageRules.Check(new ImageInput(new string('a', 501), 0, false));
+
+        Assert.False(check.IsValid);
+        Assert.Equal(nameof(ImageInput.Description), check.Field);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(ImageInput.MaxSortOrder + 1)]
+    public void ImageInput_SortOrderOutsideTheLimits_IsInvalidAtSortOrder(int sortOrder)
+    {
+        var check = ImageRules.Check(new ImageInput(null, sortOrder, false));
+
+        Assert.False(check.IsValid);
+        Assert.Equal((nameof(ImageInput.SortOrder), ImageInput.InvalidSortOrderMessage), (check.Field, check.Message));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(ImageInput.MaxSortOrder)]
+    public void ImageInput_SortOrderAtTheLimits_IsValid(int sortOrder)
+    {
+        Assert.True(ImageRules.Check(new ImageInput(null, sortOrder, false)).IsValid);
     }
 
     private static ValidateOptionsResult Validate(ImageUploadOptions options) =>

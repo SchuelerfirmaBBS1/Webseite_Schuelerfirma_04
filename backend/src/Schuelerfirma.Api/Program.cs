@@ -1,3 +1,4 @@
+using Schuelerfirma.Api.Application.Events;
 using Schuelerfirma.Api.Application.Products;
 using Schuelerfirma.Api.Application.Users;
 using Schuelerfirma.Api.Infrastructure;
@@ -20,6 +21,8 @@ builder.Services.AddRolePermissions();
 builder.Services.AddScoped<UserAdministrationService>();
 builder.Services.AddScoped<ProductCatalogService>();
 builder.Services.AddScoped<ProductImageService>();
+builder.Services.AddScoped<EventService>();
+builder.Services.AddScoped<EventImageService>();
 builder.Services.AddImageProcessing();
 builder.Services.AddCsrfProtection();
 builder.Services.AddClientRateLimiting();

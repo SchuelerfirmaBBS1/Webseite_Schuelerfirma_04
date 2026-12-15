@@ -264,6 +264,8 @@ protected override void ConfigureConventions(ModelConfigurationBuilder configura
 //   speichern: v => v      lesen: v => DateTime.SpecifyKind(v, DateTimeKind.Utc)
 ```
 
+Der Converter gilt nur für `DateTime`. Termine speichern bewusst Berliner Ortszeit als `DateOnly`/`TimeOnly` und laufen deshalb nicht durch ihn (siehe Abschnitt 8).
+
 Außerdem gilt: Repositories lesen **keine Uhr**. Kein `DateTime.UtcNow` im Repository; Zeitpunkte wie `now`, `loginAt` und `lockoutEnd` übergibt immer der Aufrufer.
 
 ### 5.7 Kurzfassung der Regeln
@@ -405,9 +407,9 @@ Die Fixture in `MySqlRepositoryTests.cs` kommt bewusst ohne `docker exec` aus (e
 
 ---
 
-## 8. Ausblick: geplante Entities (noch nicht im Code)
+## 8. Weitere Entities
 
-Die Diagramme enthalten weitere Entities, für die es noch **keine** Domain-Klassen und Interfaces gibt: `Category`, `Product`, `Image`, `Event`, `ContactRequest`, `ApplicationSettings`. Sie gehören nicht zu #22, sondern entstehen mit den jeweiligen Features. Wer sie anlegt, folgt demselben Muster:
+Nach #22 sind mit ihren Features hinzugekommen: `Category`, `Product`, `Image`, `ProductImage` (#11/#23, #66) und `Event`, `EventImage` (#14). Für `ContactRequest` und `ApplicationSettings` gibt es noch **keine** Domain-Klassen und Interfaces. Wer sie anlegt, folgt demselben Muster:
 
 1. Entity in `Domain/` (ohne EF-Attribute, Längen als Konstanten, Zeitstempel UTC).
 2. Repository-Interface in `Application/Abstractions/` mit XML-Kommentaren zum erwarteten Verhalten.
@@ -417,12 +419,12 @@ Die Diagramme enthalten weitere Entities, für die es noch **keine** Domain-Klas
 
 Hinweise aus den Diagrammen:
 
-- Bilder liegen in der Datenbank, nicht im Dateisystem, und es gibt **ein Bildmodell für alle Besitzer**: `Image` (Dateiname, Beschreibung, `ContentType`, `Length` in Bytes) kennt keinen Besitzer. **Die Besitzer verweisen auf ihre Bilder** über eine eigene Zuordnungstabelle mit Reihenfolge und Hauptbild: `ProductImages` (`ImageId` als Primärschlüssel, also höchstens ein Produkt pro Bild; `ProductId`, `SortOrder`, `IsPrimary`), mit #14 ebenso `EventImages`. Ein neuer Besitzer bringt nur seine Zuordnung mit, `Image` bleibt unverändert.
-- Die Datenbank löscht beim Löschen des Besitzers nur die Zuordnung. Deshalb löscht das Repository des Besitzers dessen Bilder in derselben Transaktion mit (`EfProductRepository.DeleteAsync`); Daten und Zuordnung folgen per `ON DELETE CASCADE`. Alle Bilder eines Uploads werden mit Daten und Zuordnung in **einer** Transaktion angelegt (`IProductImageRepository.AddAsync`): entweder alle oder keins, es gibt also keine Bilder ohne Besitzer. Upload und Löschen sperren zuerst die Zeile des Besitzers (`ProductRowLock`, `SELECT … FOR UPDATE`). Positionen und Hauptbild berechnet das Repository erst unter dieser Sperre, sonst bekämen zwei gleichzeitige Uploads dieselben Positionen. Ein neuer Besitzer (Termine) macht es genauso. Contract-Tests prüfen das Verhalten, `MySqlProductImageTransactionTests` die Sperre.
+- Bilder liegen in der Datenbank, nicht im Dateisystem, und es gibt **ein Bildmodell für alle Besitzer**: `Image` (Dateiname, Beschreibung, `ContentType`, `Length` in Bytes) kennt keinen Besitzer. **Die Besitzer verweisen auf ihre Bilder** über eine eigene Zuordnungstabelle mit Reihenfolge und Hauptbild: `ProductImages` (`ImageId` als Primärschlüssel, also höchstens ein Produkt pro Bild; `ProductId`, `SortOrder`, `IsPrimary`), ebenso `EventImages` (`EventId` statt `ProductId`). Ein neuer Besitzer bringt nur seine Zuordnung mit, `Image` bleibt unverändert.
+- Die Datenbank löscht beim Löschen des Besitzers nur die Zuordnung. Deshalb löscht das Repository des Besitzers dessen Bilder in derselben Transaktion mit (`EfProductRepository.DeleteAsync`); Daten und Zuordnung folgen per `ON DELETE CASCADE`. Alle Bilder eines Uploads werden mit Daten und Zuordnung in **einer** Transaktion angelegt (`IProductImageRepository.AddAsync`): entweder alle oder keins, es gibt also keine Bilder ohne Besitzer. Upload und Löschen sperren zuerst die Zeile des Besitzers (`ProductRowLock`, `SELECT … FOR UPDATE`). Positionen und Hauptbild berechnet das Repository erst unter dieser Sperre, sonst bekämen zwei gleichzeitige Uploads dieselben Positionen. Termine machen es genauso (`EfEventRepository.DeleteAsync`, `IEventImageRepository.AddAsync`, `EventRowLock`). Contract-Tests prüfen das Verhalten für beide Besitzer, `MySqlProductImageTransactionTests` die Sperre am Beispiel der Produkte.
 - Die Bilddaten (`byte[] Data`, Spaltentyp `MEDIUMBLOB`, höchstens 16 MiB) stehen in `ImageContents`, deren Primärschlüssel zugleich der Fremdschlüssel auf das Bild ist (`ON DELETE CASCADE`). `Image` hat **keine** Navigation zu den Daten: Produkte werden in jeder Liste mit ihren Bildern geladen, die Daten dürfen dabei nie mitkommen. Gelesen werden sie nur über `IImageRepository.GetFileAsync`, immer für ein einzelnes Bild und erst, nachdem das Repository des Besitzers bestätigt hat, dass das Bild dazugehört und (für Besucher) sichtbar ist (`IProductImageRepository.ContainsAsync`). Gespeichert wird nie die hochgeladene Datei, sondern nur das Ergebnis von `IImageProcessor` (siehe README, Abschnitt „Bilder“).
 - `Product.Price` ist `decimal?`. Präzision explizit festlegen (z. B. `decimal(10,2)`).
 - `ApplicationSettings` ist eine Tabelle mit genau einer Zeile (Ziel-Adresse für Kontaktanfragen).
-- `Event.StartDateTime`/`EndDateTime` als UTC speichern; die Umrechnung in deutsche Zeit macht das Frontend.
+- **Termine sind die Ausnahme von der UTC-Regel** (bewusst, passend zum Frontend-Typ `frontend/src/types/event.ts`): `Event` speichert Berliner Ortszeit als `StartDate` (`DateOnly`, Spalte `date`), `StartTime` (`TimeOnly?`, `time(0)`, ohne = ganztägig), `EndDate` (`DateOnly?`) und `EndTime` (`TimeOnly?`). Es gibt keinen UTC-Zeitpunkt und keine Hilfsspalte. Für „kommend/vergangen“ rechnet `BerlinTime.Now(TimeProvider)` die aktuelle Zeit **einmal in C#** nach Europe/Berlin um (auf Minuten gekürzt); `IEventRepository` vergleicht dann in SQL Ortszeit mit Ortszeit (effektives Enddatum `EndDate ?? StartDate`), ohne `CONVERT_TZ` und ohne Zeitzonentabellen in MySQL. Sortiert wird nach `StartDate`, dann `StartTime`. MySQL sortiert `NULL` aufsteigend zuerst und absteigend zuletzt, und das In-Memory-Repository tut dasselbe; ein Contract-Test sichert ab, dass ganztägige Termine in beiden gleich einsortiert werden.
 
 ---
 
