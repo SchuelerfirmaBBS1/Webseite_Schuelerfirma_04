@@ -30,20 +30,26 @@ import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
+import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
 import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ArrowUp,
   ArrowUpRight,
   CalendarDays,
   Check,
   CircleAlert,
   Clock,
+  Cookie,
   Copy,
   Croissant,
   Hammer,
+  ImagePlus,
   Images,
   Inbox,
   Info,
@@ -51,16 +57,19 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  Map as MapIcon,
   MapPin,
   Menu,
   MoonStar,
   Package,
   Pencil,
   Phone,
+  Plus,
   Printer,
   Search,
   Settings,
   Sun,
+  Trash2,
   UserPlus,
   Users,
   X,
@@ -134,6 +143,7 @@ const spacing = [
 const iconSet = [
   { icon: ArrowRight, name: 'ArrowRight', use: 'Weiter (nur in Texten, nicht an Buttons oder Karten)' },
   { icon: ArrowLeft, name: 'ArrowLeft', use: 'Zurück' },
+  { icon: ChevronDown, name: 'ChevronDown', use: 'Mehr zeigen (BaseExpandButton), dreht sich beim Aufklappen' },
   { icon: ChevronLeft, name: 'ChevronLeft', use: 'Slider: vorheriges Bild' },
   { icon: ChevronRight, name: 'ChevronRight', use: 'Slider: nächstes Bild' },
   { icon: ArrowUpRight, name: 'ArrowUpRight', use: 'Externer Link' },
@@ -142,10 +152,12 @@ const iconSet = [
   { icon: Search, name: 'Search', use: 'Suche' },
   { icon: Check, name: 'Check', use: 'Erledigt, Auswahl' },
   { icon: Info, name: 'Info', use: 'Hinweis' },
+  { icon: Cookie, name: 'Cookie', use: 'Cookie-Einstellungen (Footer)' },
   { icon: CircleAlert, name: 'CircleAlert', use: 'Fehlermeldung (BaseNotice)' },
   { icon: Mail, name: 'Mail', use: 'E-Mail, Kontakt' },
   { icon: Phone, name: 'Phone', use: 'Telefon' },
   { icon: MapPin, name: 'MapPin', use: 'Ort, Anfahrt' },
+  { icon: MapIcon, name: 'Map', use: 'Platzhalter, solange die Karte nicht geladen ist' },
   { icon: Clock, name: 'Clock', use: 'Uhrzeit' },
   { icon: CalendarDays, name: 'CalendarDays', use: 'Datum, Termine' },
   { icon: Images, name: 'Images', use: 'Archiv, Galerie' },
@@ -155,7 +167,7 @@ const iconSet = [
   { icon: Sun, name: 'Sun', use: 'Heller Modus' },
   { icon: MoonStar, name: 'MoonStar', use: 'Dunkler Modus' },
   { icon: LayoutDashboard, name: 'LayoutDashboard', use: 'Admin: Übersicht' },
-  { icon: Package, name: 'Package', use: 'Admin: Produkte' },
+  { icon: Package, name: 'Package', use: 'Admin: Produkte; Produktkarte ohne Foto (andere Kategorien)' },
   { icon: Inbox, name: 'Inbox', use: 'Admin: Kontaktanfragen' },
   { icon: Settings, name: 'Settings', use: 'Admin: Einstellungen' },
   { icon: Users, name: 'Users', use: 'Admin: Benutzer' },
@@ -163,6 +175,11 @@ const iconSet = [
   { icon: LogOut, name: 'LogOut', use: 'Admin: Abmelden' },
   { icon: UserPlus, name: 'UserPlus', use: 'Admin: Benutzer anlegen' },
   { icon: Pencil, name: 'Pencil', use: 'Admin: Bearbeiten' },
+  { icon: Plus, name: 'Plus', use: 'Admin: Produkt oder Kategorie anlegen' },
+  { icon: ImagePlus, name: 'ImagePlus', use: 'Admin: Bilder hochladen' },
+  { icon: Trash2, name: 'Trash2', use: 'Admin: Löschen' },
+  { icon: ArrowUp, name: 'ArrowUp', use: 'Admin: in der Reihenfolge nach vorne' },
+  { icon: ArrowDown, name: 'ArrowDown', use: 'Admin: in der Reihenfolge nach hinten' },
   { icon: Copy, name: 'Copy', use: 'Kopieren' },
 ]
 
@@ -173,6 +190,9 @@ const sliderSamples = [1, 2, 3].map((n) => ({
   src: samplePhoto,
   alt: `Holzprodukte der Schülerfirma, Beispielbild ${n}`,
 }))
+
+/** Demo state for BaseExpandButton */
+const expandDemo = ref(false)
 
 const logoVariants = [
   {
@@ -533,6 +553,7 @@ function fakeSubmit() {
         <span class="icon-size"><BaseIcon :icon="Mail" size="sm" /> <code>sm</code> 16 px, in kleinem Text</span>
         <span class="icon-size"><BaseIcon :icon="Mail" /> <code>md</code> 20 px, Standard</span>
         <span class="icon-size"><BaseIcon :icon="Mail" size="lg" /> <code>lg</code> 24 px, alleinstehend</span>
+        <span class="icon-size"><BaseIcon :icon="Mail" size="xl" /> <code>xl</code> 48 px, ein großes Deko-Icon (z. B. am Modal-Titel); Linie wächst mit (4 px), sonst wirkt es zu dünn</span>
       </div>
 
       <h3 class="sub-title">Im Einsatz</h3>
@@ -860,6 +881,7 @@ function fakeSubmit() {
           Schließen-Button beenden es; der Fokus bleibt im Dialog. Mit <code>persistent</code> schließen
           nur der Schließen-Button und eigene Aktionen, z. B. solange ein einmaliges Passwort angezeigt wird.
           <code>size</code>: sm (kurze Bestätigungen), md (Standard), lg (Formulare mit mehreren Aktionen).
+          <code>icon</code> setzt ein großes Icon (48 px, Dunkelblau) vor den Titel; der Slot <code>icon</code> ersetzt es, z. B. für den Cookie in Terrakotta im Cookie-Dialog.
         </p>
       </BaseHeading>
       <div class="demo-rows">
@@ -880,7 +902,7 @@ function fakeSubmit() {
         </template>
       </BaseModal>
 
-      <BaseModal v-model:open="smallModalOpen" size="sm" title="Nachricht gesendet">
+      <BaseModal v-model:open="smallModalOpen" size="sm" title="Nachricht gesendet" :icon="Check">
         <p>Danke! Wir melden uns bald bei dir.</p>
         <template #actions>
           <BaseButton variant="accent" size="sm" @click="smallModalOpen = false">Alles klar</BaseButton>
@@ -953,13 +975,29 @@ function fakeSubmit() {
 
       <h3 class="sub-title">Bilder-Slider: BaseSlider (Media + Text)</h3>
       <p class="note">
-        Mehrere Bilder an einer Stelle, eins sichtbar. Runde Pfeile links und rechts, am Ende geht es
-        von vorn los; auf dem Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
+        Mehrere Bilder an einer Stelle, eins sichtbar. Runde Pfeile links und rechts, am ersten und
+        letzten Bild ist der Pfeil in diese Richtung ausgegraut (bewusst kein Endlos-Slider); auf dem
+        Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
         <code>plain</code>, alle Bilder im gleichen Seitenverhältnis. Jedes Bild braucht einen eigenen
-        Alt-Text, der Slider ein <code>label</code>.
+        Alt-Text, der Slider ein <code>label</code>. Mit <code>zoomable</code> ist jedes Bild ein Knopf
+        („Bild vergrößern“), der eine vergrößerte Ansicht in einem <code>BaseModal</code> öffnet; dort zeigt
+        <code>fit="contain"</code> das ganze Foto auf Creme, <code>start</code> beginnt beim angeklickten Bild und <code>arrows="outside"</code> stellt die Pfeile
+        neben das Bild, damit sie nichts verdecken.
       </p>
       <div class="slider-demo">
         <BaseSlider :images="sliderSamples" label="Beispiel-Slider" ratio="4 / 3" />
+      </div>
+
+      <h3 class="sub-title">Mehr zeigen: BaseExpandButton</h3>
+      <p class="note">
+        Runder Chevron-Knopf im Look der Slider-Pfeile, mittig unter einer gekürzten Liste (z. B. Produkte:
+        zwei Reihen sichtbar). Nur Icon, deshalb immer ein <code>label</code> für Screenreader („Alle 8
+        Produkte zeigen“) und <code>controls</code> mit der id der Liste. Aufgeklappt zeigt der Chevron
+        nach oben.
+      </p>
+      <div class="demo-row">
+        <BaseExpandButton v-model:expanded="expandDemo" :label="expandDemo ? 'Weniger zeigen' : 'Mehr zeigen'" controls="expand-demo" />
+        <p id="expand-demo">{{ expandDemo ? 'Aufgeklappt' : 'Zugeklappt' }}</p>
       </div>
     </BaseSection>
 
@@ -1074,7 +1112,8 @@ function fakeSubmit() {
       </div>
       <p class="note">
         Ein wichtiger Fakt pro Bereich (z. B. im Hero). Das Icon erscheint erst ab Tablet-Breite, damit der
-        Fakt auf dem Handy Platz hat.
+        Fakt auf dem Handy Platz hat. Der Slot <code>media</code> nimmt etwas Breites unter dem Fakt auf,
+        z. B. die Karte auf der Kontaktseite; die Karte ist dann so breit wie ihr Platz.
       </p>
 
       <h3 class="sub-title">BaseFeatureList</h3>

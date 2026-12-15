@@ -50,7 +50,7 @@ async function submit() {
   submitting.value = true
   try {
     const result = await createUser({
-      username: form.username.trim(),
+      username: form.username,
       email: form.email.trim(),
       roleId: Number(form.roleId),
     })
@@ -97,7 +97,7 @@ async function submit() {
           spellcheck="false"
           minlength="3"
           maxlength="32"
-          pattern="[a-z0-9._\-]+"
+          pattern="[a-zA-Z0-9._\-]+"
         />
       </BaseField>
 

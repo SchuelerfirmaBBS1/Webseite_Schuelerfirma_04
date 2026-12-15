@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-
 import { defineComponent, h } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import type { MeResponse } from '@/api/auth'
+import App from '@/App.vue'
 import AdminLayout from '../AdminLayout.vue'
 import AdminDashboardView from '@/views/admin/AdminDashboardView.vue'
 import { adminAreas, visibleAreas } from '../adminAreas'
@@ -28,7 +29,7 @@ const admin: MeResponse = {
 }
 
 const Empty = defineComponent({ render: () => h('div') })
-// Root like App.vue: renders whatever the route matches
+// Root like App.vue without header and footer: renders whatever the route matches
 const Root = defineComponent({ render: () => h(RouterView) })
 
 let pinia: Pinia
@@ -48,6 +49,7 @@ function makeRouter(): Router {
           { path: '', name: 'admin', component: AdminDashboardView },
           { path: 'passwort-aendern', name: 'admin-change-password', component: Empty },
           { path: 'benutzer', name: 'admin-users', component: Empty },
+          { path: 'produkte', name: 'admin-products', component: Empty },
         ],
       },
     ],
@@ -57,7 +59,7 @@ function makeRouter(): Router {
 async function mountAt(path: string, component: object = Root) {
   await router.push(path)
   return mount(component, {
-    global: { plugins: [pinia, router] },
+    global: { plugins: [pinia, router], stubs: { AppHeader: true, AppFooter: true } },
   })
 }
 
@@ -125,7 +127,7 @@ describe('AdminLayout', () => {
     const wrapper = await mountAt('/admin')
     const items = wrapper.findAll('.admin-nav__list li').map((item) => item.text())
 
-    expect(items).toEqual(['Übersicht', 'Termine bald', 'Bilder bald', 'Produkte bald'])
+    expect(items).toEqual(['Übersicht', 'Termine bald', 'Bilder bald', 'Produkte'])
   })
 
   it('hides the areas while a temporary password must be changed', async () => {
@@ -168,5 +170,45 @@ describe('AdminLayout', () => {
 
     expect(useAuthStore().isLoggedIn).toBe(false)
     expect(router.currentRoute.value.name).toBe('admin-login')
+  })
+})
+
+describe('App frame', () => {
+  // jsdom has no showModal/close on <dialog>; the cookie consent dialog opens on public pages
+  const dialogProto = HTMLDialogElement.prototype as Partial<HTMLDialogElement>
+
+  beforeEach(() => {
+    localStorage.clear()
+    dialogProto.showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    })
+    dialogProto.close = vi.fn(function (this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    })
+  })
+
+  afterEach(() => {
+    delete dialogProto.showModal
+    delete dialogProto.close
+  })
+
+  it('shows the public header, footer and cookie consent outside the admin shell only', async () => {
+    useAuthStore().user = admin
+
+    const root = document.documentElement
+    const publicPage = await mountAt('/', App)
+    expect(publicPage.findComponent({ name: 'AppHeader' }).exists()).toBe(true)
+    expect(publicPage.findComponent({ name: 'AppFooter' }).exists()).toBe(true)
+    expect(publicPage.findComponent({ name: 'CookieConsent' }).exists()).toBe(true)
+    // The sticky header's height feeds scroll-padding-top, so anchor targets stay visible
+    expect(root.style.getPropertyValue('--header-height')).toMatch(/^\d+px$/)
+
+    await router.push('/admin')
+    await flushPromises()
+    expect(publicPage.findComponent({ name: 'AppHeader' }).exists()).toBe(false)
+    expect(publicPage.findComponent({ name: 'AppFooter' }).exists()).toBe(false)
+    expect(publicPage.findComponent({ name: 'CookieConsent' }).exists()).toBe(false)
+    expect(root.style.getPropertyValue('--header-height')).toBe('')
+    publicPage.unmount()
   })
 })

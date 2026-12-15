@@ -35,6 +35,17 @@ describe('BaseInfoCard', () => {
     const wrapper = mount(BaseInfoCard, { props: { label: 'Fakt' }, slots: { default: 'Wert' } })
     expect(wrapper.find('.base-info-card__icon').exists()).toBe(false)
     expect(wrapper.find('.base-info-card__detail').exists()).toBe(false)
+    expect(wrapper.find('.base-info-card__media').exists()).toBe(false)
+    expect(wrapper.classes()).not.toContain('base-info-card--media')
+  })
+
+  it('shows the media slot below the fact', () => {
+    const wrapper = mount(BaseInfoCard, {
+      props: { label: 'Adresse' },
+      slots: { default: 'BBS I', media: '<div class="map">Karte</div>' },
+    })
+    expect(wrapper.classes()).toContain('base-info-card--media')
+    expect(wrapper.find('.base-info-card__media .map').exists()).toBe(true)
   })
 })
 

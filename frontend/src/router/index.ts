@@ -27,6 +27,21 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
+      path: '/ueber-uns',
+      name: 'ueber-uns',
+      component: () => import('../views/AboutView.vue'),
+    },
+    {
+      path: '/produkte',
+      name: 'produkte',
+      component: () => import('../views/ProductPageView.vue'),
+    },
+    {
+      path: '/kontakt',
+      name: 'kontakt',
+      component: () => import('../views/ContactView.vue'),
+    },
+    {
       path: '/admin/login',
       name: 'admin-login',
       // Admin pages are lazy-loaded, so public visitors never download them
@@ -48,6 +63,12 @@ const router = createRouter({
           name: 'admin-users',
           component: () => import('../views/admin/users/UsersView.vue'),
           meta: { permission: 'users.manage' },
+        },
+        {
+          path: 'produkte',
+          name: 'admin-products',
+          component: () => import('../views/admin/products/ProductsView.vue'),
+          meta: { permission: 'products.read' },
         },
         {
           path: 'passwort-aendern',

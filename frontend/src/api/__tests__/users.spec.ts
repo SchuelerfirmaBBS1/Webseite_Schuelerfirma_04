@@ -53,6 +53,17 @@ describe('api/users', () => {
     expect(new Headers(init.headers).get('X-XSRF-TOKEN')).toBe('test-token')
   })
 
+  it('sends the username trimmed and in lower case', async () => {
+    const fetchMock = mockFetch(
+      Response.json({ user: { userId: 2, username: 'max.muster' }, temporaryPassword: 'Tmp-Pass-123!' }, { status: 201 }),
+    )
+
+    await createUser({ username: ' Max.Muster ', email: 'max@example.org', roleId: 2 })
+
+    const body = JSON.parse((fetchMock.mock.calls[0]![1] as RequestInit).body as string)
+    expect(body).toEqual({ username: 'max.muster', email: 'max@example.org', roleId: 2 })
+  })
+
   it('maps field errors to the camelCase request fields', async () => {
     mockFetch(problem(400, { errors: { Username: ['Ungültig.'], '$.roleId': ['Fehlt.'] } }))
 
