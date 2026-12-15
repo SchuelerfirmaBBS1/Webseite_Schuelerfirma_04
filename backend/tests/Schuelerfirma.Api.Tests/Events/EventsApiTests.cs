@@ -80,6 +80,11 @@ public class EventsApiTests : IDisposable
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var id = (await JsonAsync(created)).GetProperty("eventId").GetInt32();
 
+        // The event is public at once: Location points to the public event, which visitors can open without login.
+        var location = created.Headers.Location!;
+        Assert.Equal($"/api/public/events/{id}", location.IsAbsoluteUri ? location.AbsolutePath : location.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, (await factory.CreateHttpsClient().GetAsync(location)).StatusCode);
+
         var updated = await member.PutAsJsonAsync($"/api/admin/events/{id}", Body(name: "Weihnachtsbasar 2026"));
         Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
         Assert.Equal("Weihnachtsbasar 2026", (await JsonAsync(updated)).GetProperty("name").GetString());
@@ -175,6 +180,33 @@ public class EventsApiTests : IDisposable
         Assert.True(errors.TryGetProperty("Name", out _));
         Assert.True(errors.TryGetProperty("Location", out _));
         Assert.True(errors.TryGetProperty("StartDate", out _));
+    }
+
+    [Fact]
+    public async Task ADescriptionOfMaximumLength_WithSpacesAtTheEdges_IsAccepted_AndStoredTrimmed()
+    {
+        var admin = await AdminAsync();
+        var description = new string('a', 4000);
+
+        var response = await admin.PostAsJsonAsync(
+            "/api/admin/events",
+            new { name = "Basar", description = "  " + description + "  ", location = "Aula", startDate = "2026-12-05" });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(description, (await JsonAsync(response)).GetProperty("description").GetString());
+    }
+
+    [Fact]
+    public async Task ADescriptionLongerThanTheMaximum_AfterTrimming_IsRejectedAtTheField()
+    {
+        var admin = await AdminAsync();
+
+        var response = await admin.PostAsJsonAsync(
+            "/api/admin/events",
+            new { name = "Basar", description = " " + new string('a', 4001) + " ", location = "Aula", startDate = "2026-12-05" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await JsonAsync(response)).GetProperty("errors").TryGetProperty("Description", out _));
     }
 
     // ---- lists ----

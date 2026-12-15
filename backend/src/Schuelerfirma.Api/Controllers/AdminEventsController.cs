@@ -28,7 +28,7 @@ public class AdminEventsController(EventService events) : AdminApiController
         await events.GetEventAsync(id, cancellationToken) is { } found ? EventResponse.From(found) : NotFound();
 
     /// <summary>Creates an event; it is public at once.</summary>
-    /// <response code="201">The new event.</response>
+    /// <response code="201">The new event; <c>Location</c> points to the public event (<c>/api/public/events/{id}</c>).</response>
     /// <response code="400">An input is invalid, e.g. the end is before the start.</response>
     [HttpPost]
     [HasPermission(Permissions.EventsCreate)]
@@ -42,8 +42,10 @@ public class AdminEventsController(EventService events) : AdminApiController
             return this.ToActionResult(result);
         }
 
+        // The event is public at once, so the Location header points to the public event, not to the admin endpoint.
         var created = EventResponse.From(result.Value!);
-        return CreatedAtAction(nameof(Get), new { id = created.EventId }, created);
+        return CreatedAtAction(
+            nameof(PublicEventsController.Get), "PublicEvents", new { id = created.EventId }, created);
     }
 
     /// <summary>Replaces all fields of an event; its images stay as they are.</summary>
