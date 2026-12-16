@@ -7,7 +7,7 @@ import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
 import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
-import BaseModal from '@/components/base/BaseModal.vue'
+import BaseLightbox, { type LightboxImage } from '@/components/base/BaseLightbox.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
 import BaseSlider, { type SliderImage } from '@/components/base/BaseSlider.vue'
 import { formatPrice } from '@/utils/price'
@@ -38,7 +38,7 @@ export type CategoryDecoration = 'swirl' | 'salt' | 'mixed' | 'crumbs'
  * Sliders use 4 / 3 like that icon area, so cards with and without photos line up.
  * Collapsed, only the first row is shown: 1 card while the grid has one column, 3 once it has
  * three (BaseCardGrid switches at 48rem of its own width); a chevron below shows the rest.
- * A click on an image opens that product's images enlarged in a modal (whole photos, starting at
+ * A click on an image opens that product's images enlarged in a lightbox (whole photos, starting at
  * the clicked one). Only that product: for another one, close it and click there.
  */
 const props = withDefaults(
@@ -124,12 +124,30 @@ function enlarge(product: PublicProduct, start: number) {
   lightboxOpen.value = true
 }
 
+/** Image in view per product (from the slider), so a click on the card opens that one */
+const shownImage = ref<Record<number, number>>({})
+
+/**
+ * Click anywhere on a card with images: enlarge the image in view. Clicks on the slider's own
+ * buttons (arrows, the image itself) are handled there. Keyboard users reach the same lightbox
+ * through the slider's image button, so the card itself needs no focus.
+ */
+function onCardClick(product: PublicProduct, event: MouseEvent) {
+  if (product.images.length === 0) return
+  if ((event.target as Element).closest('button, a')) return
+  enlarge(product, shownImage.value[product.id] ?? 0)
+}
+
 /** Main image first, the others in the order the team set */
 function slidesOf(product: PublicProduct): SliderImage[] {
   return [...product.images]
     .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
     .map((image) => ({ src: image.url, alt: image.description || product.name }))
 }
+
+/** The same order for the lightbox (every product image has a URL) */
+const lightboxImagesOf = (product: PublicProduct): LightboxImage[] =>
+  slidesOf(product).map((slide) => ({ src: slide.src ?? '', alt: slide.alt }))
 
 /** The toggle is needed at all, and on wide grids too (else only on narrow ones) */
 const collapsible = computed(() => props.products.length > FIRST_ROW_NARROW)
@@ -201,7 +219,14 @@ const toggleLabel = computed(() =>
       <div :id="listId" class="category__products" :class="{ 'category__products--collapsed': !expanded }">
         <BaseCardGrid as="ul" :columns="3">
           <li v-for="product in products" :key="product.id">
-            <BaseCard :title="product.name" :icon="icon">
+            <!-- Lift and offset shadow on hover, like the styleguide cards (user 2026-12-16) -->
+            <BaseCard
+              :title="product.name"
+              :icon="icon"
+              interactive
+              :class="{ product__card: product.images.length > 0 }"
+              @click="onCardClick(product, $event)"
+            >
               <template v-if="product.images.length > 0" #media>
                 <BaseSlider
                   :images="slidesOf(product)"
@@ -210,6 +235,7 @@ const toggleLabel = computed(() =>
                   frame="plain"
                   zoomable
                   @open="enlarge(product, $event)"
+                  @change="shownImage[product.id] = $event"
                 />
               </template>
               <p v-if="product.description" class="product__description">{{ product.description }}</p>
@@ -243,19 +269,12 @@ const toggleLabel = computed(() =>
 
     <p v-else class="category__soon">Hier kommen bald Produkte dazu.</p>
 
-    <BaseModal v-model:open="lightboxOpen" size="lg" :title="enlarged?.product.name ?? ''">
-      <!-- Mounted per opening, so it starts at the clicked image -->
-      <BaseSlider
-        v-if="lightboxOpen && enlarged"
-        :images="slidesOf(enlarged.product)"
-        :label="`Bilder: ${enlarged.product.name}`"
-        :start="enlarged.start"
-        ratio="4 / 3"
-        fit="contain"
-        frame="plain"
-        arrows="outside"
-      />
-    </BaseModal>
+    <BaseLightbox
+      v-model:open="lightboxOpen"
+      :images="enlarged ? lightboxImagesOf(enlarged.product) : []"
+      :title="enlarged?.product.name ?? ''"
+      :start="enlarged?.start ?? 0"
+    />
   </BaseSection>
 </template>
 
@@ -446,6 +465,11 @@ const toggleLabel = computed(() =>
 /* The salt set's corner grains are placed against the grid */
 .category__products {
   position: relative;
+}
+
+/* A card with images opens them in big on click (onCardClick) */
+.product__card {
+  cursor: zoom-in;
 }
 
 /* Collapsed: the first row only. Mobile first: 1 card in one column, 3 from three columns on */

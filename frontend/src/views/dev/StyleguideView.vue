@@ -29,6 +29,7 @@ import BaseFeatureList, { type FeatureItem } from '@/components/base/BaseFeature
 import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
+import BaseLightbox from '@/components/base/BaseLightbox.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
 import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
 import {
@@ -192,6 +193,15 @@ const sliderSamples = [1, 2, 3].map((n) => ({
   src: samplePhoto,
   alt: `Holzprodukte der Schülerfirma, Beispielbild ${n}`,
 }))
+
+/** Demo state for BaseLightbox: opened from the zoomable slider at the clicked image */
+const lightboxOpen = ref(false)
+const lightboxStart = ref(0)
+
+function openLightbox(index: number) {
+  lightboxStart.value = index
+  lightboxOpen.value = true
+}
 
 /** Demo state for BaseExpandButton */
 const expandDemo = ref(false)
@@ -1001,17 +1011,26 @@ function fakeSubmit() {
       <h3 class="sub-title">Bilder-Slider: BaseSlider (Media + Text)</h3>
       <p class="note">
         Mehrere Bilder an einer Stelle, eins sichtbar. Runde Pfeile links und rechts, am ersten und
-        letzten Bild ist der Pfeil in diese Richtung ausgegraut (bewusst kein Endlos-Slider); auf dem
+        letzten Bild geht es wieder von vorne los (endlos wie die Lightbox, kurzes Zurückscrollen); auf dem
         Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
         <code>plain</code>, alle Bilder im gleichen Seitenverhältnis. Jedes Bild braucht einen eigenen
         Alt-Text, der Slider ein <code>label</code>. Mit <code>zoomable</code> ist jedes Bild ein Knopf
-        („Bild vergrößern“), der eine vergrößerte Ansicht in einem <code>BaseModal</code> öffnet; dort zeigt
-        <code>fit="contain"</code> das ganze Foto auf Creme, <code>start</code> beginnt beim angeklickten Bild und <code>arrows="outside"</code> stellt die Pfeile
-        neben das Bild, damit sie nichts verdecken.
+        („Bild vergrößern“), der <code>open</code> mit seinem Index meldet, z. B. für die
+        <code>BaseLightbox</code>.
       </p>
       <div class="slider-demo">
-        <BaseSlider :images="sliderSamples" label="Beispiel-Slider" ratio="4 / 3" />
+        <BaseSlider :images="sliderSamples" label="Beispiel-Slider" ratio="4 / 3" zoomable @open="openLightbox" />
       </div>
+
+      <h3 class="sub-title">Bilder groß: BaseLightbox</h3>
+      <p class="note">
+        Klick auf ein Bild im Slider oben. Ganze Fotos groß auf einer dunklen Fläche über der ganzen Seite,
+        nie beschnitten; runde Pfeile links und rechts, × oben rechts, darunter Titel und „Bild x von y“.
+        Blättert mit Pfeiltasten und Wischen, am Ende geht es von vorne los. Esc, × oder ein Klick neben das
+        Foto schließen. Für Fotos zum Anschauen (Produkte, Archiv), nicht für Formulare: dafür gibt es
+        <code>BaseModal</code>.
+      </p>
+      <BaseLightbox v-model:open="lightboxOpen" :images="sliderSamples" title="Holzprodukte" :start="lightboxStart" />
 
       <h3 class="sub-title">Mehr zeigen: BaseExpandButton</h3>
       <p class="note">

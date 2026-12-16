@@ -148,6 +148,11 @@ onMounted(load)
           <BaseHeading eyebrow="Unsere Produkte" title="Unsere Produkte" :level="1">
             <p>Alles, was wir in der Schülerfirma drucken, backen und bauen.</p>
           </BaseHeading>
+          <!-- Like the front page hero: one primary (presses in on hover), one secondary -->
+          <div class="hero__actions">
+            <BaseButton variant="primary" to="/ueber-uns">Über die Schülerfirma</BaseButton>
+            <BaseButton variant="secondary" to="/termine">Produkte direkt am Stand kaufen</BaseButton>
+          </div>
         </div>
 
         <div class="hero__art enter enter--delay">
@@ -222,6 +227,13 @@ onMounted(load)
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: var(--space-xl);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
 }
 
 /* Room at the bottom/left for the small frame hanging off the big one, at the top for the sticker */
