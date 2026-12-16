@@ -70,7 +70,7 @@ function getMonth(event: PublicEvent): string {
 
     <div class="products-teaser-heading">
       <div>
-        <span class="eyebrow">UNSERE PRODUKTWELT</span>
+        <span class="eyebrow">Produkte</span>
         <h2>
           Kreative Ideen.
           <span>Handgemacht & durchdacht.</span>
@@ -171,7 +171,7 @@ function getMonth(event: PublicEvent): string {
 <section class="sustainability-section">
   <div class="sustainability-layout">
     <div class="sustainability-copy">
-      <p class="eyebrow eyebrow--inverse">NACHHALTIGKEIT NEU GEDACHT</p>
+      <p class="eyebrow eyebrow--inverse">Nachhaltigkeit</p>
 
       <h2>
         Aus Alt wird
@@ -286,7 +286,7 @@ function getMonth(event: PublicEvent): string {
 <section class="events-preview-section">
   <div class="events-preview-heading">
     <div class="events-heading-copy">
-      <p class="eyebrow">TERMINE & VERANSTALTUNGEN</p>
+      <p class="eyebrow">Termine</p>
       <h2>
         Wir sehen uns
         <span>demnächst!</span>
@@ -395,7 +395,7 @@ function getMonth(event: PublicEvent): string {
       </div>
 
       <div class="about-intro-copy">
-        <span class="eyebrow">DAS TEAM HINTER PRINT & BITE</span>
+        <span class="eyebrow">Über uns</span>
         <h2>Wir sind <span>Print & Bite!</span></h2>
 
         <p>
