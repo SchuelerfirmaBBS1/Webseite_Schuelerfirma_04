@@ -1,57 +1,26 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { events } from '../data/events'
+import type { PublicEvent } from '@/api/events'
+import { useEventList } from '@/composables/useEventList'
+import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
-/* Convert a date in DD.MM.YYYY format into a Date object */
-function parseEventDate(dateString: string): Date {
-  const [day = 1, month = 1, year = 1970] = dateString
-    .split('.')
-    .map(Number)
+/* The next three events from the API (already sorted, soonest first) */
+const { events, loading, failed } = useEventList('upcoming')
+const upcomingEvents = computed(() => events.value.slice(0, 3))
 
-  return new Date(year, month - 1, day)
+/* Day and short month for the event cards */
+function getDay(event: PublicEvent): number {
+  return parseLocalDate(event.startDate).getDate()
 }
 
-/* Get the next three upcoming events */
-const upcomingEvents = computed(() => {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+const MONTHS = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ']
 
-  return events
-    .map((event) => ({
-      ...event,
-      parsedDate: parseEventDate(event.startDate),
-    }))
-    .filter((event) => event.parsedDate >= today)
-    .sort((a, b) => a.parsedDate.getTime() - b.parsedDate.getTime())
-    .slice(0, 3)
-})
-
-/* Format the date for the event cards */
-function getDay(dateString: string): string {
-  return dateString.split('.')[0] ?? ''
-}
-
-function getMonth(dateString: string): string {
-  const month = Number(dateString.split('.')[1] ?? '0')
-
-  return [
-    'JAN',
-    'FEB',
-    'MÄR',
-    'APR',
-    'MAI',
-    'JUN',
-    'JUL',
-    'AUG',
-    'SEP',
-    'OKT',
-    'NOV',
-    'DEZ',
-  ][month - 1] ?? ''
+function getMonth(event: PublicEvent): string {
+  return MONTHS[parseLocalDate(event.startDate).getMonth()] ?? ''
 }
 </script>
 
@@ -332,29 +301,38 @@ function getMonth(dateString: string): string {
     <BaseButton variant="secondary" curl to="/termine" class="all-events-link">Alle Termine entdecken</BaseButton>
   </div>
 
-  <div v-if="upcomingEvents.length > 0" class="events-preview-grid">
+  <!-- While loading, nothing; if the API fails, the section points to the Termine page instead of claiming there are none -->
+  <div v-if="loading" class="events-preview-grid" aria-hidden="true"></div>
+
+  <div v-else-if="upcomingEvents.length > 0" class="events-preview-grid">
     <article
       v-for="(event, index) in upcomingEvents"
-      :key="event.name + event.startDate"
+      :key="event.id"
       class="event-preview-card"
     >
       <div class="event-card-top">
         <span class="event-card-index">
-          0{{ index + 1 }} / 03
+          0{{ index + 1 }} / 0{{ upcomingEvents.length }}
         </span>
         <span class="event-card-mark" aria-hidden="true">✳</span>
       </div>
 
       <div class="event-date">
-        <span class="event-day">{{ getDay(event.startDate) }}</span>
-        <span class="event-month">{{ getMonth(event.startDate) }}</span>
+        <span class="event-day">{{ getDay(event) }}</span>
+        <span class="event-month">{{ getMonth(event) }}</span>
       </div>
 
       <div class="event-details">
         <h3>{{ event.name }}</h3>
 
         <div class="event-meta">
-          <span v-if="event.startTime || event.endTime">
+          <!-- Several days: the whole span, each time after its day -->
+          <span v-if="event.endDate !== null && event.endDate !== event.startDate">
+            <span class="event-meta-icon" aria-hidden="true">◷</span>
+            {{ formatEventWhen(event) }}
+          </span>
+
+          <span v-else-if="event.startTime">
             <span class="event-meta-icon" aria-hidden="true">◷</span>
             {{ event.startTime }}
             <template v-if="event.endTime">
@@ -377,6 +355,12 @@ function getMonth(dateString: string): string {
         <span>PRINT&BITE · HA26B</span>
       </div>
     </article>
+  </div>
+
+  <div v-else-if="failed" class="no-events">
+    <span class="no-events-symbol" aria-hidden="true">✳</span>
+    <p>Die Termine konnten gerade nicht geladen werden.</p>
+    <span>Alle Termine findest du in der Terminübersicht.</span>
   </div>
 
   <div v-else class="no-events">

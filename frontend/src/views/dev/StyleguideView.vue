@@ -31,7 +31,6 @@ import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
 import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
-import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
   ArrowDown,
   ArrowLeft,
@@ -245,13 +244,18 @@ const featureItems: FeatureItem[] = [
   { icon: Croissant, title: 'Bite', text: 'Pizzaschnecken und Brezeln.' },
 ]
 
-const sampleEvents = getUpcomingEvents(
-  [
-    { startDate: '14.03.2027', startTime: '10:00', endTime: '15:00', name: 'Wirtschaft-Live-Messe', location: 'BBS I Lüneburg' },
-    { startDate: '18.06.2027', startTime: '09:00', name: 'Summer-Sale', location: 'Pausenhalle' },
-  ],
-  new Date(2027, 0, 1),
-)
+const sampleEvents = [
+  {
+    id: 1,
+    name: 'Wirtschaft-Live-Messe',
+    description: null,
+    location: 'BBS I Lüneburg',
+    startDate: '2027-03-14',
+    startTime: '10:00',
+    endTime: '15:00',
+  },
+  { id: 2, name: 'Summer-Sale', description: null, location: 'Pausenhalle', startDate: '2027-06-18', startTime: '09:00', endTime: null },
+]
 
 const topics = [
   { value: 'products', label: 'Frage zu Produkten' },
@@ -1161,7 +1165,7 @@ function fakeSubmit() {
         <template #empty><p>Gerade stehen keine Termine fest.</p></template>
       </BaseEventList>
       <p class="note">
-        Daten aus <code>getUpcomingEvents()</code>. Großes Datum, Linien zwischen den Zeilen, optionale
+        Termine so, wie die API sie liefert (<code>listPublicEvents()</code>). Großes Datum, Linien zwischen den Zeilen, optionale
         Beschreibung; ohne Termine zeigt der Slot <code>empty</code> einen Hinweis. Funktioniert auch auf dunklen
         Abschnitten: Linien und Tag folgen <code>--color-line</code> und <code>--color-highlight</code>.
       </p>

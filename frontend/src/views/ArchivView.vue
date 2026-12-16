@@ -1,90 +1,101 @@
-
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { ChevronLeft, ChevronRight } from '@lucide/vue'
+import type { PublicEvent } from '@/api/events'
+import type { PublicImage } from '@/api/catalog'
+import { useEventList } from '@/composables/useEventList'
+import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
+import BaseButton from '@/components/base/BaseButton.vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
+import BaseNotice from '@/components/base/BaseNotice.vue'
 
-interface ArchivBild {
-  id: number
-  titel: string
-  datum: string
-  jahr: number
-  beschreibung: string
-  bild: string
-  alt: string
+/*
+ * The archive: past events from the API (most recent first), one card per event with its main
+ * photo. The lightbox shows all photos of the event. An event lands here by itself once it is over.
+ */
+const { events: vergangeneTermine, loading, failed, load } = useEventList('past')
+
+const tagUndMonat = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long' })
+
+/* "5. Dezember", for several days "5. Dezember bis 7. Dezember" */
+function datum(event: PublicEvent): string {
+  const start = tagUndMonat.format(parseLocalDate(event.startDate))
+  if (event.endDate === null || event.endDate === event.startDate) return start
+  return `${start} bis ${tagUndMonat.format(parseLocalDate(event.endDate))}`
 }
 
-const archivBilder: ArchivBild[] = [
-  {
-    id: 1,
-    titel: 'Unser Verkaufsstand',
-    datum: '10. September 2026',
-    jahr: 2026,
-    beschreibung: 'Ein Rückblick auf unseren Verkaufsstand in der Pausenhalle.',
-    bild: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85',
-    alt: 'Produkte und Verkaufsfläche an einem Verkaufsstand',
-  },
-  {
-    id: 2,
-    titel: 'Ein Tag voller Begegnungen',
-    datum: '15. Mai 2026',
-    jahr: 2026,
-    beschreibung: 'Ein besonderer Tag mit vielen interessanten Begegnungen.',
-    bild: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85',
-    alt: 'Veranstaltung mit gedeckten Tischen',
-  },
-  {
-    id: 3,
-    titel: 'Gemeinsam anpacken',
-    datum: '22. April 2026',
-    jahr: 2026,
-    beschreibung: 'Teamarbeit und gemeinsame Ideen gehören zu unserer Schülerfirma.',
-    bild: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85',
-    alt: 'Gemeinsam an einem Tisch sitzen',
-  },
-]
+const jahr = (event: PublicEvent) => parseLocalDate(event.startDate).getFullYear()
+
+/* The main photo, else the first one */
+const titelbild = (event: PublicEvent): PublicImage | null =>
+  event.images.find((image) => image.isPrimary) ?? event.images[0] ?? null
+
+/* Main photo first, the others in the team's order */
+function fotosVon(event: PublicEvent): PublicImage[] {
+  const main = titelbild(event)
+  return main ? [main, ...event.images.filter((image) => image !== main)] : []
+}
+
+const altText = (image: PublicImage, event: PublicEvent, index: number) =>
+  image.description ?? `Foto ${index + 1} von ${event.name}`
 
 const suche = ref('')
 const ausgewaehltesJahr = ref('Alle')
-const ausgewaehltesBild = ref<ArchivBild | null>(null)
+const ausgewaehlterTermin = ref<PublicEvent | null>(null)
+const fotoIndex = ref(0)
 
-const jahre = [
+const jahre = computed(() => [
   'Alle',
-  ...new Set(archivBilder.map((bild) => String(bild.jahr))),
-].sort((a, b) => {
-  if (a === 'Alle') return -1
-  if (b === 'Alle') return 1
-  return Number(b) - Number(a)
-})
+  ...[...new Set(vergangeneTermine.value.map((event) => String(jahr(event))))].sort(
+    (a, b) => Number(b) - Number(a),
+  ),
+])
 
-const gefilterteBilder = computed(() => {
+const gefilterteTermine = computed(() => {
   const suchbegriff = suche.value.toLowerCase().trim()
 
-  return archivBilder.filter((bild) => {
-    const passtZumJahr =
-      ausgewaehltesJahr.value === 'Alle' ||
-      String(bild.jahr) === ausgewaehltesJahr.value
+  return vergangeneTermine.value.filter((event) => {
+    const passtZumJahr = ausgewaehltesJahr.value === 'Alle' || String(jahr(event)) === ausgewaehltesJahr.value
 
     const passtZurSuche =
       !suchbegriff ||
-      bild.titel.toLowerCase().includes(suchbegriff) ||
-      bild.beschreibung.toLowerCase().includes(suchbegriff) ||
-      bild.datum.toLowerCase().includes(suchbegriff)
+      [event.name, event.description ?? '', event.location, datum(event)].some((text) =>
+        text.toLowerCase().includes(suchbegriff),
+      )
 
     return passtZumJahr && passtZurSuche
   })
 })
 
-function lightboxSchliessen() {
-  ausgewaehltesBild.value = null
+const lightboxFotos = computed(() => (ausgewaehlterTermin.value ? fotosVon(ausgewaehlterTermin.value) : []))
+const aktuellesFoto = computed(() => lightboxFotos.value[fotoIndex.value] ?? null)
+
+function lightboxOeffnen(event: PublicEvent) {
+  fotoIndex.value = 0
+  ausgewaehlterTermin.value = event
 }
 
-function tasteBehandeln(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    lightboxSchliessen()
+function lightboxSchliessen() {
+  ausgewaehlterTermin.value = null
+}
+
+/* Next or previous photo, wrapping around like the sliders */
+function blaettern(schritt: -1 | 1) {
+  const anzahl = lightboxFotos.value.length
+  if (anzahl > 1) {
+    fotoIndex.value = (fotoIndex.value + schritt + anzahl) % anzahl
   }
 }
 
-watch(ausgewaehltesBild, (bild) => {
-  document.body.style.overflow = bild ? 'hidden' : ''
+function tasteBehandeln(event: KeyboardEvent) {
+  if (!ausgewaehlterTermin.value) return
+  if (event.key === 'Escape') lightboxSchliessen()
+  if (event.key === 'ArrowLeft') blaettern(-1)
+  if (event.key === 'ArrowRight') blaettern(1)
+}
+
+watch(ausgewaehlterTermin, (termin) => {
+  document.body.style.overflow = termin ? 'hidden' : ''
 })
 
 onMounted(() => {
@@ -113,9 +124,9 @@ onUnmounted(() => {
 
       <section class="archiv-bereich" aria-label="Bildergalerie">
         <div class="bereich-kopf">
-          <span class="ergebnis-anzahl" aria-live="polite">
-            {{ gefilterteBilder.length }}
-            {{ gefilterteBilder.length === 1 ? 'Beitrag gefunden' : 'Beiträge gefunden' }}
+          <span v-if="!loading && !failed" class="ergebnis-anzahl" aria-live="polite">
+            {{ gefilterteTermine.length }}
+            {{ gefilterteTermine.length === 1 ? 'Beitrag gefunden' : 'Beiträge gefunden' }}
           </span>
         </div>
 
@@ -149,18 +160,36 @@ onUnmounted(() => {
           </label>
         </div>
 
-        <div v-if="gefilterteBilder.length" class="bilderraster">
+        <p v-if="loading" class="archiv-status" role="status">Archiv wird geladen …</p>
+
+        <div v-else-if="failed" class="archiv-status">
+          <BaseNotice tone="error">Das Archiv konnte gerade nicht geladen werden.</BaseNotice>
+          <BaseButton variant="secondary" size="sm" @click="load">Erneut versuchen</BaseButton>
+        </div>
+
+        <div v-else-if="vergangeneTermine.length === 0" class="leerzustand">
+          <h3>Noch keine Rückblicke</h3>
+          <p>Sobald unsere ersten Termine vorbei sind, findet ihr sie hier mit ihren Fotos.</p>
+        </div>
+
+        <div v-else-if="gefilterteTermine.length" class="bilderraster">
           <button
-            v-for="(bild, index) in gefilterteBilder"
-            :key="bild.id"
+            v-for="(event, index) in gefilterteTermine"
+            :key="event.id"
             class="galerie-karte"
             :class="{ 'karte-hervorgehoben': index === 0 }"
             type="button"
-            :aria-label="`${bild.titel} – Bild vergrößern`"
-            @click="ausgewaehltesBild = bild"
+            :aria-label="event.images.length > 0 ? `Fotos von ${event.name} ansehen` : `${event.name} ansehen`"
+            @click="lightboxOeffnen(event)"
           >
             <div class="bildbereich">
-              <img :src="bild.bild" :alt="bild.alt" loading="lazy" />
+              <img
+                v-if="titelbild(event)"
+                :src="titelbild(event)!.url"
+                :alt="altText(titelbild(event)!, event, 0)"
+                loading="lazy"
+              />
+              <span v-else class="bild-platzhalter">Noch keine Fotos</span>
 
               <span v-if="index === 0" class="bild-markierung">
                 EINBLICK
@@ -175,16 +204,18 @@ onUnmounted(() => {
 
             <div class="karten-inhalt">
               <div class="karten-meta">
-                <span>{{ bild.datum }}</span>
+                <span>{{ datum(event) }}</span>
                 <span class="meta-punkt"></span>
-                <span>{{ bild.jahr }}</span>
+                <span>{{ jahr(event) }}</span>
               </div>
 
-              <h3>{{ bild.titel }}</h3>
-              <p>{{ bild.beschreibung }}</p>
+              <h3>{{ event.name }}</h3>
+              <p v-if="event.description">{{ event.description }}</p>
 
               <span class="mehr-erfahren">
-                Bild ansehen
+                <template v-if="event.images.length > 1">{{ event.images.length }} Fotos ansehen</template>
+                <template v-else-if="event.images.length === 1">Foto ansehen</template>
+                <template v-else>Details ansehen</template>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6"></path>
                 </svg>
@@ -236,11 +267,11 @@ onUnmounted(() => {
 
     <Teleport to="body">
       <div
-        v-if="ausgewaehltesBild"
+        v-if="ausgewaehlterTermin"
         class="lightbox"
         role="dialog"
         aria-modal="true"
-        :aria-label="ausgewaehltesBild.titel"
+        :aria-label="ausgewaehlterTermin.name"
         @click.self="lightboxSchliessen"
       >
         <button
@@ -256,14 +287,26 @@ onUnmounted(() => {
 
         <div class="lightbox-inhalt">
           <img
-            :src="ausgewaehltesBild.bild"
-            :alt="ausgewaehltesBild.alt"
+            v-if="aktuellesFoto"
+            :src="aktuellesFoto.url"
+            :alt="altText(aktuellesFoto, ausgewaehlterTermin, fotoIndex)"
           />
 
+          <!-- Several photos: browse with the buttons or the arrow keys, wrapping around -->
+          <div v-if="lightboxFotos.length > 1" class="lightbox-navigation">
+            <BaseButton variant="secondary" size="sm" @click="blaettern(-1)">
+              <BaseIcon :icon="ChevronLeft" label="Vorheriges Foto" />
+            </BaseButton>
+            <span aria-live="polite">Foto {{ fotoIndex + 1 }} von {{ lightboxFotos.length }}</span>
+            <BaseButton variant="secondary" size="sm" @click="blaettern(1)">
+              <BaseIcon :icon="ChevronRight" label="Nächstes Foto" />
+            </BaseButton>
+          </div>
+
           <div class="lightbox-text">
-            <span>{{ ausgewaehltesBild.datum }}</span>
-            <h2>{{ ausgewaehltesBild.titel }}</h2>
-            <p>{{ ausgewaehltesBild.beschreibung }}</p>
+            <span>{{ formatEventWhen(ausgewaehlterTermin) }} · {{ ausgewaehlterTermin.location }}</span>
+            <h2>{{ ausgewaehlterTermin.name }}</h2>
+            <p v-if="ausgewaehlterTermin.description">{{ ausgewaehlterTermin.description }}</p>
           </div>
         </div>
       </div>
@@ -503,6 +546,16 @@ onUnmounted(() => {
   aspect-ratio: 1.55 / 1;
   overflow: hidden;
   background: #dce3ec;
+}
+
+/* Event without photos yet: a calm area with a short note instead of an empty frame */
+.bild-platzhalter {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: var(--color-cream);
+  font-size: var(--text-sm);
 }
 
 .bildbereich img {
@@ -800,6 +853,23 @@ onUnmounted(() => {
 
 .lightbox-text {
   padding: 22px 28px 26px;
+}
+
+.lightbox-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md) 0;
+  font-size: var(--text-sm);
+}
+
+/* Loading and error state in place of the cards */
+.archiv-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
 }
 
 .lightbox-text span {

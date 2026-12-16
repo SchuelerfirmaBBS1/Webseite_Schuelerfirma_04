@@ -5,7 +5,6 @@ import BaseIconBadge from '../BaseIconBadge.vue'
 import BaseInfoCard from '../BaseInfoCard.vue'
 import BaseFeatureList from '../BaseFeatureList.vue'
 import BaseEventList from '../BaseEventList.vue'
-import { getUpcomingEvents } from '@/utils/upcomingEvents'
 
 describe('BaseIconBadge', () => {
   it('adds modifier classes only for non-default props', () => {
@@ -68,10 +67,17 @@ describe('BaseFeatureList', () => {
 })
 
 describe('BaseEventList', () => {
-  const events = getUpcomingEvents(
-    [{ startDate: '05.12.2026', startTime: '14:00', name: 'Basar', location: 'BBS I Lüneburg' }],
-    new Date(2026, 0, 1),
-  )
+  const events = [
+    {
+      id: 1,
+      name: 'Basar',
+      description: null,
+      location: 'BBS I Lüneburg',
+      startDate: '2026-12-05',
+      startTime: '14:00',
+      endTime: null,
+    },
+  ]
 
   it('shows day, month and weekday with a machine-readable date', () => {
     const wrapper = mount(BaseEventList, { props: { events } })

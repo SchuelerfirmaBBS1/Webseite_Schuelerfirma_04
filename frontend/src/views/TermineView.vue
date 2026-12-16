@@ -1,54 +1,24 @@
-
 <script setup lang="ts">
-import { computed } from 'vue'
-import { events } from '../data/events'
+import type { PublicEvent } from '@/api/events'
+import { useEventList } from '@/composables/useEventList'
+import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
+import BaseButton from '@/components/base/BaseButton.vue'
+import BaseNotice from '@/components/base/BaseNotice.vue'
 
-/* Convert a date in DD.MM.YYYY format into a Date object */
-function datumUmwandeln(datum: string): Date {
-  const [tag, monat, jahr] = datum.split('.').map(Number)
+/* Upcoming events from the API: not over yet (running ones included), soonest first */
+const { events: kommendeTermine, loading, failed, load } = useEventList('upcoming')
 
-  if (
-    tag === undefined ||
-    monat === undefined ||
-    jahr === undefined ||
-    !Number.isFinite(tag) ||
-    !Number.isFinite(monat) ||
-    !Number.isFinite(jahr)
-  ) {
-    return new Date(NaN)
-  }
+const monatKurz = new Intl.DateTimeFormat('de-DE', { month: 'short' })
 
-  return new Date(jahr, monat - 1, tag)
+/* "DEZ" for the date block */
+function monat(event: PublicEvent): string {
+  return monatKurz.format(parseLocalDate(event.startDate)).replace('.', '').toUpperCase()
 }
 
-/* Create today's date without a time */
-function heutigesDatumErstellen(): Date {
-  const heute = new Date()
-
-  return new Date(
-    heute.getFullYear(),
-    heute.getMonth(),
-    heute.getDate()
-  )
+/* Ends on a later day than it starts */
+function mehrtaegig(event: PublicEvent): boolean {
+  return event.endDate !== null && event.endDate !== event.startDate
 }
-
-/* Filter past events and sort the remaining events chronologically */
-const kommendeTermine = computed(() => {
-  const heute = heutigesDatumErstellen()
-
-  return events
-    .filter((event) => {
-      const veranstaltungsDatum = datumUmwandeln(event.startDate)
-
-      return veranstaltungsDatum >= heute
-    })
-    .sort((a, b) => {
-      return (
-        datumUmwandeln(a.startDate).getTime() -
-        datumUmwandeln(b.startDate).getTime()
-      )
-    })
-})
 </script>
 
 <template>
@@ -77,16 +47,23 @@ const kommendeTermine = computed(() => {
             <h2 id="termine-titel">Wo ihr uns findet</h2>
           </div>
 
-          <span class="termine-anzahl" aria-live="polite">
+          <span v-if="!loading && !failed" class="termine-anzahl" aria-live="polite">
             {{ kommendeTermine.length }}
             {{ kommendeTermine.length === 1 ? 'Termin' : 'Termine' }}
           </span>
         </div>
 
-        <div v-if="kommendeTermine.length > 0" class="termine-liste">
+        <p v-if="loading" class="termine-status" role="status">Termine werden geladen …</p>
+
+        <div v-else-if="failed" class="termine-status">
+          <BaseNotice tone="error">Die Termine konnten gerade nicht geladen werden.</BaseNotice>
+          <BaseButton variant="secondary" size="sm" @click="load">Erneut versuchen</BaseButton>
+        </div>
+
+        <div v-else-if="kommendeTermine.length > 0" class="termine-liste">
           <article
             v-for="(event, index) in kommendeTermine"
-            :key="event.startDate + event.name"
+            :key="event.id"
             class="termin-eintrag"
           >
             <div class="termin-kartenkopf">
@@ -100,20 +77,15 @@ const kommendeTermine = computed(() => {
             <div class="termin-inhalt">
               <div class="termin-datum">
                 <span class="datum-tag">
-                  {{ event.startDate.split('.')[0] }}
+                  {{ parseLocalDate(event.startDate).getDate() }}
                 </span>
 
                 <span class="datum-monat">
-                  {{
-                    datumUmwandeln(event.startDate)
-                      .toLocaleDateString('de-DE', { month: 'short' })
-                      .replace('.', '')
-                      .toUpperCase()
-                  }}
+                  {{ monat(event) }}
                 </span>
 
                 <span class="datum-jahr">
-                  {{ datumUmwandeln(event.startDate).getFullYear() }}
+                  {{ parseLocalDate(event.startDate).getFullYear() }}
                 </span>
               </div>
 
@@ -121,7 +93,17 @@ const kommendeTermine = computed(() => {
                 <h3>{{ event.name }}</h3>
 
                 <div class="termin-meta">
-                  <span v-if="event.startTime" class="meta-element">
+                  <!-- Several days: the whole span in one line, each time after its day -->
+                  <span v-if="mehrtaegig(event)" class="meta-element">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M12 7v5l3 2"></path>
+                    </svg>
+
+                    <span>{{ formatEventWhen(event) }}</span>
+                  </span>
+
+                  <span v-else-if="event.startTime" class="meta-element">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <circle cx="12" cy="12" r="9"></circle>
                       <path d="M12 7v5l3 2"></path>
@@ -196,6 +178,14 @@ const kommendeTermine = computed(() => {
 </template>
 
 <style scoped>
+/* Loading and error state in place of the list */
+.termine-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
 .termine-seite {
   min-height: 100vh;
   padding: 3rem 7% 5rem;

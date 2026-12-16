@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import { Clock, MapPin } from '@lucide/vue'
 import BaseIcon from './BaseIcon.vue'
-import type { UpcomingEvent } from '@/utils/upcomingEvents'
+import type { PublicEvent } from '@/api/events'
+import { parseLocalDate } from '@/utils/eventDates'
 
 /**
  * Events as a list with a large date and lines between the rows. Date and details are
@@ -12,8 +13,8 @@ import type { UpcomingEvent } from '@/utils/upcomingEvents'
  */
 const props = withDefaults(
   defineProps<{
-    /** Prepared events, e.g. from getUpcomingEvents() */
-    events: UpcomingEvent[]
+    /** Events as the API sends them, e.g. from listPublicEvents('upcoming') */
+    events: Pick<PublicEvent, 'id' | 'name' | 'description' | 'location' | 'startDate' | 'startTime' | 'endTime'>[]
     /** Heading level of the event names inside the page outline */
     level?: 2 | 3 | 4
   }>(),
@@ -24,20 +25,23 @@ const monthFormat = new Intl.DateTimeFormat('de-DE', { month: 'long' })
 const weekdayFormat = new Intl.DateTimeFormat('de-DE', { weekday: 'long' })
 
 const rows = computed(() =>
-  props.events.map((event) => ({
-    ...event,
-    day: event.date.getDate(),
-    month: monthFormat.format(event.date),
-    weekday: weekdayFormat.format(event.date),
-  })),
+  props.events.map((event) => {
+    const date = parseLocalDate(event.startDate)
+    return {
+      ...event,
+      day: date.getDate(),
+      month: monthFormat.format(date),
+      weekday: weekdayFormat.format(date),
+    }
+  }),
 )
 </script>
 
 <template>
   <div class="base-event-list">
     <ol v-if="rows.length > 0" class="base-event-list__list">
-      <li v-for="event in rows" :key="event.name + event.startDate" class="base-event-list__row">
-        <time :datetime="event.iso" class="base-event-list__date">
+      <li v-for="event in rows" :key="event.id" class="base-event-list__row">
+        <time :datetime="event.startDate" class="base-event-list__date">
           <span class="base-event-list__day">{{ event.day }}.</span>
           <span class="base-event-list__month">{{ event.month }}</span>
           <span class="base-event-list__weekday">{{ event.weekday }}</span>
