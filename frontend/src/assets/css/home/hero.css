@@ -5,8 +5,8 @@
 .hero {
   position: relative;
   overflow: hidden;
-  background: #cecdcc;
-  color: #1e222c;
+  background: var(--color-cream);
+  color: var(--color-ink);
   /* Text on the content edge; the image keeps running to the right screen edge */
   padding: var(--space-xl) 0 0 var(--page-gutter);
 }
@@ -64,23 +64,23 @@
 }
 
 .headline-one {
-  color: #1e222c;
+  color: var(--color-ink);
 }
 
 .headline-two {
   margin-left: 9%;
-  color: #4d648a;
+  color: var(--color-blue);
   transform: rotate(-2deg);
 }
 
 .headline-three {
   margin-left: 2%;
-  color: #1e222c;
+  color: var(--color-ink);
 }
 
 .headline-four {
   margin-left: 9%;
-  color: #1e222c;
+  color: var(--color-ink);
 }
 
 /* =========================================
@@ -106,7 +106,7 @@
   right: -5%;
   bottom: 0;
 
-  background: #e9e5d5;
+  background: var(--color-white);
   border-radius: 53% 47% 38% 62% / 48% 40% 60% 52%;
   transform: rotate(-15deg) translateX(120%);
 

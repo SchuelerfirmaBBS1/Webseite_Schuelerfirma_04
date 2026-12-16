@@ -7,16 +7,8 @@
     (100% - var(--container-width)) / 2 + var(--container-padding)
   );
 
-  --navy: #202d43;
-  --cream: #f5f1e8;
-  --white: #ffffff;
-  --sage: #a4aa91;
-  --terracotta: #b98d69;
-  --text: #343b40;
-  --muted: #747a78;
-
-  color: var(--navy);
-  background: var(--white);
+  color: var(--color-ink);
+  background: var(--color-cream);
 }
 
 /* Shared typography */
