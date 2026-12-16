@@ -770,7 +770,7 @@ function fakeSubmit() {
         <div class="demo-row">
           <BaseButton variant="primary" disabled>Deaktiviert</BaseButton>
           <BaseButton variant="primary" loading>Wird gesendet</BaseButton>
-          <BaseButton variant="secondary" to="/termine" curl>Als Router-Link</BaseButton>
+          <BaseButton variant="secondary" to="/termine">Als Router-Link</BaseButton>
         </div>
         <div class="demo-row demo-row--dark">
           <BaseButton variant="primary">Primary</BaseButton>
@@ -791,15 +791,15 @@ function fakeSubmit() {
       </p>
       <ul class="rule-list">
         <li>
-          <strong>Sparsam:</strong> nur an einem Link, der allein steht (z. B. „Alle Termine“ neben der
-          Überschrift, ein einzelner Textlink wie „Recyclingfabrik Braunschweig“). Stehen zwei Buttons nebeneinander,
-          bekommen beide den normalen Pfeil.
+          <strong>Sparsam:</strong> nur an einem Textlink, der allein steht (z. B. „Mehr über uns“ unter
+          einem Text, „Recyclingfabrik Braunschweig“). Stehen zwei Links nebeneinander, bekommt keiner einen
+          Pfeil.
         </li>
         <li>
-          <strong>Buttons haben sonst keinen Pfeil:</strong> entweder Kringel-Pfeil oder gar keiner.
-          Primary und Accent drücken sich beim Hover schon ein und bekommen nie einen Pfeil
-          (<code>curl</code> wird dort ignoriert); Secondary-Buttons und Textlinks nur, wenn sie allein
-          stehen.
+          <strong>Nur ohne Rahmen:</strong> Den Kringel-Pfeil tragen nur Textlinks
+          (<code>variant="text"</code>). Buttons mit Rahmen oder Fläche (Primary, Accent, Secondary) haben
+          nie einen Pfeil, <code>curl</code> wird dort ignoriert: Der Rahmen zeigt schon, dass man klicken
+          kann, und Primary und Accent drücken sich beim Hover ein.
         </li>
         <li>
           <strong>Nie in Header und Footer:</strong> dort haben Buttons und Links keinen Pfeil.
@@ -815,13 +815,13 @@ function fakeSubmit() {
       </ul>
       <div class="demo-rows">
         <div class="demo-row">
-          <BaseButton variant="secondary" curl>Alle Termine</BaseButton>
           <BaseButton variant="text" curl>Recyclingfabrik Braunschweig</BaseButton>
+          <BaseButton variant="secondary" curl>Secondary: kein Pfeil</BaseButton>
           <BaseButton variant="primary" curl>Primary: kein Pfeil</BaseButton>
         </div>
         <div class="demo-row demo-row--dark">
-          <BaseButton variant="secondary" curl>Alle Termine</BaseButton>
           <BaseButton variant="text" curl>Mehr erfahren</BaseButton>
+          <BaseButton variant="secondary" curl>Secondary: kein Pfeil</BaseButton>
         </div>
       </div>
     </BaseSection>
@@ -1152,7 +1152,7 @@ function fakeSubmit() {
       <BaseSectionHead>
         <BaseHeading eyebrow="Termine" title="Kopf mit Aktion" :level="3" />
         <template #action>
-          <BaseButton variant="secondary" to="/termine" curl>Alle Termine</BaseButton>
+          <BaseButton variant="text" to="/termine" curl>Alle Termine</BaseButton>
         </template>
       </BaseSectionHead>
       <p class="note">

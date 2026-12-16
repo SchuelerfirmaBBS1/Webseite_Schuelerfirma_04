@@ -297,8 +297,8 @@ function getMonth(event: PublicEvent): string {
       </p>
     </div>
 
-    <!-- Standalone link beside the heading: secondary with the curl arrow (styleguide example) -->
-    <BaseButton variant="secondary" curl to="/termine" class="all-events-link">Alle Termine entdecken</BaseButton>
+    <!-- Standalone link beside the heading: text link with the curl arrow (styleguide: curl only without border) -->
+    <BaseButton variant="text" curl to="/termine" class="all-events-link">Alle Termine entdecken</BaseButton>
   </div>
 
   <!-- While loading, nothing; if the API fails, the section points to the Termine page instead of claiming there are none -->
@@ -413,8 +413,8 @@ function getMonth(event: PublicEvent): string {
           handgemachter Qualität.
         </p>
 
-        <!-- Standalone link: secondary with the curl arrow (styleguide) -->
-        <BaseButton variant="secondary" curl to="/ueber-uns" class="about-more-link">Mehr über uns</BaseButton>
+        <!-- Standalone link: text link with the curl arrow (styleguide: curl only without border) -->
+        <BaseButton variant="text" curl to="/ueber-uns" class="about-more-link">Mehr über uns</BaseButton>
       </div>
     </div>
 
