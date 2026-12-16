@@ -49,6 +49,7 @@ function makeRouter(): Router {
           { path: '', name: 'admin', component: AdminDashboardView },
           { path: 'passwort-aendern', name: 'admin-change-password', component: Empty },
           { path: 'benutzer', name: 'admin-users', component: Empty },
+          { path: 'termine', name: 'admin-events', component: Empty },
           { path: 'produkte', name: 'admin-products', component: Empty },
         ],
       },
@@ -79,7 +80,7 @@ describe('visibleAreas', () => {
   it('shows an area if the user has any of its permissions', () => {
     const can = (permission: string) => userPermissions.includes(permission)
 
-    expect(visibleAreas(can).map((area) => area.id)).toEqual(['events', 'images', 'products'])
+    expect(visibleAreas(can).map((area) => area.id)).toEqual(['events', 'products'])
   })
 
   it('shows every area to a user with all permissions', () => {
@@ -95,7 +96,7 @@ describe('AdminDashboardView', () => {
     const tiles = wrapper.findAll('.admin-dashboard h2').map((heading) => heading.text())
 
     expect(wrapper.find('h1').text()).toContain('admin.')
-    expect(tiles).toEqual(['Termine', 'Bilder', 'Produkte'])
+    expect(tiles).toEqual(['Termine', 'Produkte'])
     expect(wrapper.text()).not.toContain('Benutzer')
   })
 
@@ -127,7 +128,7 @@ describe('AdminLayout', () => {
     const wrapper = await mountAt('/admin')
     const items = wrapper.findAll('.admin-nav__list li').map((item) => item.text())
 
-    expect(items).toEqual(['Übersicht', 'Termine bald', 'Bilder bald', 'Produkte'])
+    expect(items).toEqual(['Übersicht', 'Termine', 'Produkte'])
   })
 
   it('hides the areas while a temporary password must be changed', async () => {

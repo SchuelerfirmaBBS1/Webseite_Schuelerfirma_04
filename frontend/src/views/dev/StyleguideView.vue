@@ -85,6 +85,9 @@ import logoMarkDark from '@/assets/brand/logo-mark-dark.svg'
 import logoMarkLight from '@/assets/brand/logo-mark-light.svg'
 import logoFullDark from '@/assets/brand/logo-full-dark.svg'
 import logoFullLight from '@/assets/brand/logo-full-light.svg'
+// Logo of Vier Gewinnt GmbH, the IT company building this website (not PRINT&BITE); only bundled with this dev page
+import teamLogoDark from './images/vier-gewinnt-dark.svg'
+import teamLogoLight from './images/vier-gewinnt-light.svg'
 
 const colors = [
   { name: 'Blau (Primär)', token: '--color-blue', use: 'Buttons, Hervorhebungen, Schatten, Rahmen' },
@@ -403,6 +406,24 @@ function fakeSubmit() {
           </div>
           <figcaption><BaseIcon :icon="X" size="sm" class="logo-dont__x" /> Nicht auf unruhigen Fotos</figcaption>
         </figure>
+      </div>
+
+      <h3 class="sub-title">Firmenlogo Vier Gewinnt GmbH</h3>
+      <p>
+        Logo der IT-Firma, die diese Webseite baut, nicht von PRINT&amp;BITE. Handgezeichnet und als SVG
+        nachgezogen: ein Laptop mit vier Steinen in einer Diagonale als „Vier“, daneben „Gewinnt GmbH“.
+        Dateien in <code>src/views/dev/images/</code>, nur in dieser Entwicklerseite eingebunden.
+      </p>
+      <div class="logo-grid">
+        <article class="logo-card">
+          <div class="logo-card__stage logo-card__stage--light">
+            <img :src="teamLogoDark" alt="Vier Gewinnt GmbH" class="logo-card__img" />
+          </div>
+          <div class="logo-card__stage logo-card__stage--dark">
+            <img :src="teamLogoLight" alt="Vier Gewinnt GmbH" class="logo-card__img" />
+          </div>
+          <p><code>vier-gewinnt-dark.svg</code> / <code>vier-gewinnt-light.svg</code></p>
+        </article>
       </div>
     </BaseSection>
 

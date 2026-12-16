@@ -65,6 +65,14 @@ const router = createRouter({
           meta: { permission: 'users.manage' },
         },
         {
+          path: 'termine',
+          name: 'admin-events',
+          component: () => import('../views/admin/events/EventsView.vue'),
+          // Editing is the core of the page (and the admin event endpoint needs it); every role that may
+          // create events may also update them (backend appsettings)
+          meta: { permission: 'events.update' },
+        },
+        {
           path: 'produkte',
           name: 'admin-products',
           component: () => import('../views/admin/products/ProductsView.vue'),
