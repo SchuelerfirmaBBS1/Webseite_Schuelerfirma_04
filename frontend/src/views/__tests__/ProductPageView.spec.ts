@@ -251,14 +251,14 @@ describe('ProductPageView', () => {
     wrapper.unmount()
   })
 
-  it('links to Über uns and Termine below the intro', async () => {
+  it('links to the about page and the events below the intro', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
     const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
     const links = wrapper.findAll('.hero__actions a')
     expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
-      ['Über uns', '/ueber-uns'],
-      ['Termine', '/termine'],
+      ['Über die Schülerfirma', '/ueber-uns'],
+      ['Produkte direkt am Stand kaufen', '/termine'],
     ])
   })
 

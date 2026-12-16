@@ -146,8 +146,15 @@
 }
 
 /* Three company areas */
+/* "Was wir machen" as a full-width cream band between the white parts (user 2026-12-16): the
+   colour reaches the screen edges through a large box-shadow, clipped to the band's height; the
+   section's overflow: hidden keeps it from widening the page */
 .about-areas {
   margin-bottom: var(--space-xl);
+  padding: var(--space-xl) 0;
+  background: var(--color-cream);
+  box-shadow: 0 0 0 100vmax var(--color-cream);
+  clip-path: inset(0 -100vmax);
 }
 
 .about-areas-heading {
@@ -179,20 +186,19 @@
   overflow: hidden;
   border: var(--border);
   border-radius: 25px 8px 25px 8px;
-  background: var(--color-cream);
+  /* White on the cream band */
+  background: var(--color-white);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .about-area-card:nth-child(2) {
   margin-top: var(--space-sm);
   border-radius: 8px 25px 8px 25px;
-  background: var(--color-cream);
 }
 
 .about-area-card:nth-child(3) {
   margin-top: var(--space-lg);
   border-radius: 25px 8px 25px 8px;
-  background: var(--color-cream);
 }
 
 .about-area-card:hover {

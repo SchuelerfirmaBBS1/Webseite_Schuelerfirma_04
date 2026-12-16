@@ -73,6 +73,7 @@
   --radius-organic: 24px 8px 24px 8px; /* cards, modals */
   --radius-pill: 999px; /* buttons, tags */
   --radius-blob: 48% 52% 45% 55% / 55% 45% 52% 48%; /* blob photos, BaseFrame plate, BaseIconBadge blob */
+  --decor-line: 3px; /* line weight of drawn decoration: BaseDecor swirl and grains, BaseShape outline */
   --border-width: 2px; /* for layouts that must offset by the border, e.g. BaseSticker layers */
   --border: var(--border-width) solid var(--color-blue); /* blue, not ink: softer, still 6:1 on white */
   --border-frame: 6px solid var(--color-white); /* white passe-partout of BaseFrame */

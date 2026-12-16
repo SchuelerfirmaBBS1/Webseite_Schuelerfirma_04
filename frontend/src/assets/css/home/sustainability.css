@@ -15,31 +15,24 @@
   color: var(--color-white);
 }
 
-/* Decorative background shapes */
-.sustainability-section::before {
-  content: "";
+/* Background shapes (BaseShape outline and circle): positions only, cut off by the section edges */
+.sustainability-outline {
   position: absolute;
   z-index: -1;
   top: 8%;
   left: -150px;
   width: 340px;
   height: 340px;
-  border: 1px solid color-mix(in srgb, var(--color-cream) 12%, transparent);
-  border-radius: 42% 58% 63% 37% / 44% 39% 61% 56%;
   transform: rotate(-25deg);
 }
 
-.sustainability-section::after {
-  content: "";
+.sustainability-circle {
   position: absolute;
   z-index: -1;
   right: -100px;
   bottom: 5%;
   width: 300px;
   height: 300px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-blue) 10%, transparent);
-  filter: blur(2px);
 }
 
 .sustainability-layout {

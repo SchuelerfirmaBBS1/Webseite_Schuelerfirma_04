@@ -17,6 +17,7 @@ import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
 import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
+import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
@@ -206,6 +207,11 @@ const tasks = [
 
     <!-- Bite: the one dark band of the page (never the last section) -->
     <BaseSection id="bite" tone="dark">
+      <!-- Same quiet background shapes as the dark section on the front page -->
+      <template #backdrop>
+        <BaseShape variant="outline" color="cream" class="bite__outline" />
+        <BaseShape variant="circle" color="blue" class="bite__circle" />
+      </template>
       <BaseMediaText reverse>
         <template #media>
           <div class="bite__media">
@@ -422,6 +428,24 @@ const tasks = [
 
 /* Bite: the padding is the room around the photo for the salt, so nothing leaves the screen
    on phones; the photo's corners sit at (padding, padding) */
+/* Background shapes at the band's edges (as on the front page), cut off by the section */
+.bite__outline {
+  position: absolute;
+  top: 8%;
+  left: -150px;
+  width: 340px;
+  height: 340px;
+  transform: rotate(-25deg);
+}
+
+.bite__circle {
+  position: absolute;
+  right: -100px;
+  bottom: 5%;
+  width: 300px;
+  height: 300px;
+}
+
 .bite__media {
   position: relative;
   max-width: 26rem;

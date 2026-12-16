@@ -190,11 +190,13 @@
   text-align: center;
 }
 
-.no-events-symbol {
+/* Salt cluster instead of the old ✳, centred above the text; between BaseDecor sm and md on
+   purpose (user 2026-12-16: a little smaller than md) */
+.no-events .no-events-symbol {
   display: block;
-  margin-bottom: var(--space-sm);
-  color: var(--color-terracotta);
-  font-size: 2rem;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto var(--space-sm);
 }
 
 .no-events p {
@@ -206,19 +208,6 @@
 .no-events > span:last-child {
   display: block;
   margin-top: var(--space-xs);
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-}
-
-/* Section footer */
-.events-preview-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-sm);
-  margin-top: var(--space-lg);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--color-grey);
   color: var(--color-ink);
   font-size: var(--text-sm);
 }
@@ -257,11 +246,6 @@
 
   .event-preview-card:last-child:nth-child(odd) {
     grid-column: auto;
-  }
-
-  .events-preview-footer {
-    align-items: flex-start;
-    flex-direction: column;
   }
 }
 

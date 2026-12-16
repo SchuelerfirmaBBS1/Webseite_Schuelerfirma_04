@@ -30,6 +30,7 @@ import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseLightbox from '@/components/base/BaseLightbox.vue'
+import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
 import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
 import {
@@ -1249,6 +1250,33 @@ function fakeSubmit() {
         </figure>
       </div>
 
+      <h3 class="sub-title">BaseShape: große Hintergrundformen</h3>
+      <p class="note">
+        Viel größer als ein <code>BaseBlob</code> und ruhiger: hinter einem ganzen Abschnitt, an dessen Rand,
+        meist vom Abschnitt angeschnitten (Startseite). Nie hinter einem einzelnen Bild (dafür
+        <code>BaseBlob</code> oder <code>BaseImage frame="blob"</code>) und nie auf Text.
+        <code>solid</code> ist eine gefüllte Fläche: Weiß auf Creme (Startseiten-Hero), Creme auf Weiß.
+        <code>outline</code> (Linie so stark wie die Schnecken, 12 %) und <code>circle</code> (zarte runde Fläche, 10 %, klare
+        Kante) sind für dunkle Abschnitte, in Creme oder Blau. Position und Größe kommen vom Elternelement;
+        in einer <code>BaseSection</code> gehören sie in den Slot <code>backdrop</code>, dann sitzen sie am
+        Seitenrand statt in der Inhaltsspalte (Über-uns-Seite, Bite).
+      </p>
+      <div class="shape-demo">
+        <figure>
+          <div class="shape-demo__stage shape-demo__stage--cream">
+            <BaseShape variant="solid" color="white" class="shape-demo__solid" />
+          </div>
+          <figcaption><code>solid</code> <code>white</code></figcaption>
+        </figure>
+        <figure>
+          <div class="shape-demo__stage shape-demo__stage--dark">
+            <BaseShape variant="outline" color="cream" class="shape-demo__outline" />
+            <BaseShape variant="circle" color="blue" class="shape-demo__circle" />
+          </div>
+          <figcaption><code>outline</code> <code>cream</code> und <code>circle</code> <code>blue</code></figcaption>
+        </figure>
+      </div>
+
       <h3 class="sub-title">BaseSticker</h3>
       <p class="note">
         Drei Farben, sonst keine: <code>terracotta</code> (Standard), <code>blue</code> (weiße Schrift,
@@ -1359,6 +1387,64 @@ code {
   position: absolute;
   bottom: 10%;
   left: -22%;
+}
+
+/* BaseShape demo: shapes cut off by their stage, like on a section edge */
+.shape-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.shape-demo figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.shape-demo__stage {
+  position: relative;
+  height: 14rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.shape-demo__stage > * {
+  position: absolute;
+}
+
+.shape-demo__stage--cream {
+  background: var(--color-cream);
+}
+
+.shape-demo__stage--dark {
+  background: var(--color-ink);
+}
+
+.shape-demo__solid {
+  top: 1rem;
+  right: -3rem;
+  width: 16rem;
+  height: 14rem;
+  transform: rotate(-15deg);
+}
+
+.shape-demo__outline {
+  top: 1rem;
+  left: -5rem;
+  width: 12rem;
+  height: 12rem;
+  transform: rotate(-25deg);
+}
+
+.shape-demo__circle {
+  right: -3rem;
+  bottom: -2rem;
+  width: 10rem;
+  height: 10rem;
 }
 
 /* Logo */

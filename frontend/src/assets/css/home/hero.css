@@ -105,9 +105,7 @@
   height: 100%;
   right: -5%;
   bottom: 0;
-
-  background: var(--color-white);
-  border-radius: 53% 47% 38% 62% / 48% 40% 60% 52%;
+  /* Shape and colour come from BaseShape solid */
   transform: rotate(-15deg) translateX(120%);
 
 }

@@ -6,6 +6,7 @@ import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
+import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
 /* The next three events from the API (already sorted, soonest first) */
@@ -50,7 +51,7 @@ function getMonth(event: PublicEvent): string {
 
       <div class="hero-visual">
         <div class="hero-shapes">
-          <div class="hero-shape hero-shape-main"></div>
+          <BaseShape variant="solid" color="white" class="hero-shape hero-shape-main" />
       </div>
 
       <img
@@ -169,6 +170,8 @@ function getMonth(event: PublicEvent): string {
 
 <!-- Sustainability section -->
 <section class="sustainability-section">
+  <BaseShape variant="outline" color="cream" class="sustainability-outline" />
+  <BaseShape variant="circle" color="blue" class="sustainability-circle" />
   <div class="sustainability-layout">
     <div class="sustainability-copy">
       <p class="eyebrow eyebrow--inverse">Nachhaltigkeit</p>
@@ -358,22 +361,17 @@ function getMonth(event: PublicEvent): string {
   </div>
 
   <div v-else-if="failed" class="no-events">
-    <span class="no-events-symbol" aria-hidden="true">✳</span>
+    <BaseDecor kind="salt" class="no-events-symbol" />
     <p>Die Termine konnten gerade nicht geladen werden.</p>
     <span>Alle Termine findest du in der Terminübersicht.</span>
   </div>
 
   <div v-else class="no-events">
-    <span class="no-events-symbol" aria-hidden="true">✳</span>
+    <BaseDecor kind="salt" class="no-events-symbol" />
     <p>Aktuell sind keine kommenden Termine geplant.</p>
     <span>Schau gerne später wieder vorbei!</span>
   </div>
 
-  <div class="events-preview-footer">
-    <span>Wir freuen uns darauf, dich bei unseren Veranstaltungen zu sehen.</span>
-    <!-- Same target as "Alle Termine entdecken" above: plain text link, the curl stays with that one -->
-    <BaseButton variant="text" to="/termine">Zur vollständigen Terminübersicht</BaseButton>
-  </div>
 </section>
 
 

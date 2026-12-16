@@ -98,7 +98,7 @@ const canSpin = computed(() => props.kind === 'swirl')
 .base-decor__stroke {
   fill: none;
   stroke: var(--decor-color);
-  stroke-width: 3px;
+  stroke-width: var(--decor-line);
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -108,7 +108,7 @@ const canSpin = computed(() => props.kind === 'swirl')
 .base-decor__grain {
   fill: var(--decor-color);
   stroke: var(--decor-color);
-  stroke-width: 3px;
+  stroke-width: var(--decor-line);
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
