@@ -10,7 +10,10 @@ namespace Schuelerfirma.Api.Contracts.Images;
 /// <param name="Length">Size of the stored image in bytes.</param>
 /// <param name="SortOrder">Position in the list of its owner; lower values come first.</param>
 /// <param name="IsPrimary">Whether this is the main image of its owner.</param>
-/// <param name="Url">Where the admin area loads the image, also while visitors may not see the owner (needs a login).</param>
+/// <param name="Url">
+/// Where the admin area loads the image: for products the admin URL (works also while visitors may not see the
+/// product, needs a login), for events the public URL (every event is public).
+/// </param>
 public sealed record ImageResponse(
     int ImageId,
     string FileName,

@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from 'vue-router'
-import { CalendarDays, Images, Inbox, Package, Settings, Users, type LucideIcon } from '@lucide/vue'
+import { CalendarDays, Inbox, Package, Users, type LucideIcon } from '@lucide/vue'
 
 /** One management area of the admin panel, shown in the sidebar and as a dashboard tile. */
 export interface AdminArea {
@@ -22,13 +22,7 @@ export const adminAreas: AdminArea[] = [
     description: 'Messen, Verkaufstage und Aktionen anlegen und ändern.',
     icon: CalendarDays,
     permissions: ['events.create', 'events.update', 'events.delete'],
-  },
-  {
-    id: 'images',
-    title: 'Bilder',
-    description: 'Fotos für Termine, Archiv und Produkte hochladen.',
-    icon: Images,
-    permissions: ['images.upload', 'images.update', 'images.delete'],
+    to: { name: 'admin-events' },
   },
   {
     id: 'products',
@@ -45,13 +39,6 @@ export const adminAreas: AdminArea[] = [
     description: 'Nachrichten aus dem Kontaktformular lesen und bearbeiten.',
     icon: Inbox,
     permissions: ['contact-requests.read'],
-  },
-  {
-    id: 'settings',
-    title: 'Einstellungen',
-    description: 'Empfänger-Adresse für Kontaktanfragen und weitere Einstellungen.',
-    icon: Settings,
-    permissions: ['settings.manage'],
   },
   {
     id: 'users',

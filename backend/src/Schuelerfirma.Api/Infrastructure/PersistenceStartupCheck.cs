@@ -23,6 +23,7 @@ public static class PersistenceStartupCheck
         [
             typeof(IUserRepository), typeof(IRoleRepository), typeof(IUserSessionRepository),
             typeof(ICategoryRepository), typeof(IProductRepository), typeof(IImageRepository), typeof(IProductImageRepository),
+            typeof(IEventRepository), typeof(IEventImageRepository),
         ];
 
         var registrations = services.GetRequiredService<IServiceProviderIsService>();

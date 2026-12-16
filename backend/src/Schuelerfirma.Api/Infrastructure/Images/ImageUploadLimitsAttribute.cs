@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.Options;
 using Schuelerfirma.Api.Application.Images;
-using Schuelerfirma.Api.Application.Products;
 
 namespace Schuelerfirma.Api.Infrastructure.Images;
 
@@ -81,7 +80,7 @@ public sealed class ImageUploadLimitsAttribute : Attribute, IFilterFactory
                 var tooLarge = form.Files.FirstOrDefault(file => file.Length > settings.MaxFileSizeBytes);
                 if (tooLarge is not null)
                 {
-                    var name = ProductImageService.CleanFileName(tooLarge.FileName);
+                    var name = ImageUploadPreparer.CleanFileName(tooLarge.FileName);
                     context.Result = TooLarge(http, $"„{name}“ ist zu groß (höchstens {Megabytes(settings.MaxFileSizeBytes)} pro Bild).");
                     return;
                 }

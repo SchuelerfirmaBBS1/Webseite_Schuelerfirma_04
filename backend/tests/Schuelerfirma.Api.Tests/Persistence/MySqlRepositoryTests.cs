@@ -50,6 +50,8 @@ public sealed class MySqlContainerFixture : IAsyncLifetime
         await using var db = await ContextFactory.CreateDbContextAsync();
         await db.UserSessions.ExecuteDeleteAsync();
         await db.Users.ExecuteDeleteAsync();
+        await db.EventImages.ExecuteDeleteAsync();
+        await db.Events.ExecuteDeleteAsync();
         await db.ProductImages.ExecuteDeleteAsync();
         await db.ImageContents.ExecuteDeleteAsync();
         await db.Images.ExecuteDeleteAsync();
@@ -65,7 +67,9 @@ public sealed class MySqlContainerFixture : IAsyncLifetime
             new EfCategoryRepository(ContextFactory),
             new EfProductRepository(ContextFactory),
             new EfImageRepository(ContextFactory),
-            new EfProductImageRepository(ContextFactory));
+            new EfProductImageRepository(ContextFactory),
+            new EfEventRepository(ContextFactory),
+            new EfEventImageRepository(ContextFactory));
 
     public async Task DisposeAsync()
     {
@@ -156,6 +160,26 @@ public sealed class MySqlProductRepositoryTests(MySqlContainerFixture fixture)
 [Collection(MySqlCollection.Name)]
 public sealed class MySqlProductImageRepositoryTests(MySqlContainerFixture fixture)
     : ProductImageRepositoryContractTests, IAsyncLifetime
+{
+    public Task InitializeAsync() => fixture.ResetDatabaseAsync();
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    protected override Repositories CreateRepositories() => fixture.CreateRepositories();
+}
+
+[Collection(MySqlCollection.Name)]
+public sealed class MySqlEventRepositoryTests(MySqlContainerFixture fixture)
+    : EventRepositoryContractTests, IAsyncLifetime
+{
+    public Task InitializeAsync() => fixture.ResetDatabaseAsync();
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    protected override Repositories CreateRepositories() => fixture.CreateRepositories();
+}
+
+[Collection(MySqlCollection.Name)]
+public sealed class MySqlEventImageRepositoryTests(MySqlContainerFixture fixture)
+    : EventImageRepositoryContractTests, IAsyncLifetime
 {
     public Task InitializeAsync() => fixture.ResetDatabaseAsync();
     public Task DisposeAsync() => Task.CompletedTask;

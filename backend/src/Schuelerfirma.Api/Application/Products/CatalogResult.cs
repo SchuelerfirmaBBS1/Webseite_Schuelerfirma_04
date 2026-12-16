@@ -1,12 +1,15 @@
 namespace Schuelerfirma.Api.Application.Products;
 
-/// <summary>Why an action of <see cref="ProductCatalogService"/> did not succeed.</summary>
+/// <summary>
+/// Why an action of <see cref="ProductCatalogService"/>, of the image services or of
+/// <see cref="Events.EventService"/> did not succeed.
+/// </summary>
 public enum CatalogError
 {
     /// <summary>The action succeeded.</summary>
     None,
 
-    /// <summary>The product or category does not exist.</summary>
+    /// <summary>The product, category, event or image does not exist.</summary>
     NotFound,
 
     /// <summary>An input is invalid; see <see cref="CatalogResult{T}.Field"/> and the message.</summary>
@@ -16,7 +19,10 @@ public enum CatalogError
     Conflict,
 }
 
-/// <summary>Result of an action of <see cref="ProductCatalogService"/>.</summary>
+/// <summary>
+/// Result of an action in the admin area: of <see cref="ProductCatalogService"/>, of the image services and of
+/// <see cref="Events.EventService"/>. Shared on purpose, so <c>CatalogFailures</c> answers errors the same way everywhere.
+/// </summary>
 /// <typeparam name="T">Type of the changed entity.</typeparam>
 /// <param name="Error">Whether and why the action failed.</param>
 /// <param name="Value">The entity after the action (for a delete: as it was before), if available.</param>

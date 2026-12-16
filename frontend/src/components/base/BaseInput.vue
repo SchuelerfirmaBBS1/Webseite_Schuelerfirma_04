@@ -4,7 +4,7 @@ import { useFieldControl } from './fieldContext'
 /** Single-line text input. Use inside a BaseField for label and error handling. */
 withDefaults(
   defineProps<{
-    type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | 'number' | 'date'
+    type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | 'number' | 'date' | 'time'
   }>(),
   { type: 'text' },
 )

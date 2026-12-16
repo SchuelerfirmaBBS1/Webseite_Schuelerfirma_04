@@ -8,7 +8,7 @@ public static class ImageProcessingExtensions
 {
     /// <summary>
     /// Registers <see cref="ImageUploadOptions"/> (section <c>Images</c>, checked at startup) and
-    /// <see cref="IImageProcessor"/>.
+    /// <see cref="IImageProcessor"/> with <see cref="ImageUploadPreparer"/>, which every owner of images uses for uploads.
     /// </summary>
     public static IServiceCollection AddImageProcessing(this IServiceCollection services)
     {
@@ -18,6 +18,7 @@ public static class ImageProcessingExtensions
             .ValidateOnStart();
 
         services.TryAddSingleton<IImageProcessor, SkiaImageProcessor>();
+        services.TryAddSingleton<ImageUploadPreparer>();
         return services;
     }
 }
