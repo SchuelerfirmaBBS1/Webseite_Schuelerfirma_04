@@ -5,11 +5,13 @@ import {
   deleteProduct,
   PRODUCT_DESCRIPTION_MAX,
   PRODUCT_NAME_MAX,
+  productImagesApi,
   updateProduct,
   type AdminCategory,
   type AdminProduct,
   type ProductImage,
 } from '@/api/products'
+import AdminImagesEditor from '@/components/admin/AdminImagesEditor.vue'
 import { useAdminErrors } from '@/components/admin/useAdminErrors'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
@@ -19,7 +21,6 @@ import BaseModal from '@/components/base/BaseModal.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseTextarea from '@/components/base/BaseTextarea.vue'
-import ProductImagesEditor from './ProductImagesEditor.vue'
 import { parsePrice, priceInputValue } from './productFormat'
 
 /**
@@ -57,7 +58,7 @@ const formError = ref('')
 const savedNotice = ref('')
 const saving = ref(false)
 const confirmingDelete = ref(false)
-const imagesEditor = useTemplateRef<InstanceType<typeof ProductImagesEditor>>('imagesEditor')
+const imagesEditor = useTemplateRef<InstanceType<typeof AdminImagesEditor>>('imagesEditor')
 /** Changes on every open, so the images editor starts fresh and forgets unsaved descriptions */
 const session = ref(0)
 
@@ -235,13 +236,13 @@ function imagesChanged(images: ProductImage[]) {
         <BaseNotice v-if="formError" tone="error">{{ formError }}</BaseNotice>
       </form>
 
-      <ProductImagesEditor
+      <AdminImagesEditor
         v-if="current"
         :key="session"
         ref="imagesEditor"
         :form-id="formId"
-        :product-id="current.productId"
-        :product-name="current.name"
+        :api="productImagesApi(current.productId)"
+        :owner-name="current.name"
         :images="current.images"
         @changed="imagesChanged"
       />

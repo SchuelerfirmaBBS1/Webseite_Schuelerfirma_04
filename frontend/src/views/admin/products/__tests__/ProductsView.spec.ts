@@ -7,7 +7,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { AdminCategory, AdminProduct, ProductImage } from '@/api/products'
 import ProductsView from '../ProductsView.vue'
 import ProductEditModal from '../ProductEditModal.vue'
-import ProductImagesEditor from '../ProductImagesEditor.vue'
+import AdminImagesEditor from '@/components/admin/AdminImagesEditor.vue'
 
 // jsdom has no showModal/close on <dialog>; the content is rendered either way
 const dialogProto = HTMLDialogElement.prototype as Partial<HTMLDialogElement>
@@ -179,7 +179,7 @@ describe('ProductsView', () => {
       isActive: true,
     })
     expect(modal.text()).toContain('Jetzt kannst du Bilder hochladen')
-    expect(modal.findComponent(ProductImagesEditor).exists()).toBe(true)
+    expect(modal.findComponent(AdminImagesEditor).exists()).toBe(true)
     wrapper.unmount()
   })
 
@@ -227,7 +227,7 @@ describe('ProductsView', () => {
     const wrapper = await mountView()
 
     await wrapper.findAll('button').find((b) => b.text().startsWith('Bearbeiten'))!.trigger('click')
-    const editor = wrapper.getComponent(ProductImagesEditor)
+    const editor = wrapper.getComponent(AdminImagesEditor)
     const fileInput = editor.get('input[type="file"]')
     const file = new File(['x'], 'neu.jpg', { type: 'image/jpeg' })
     Object.defineProperty(fileInput.element, 'files', { value: [file] })
@@ -254,7 +254,7 @@ describe('ProductsView', () => {
 
     await wrapper.findAll('button').find((b) => b.text().startsWith('Bearbeiten'))!.trigger('click')
     const modal = wrapper.getComponent(ProductEditModal)
-    const editor = modal.getComponent(ProductImagesEditor)
+    const editor = modal.getComponent(AdminImagesEditor)
     expect(editor.text()).not.toContain('Beschreibung speichern')
     await editor.get('input:not([type="file"])').setValue('  Anhänger mit LG ')
     await modal.get('form').trigger('submit')
