@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { ChevronLeft, ChevronRight } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, Images, Search, X } from '@lucide/vue'
 import type { PublicEvent } from '@/api/events'
-import type { PublicImage } from '@/api/catalog'
 import { useEventList } from '@/composables/useEventList'
 import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
+import { mainPhoto, photoAlt, photosOf } from '@/utils/eventPhotos'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseIcon from '@/components/base/BaseIcon.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
@@ -26,18 +26,10 @@ function datum(event: PublicEvent): string {
 
 const jahr = (event: PublicEvent) => parseLocalDate(event.startDate).getFullYear()
 
-/* The main photo, else the first one */
-const titelbild = (event: PublicEvent): PublicImage | null =>
-  event.images.find((image) => image.isPrimary) ?? event.images[0] ?? null
-
-/* Main photo first, the others in the team's order */
-function fotosVon(event: PublicEvent): PublicImage[] {
-  const main = titelbild(event)
-  return main ? [main, ...event.images.filter((image) => image !== main)] : []
-}
-
-const altText = (image: PublicImage, event: PublicEvent, index: number) =>
-  image.description ?? `Foto ${index + 1} von ${event.name}`
+/* Main photo, all photos (main first) and alt texts: shared with the Termine page */
+const titelbild = mainPhoto
+const fotosVon = photosOf
+const altText = photoAlt
 
 const suche = ref('')
 const ausgewaehltesJahr = ref('Alle')
@@ -135,10 +127,7 @@ onUnmounted(() => {
             <span class="filter-label">Archiv durchsuchen</span>
 
             <span class="suchfeld-eingabe">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m16 16 4 4"></path>
-              </svg>
+              <BaseIcon :icon="Search" size="sm" />
 
               <input
                 v-model="suche"
@@ -194,12 +183,6 @@ onUnmounted(() => {
               <span v-if="index === 0" class="bild-markierung">
                 EINBLICK
               </span>
-
-              <span class="bild-oeffnen" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M7 17 17 7M7 7h10v10"></path>
-                </svg>
-              </span>
             </div>
 
             <div class="karten-inhalt">
@@ -216,9 +199,6 @@ onUnmounted(() => {
                 <template v-if="event.images.length > 1">{{ event.images.length }} Fotos ansehen</template>
                 <template v-else-if="event.images.length === 1">Foto ansehen</template>
                 <template v-else>Details ansehen</template>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6"></path>
-                </svg>
               </span>
             </div>
           </button>
@@ -226,11 +206,7 @@ onUnmounted(() => {
 
         <div v-else class="leerzustand">
           <div class="leer-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              <path d="m21 15-5-5L5 21"></path>
-            </svg>
+            <BaseIcon :icon="Images" size="lg" />
           </div>
 
           <h3>Keine Beiträge gefunden</h3>
@@ -258,9 +234,6 @@ onUnmounted(() => {
 
         <RouterLink to="/termine" class="hinweis-link">
           Alle Termine ansehen
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6"></path>
-          </svg>
         </RouterLink>
       </aside>
     </div>
@@ -280,9 +253,7 @@ onUnmounted(() => {
           aria-label="Bildansicht schließen"
           @click="lightboxSchliessen"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m18 6-12 12M6 6l12 12"></path>
-          </svg>
+          <BaseIcon :icon="X" />
         </button>
 
         <div class="lightbox-inhalt">
@@ -318,8 +289,8 @@ onUnmounted(() => {
 .archiv-seite {
   min-height: 100vh;
   padding: 3rem 7% 5rem;
-  background: #f5f4ef;
-  color: #1e222c;
+  background: var(--color-cream);
+  color: var(--color-ink);
 }
 
 .archiv-container {
@@ -332,18 +303,15 @@ onUnmounted(() => {
 
 .seitenkopf h1 {
   margin: 1rem 0 0;
-  color: #1e222c;
-  font-size: clamp(3rem, 5vw, 4.7rem);
-  font-weight: 800;
-  letter-spacing: -0.075em;
-  line-height: 0.98;
+  color: var(--color-ink);
+  font-size: var(--text-2xl);
 }
 .seitenkopf h1 span:first-child {
-  color: #1e222c;
+  color: var(--color-ink);
 }
 
 .seitenkopf h1 span:last-child {
-  color: #4d648a;
+  color: var(--color-blue);
 }
 .archiv-kopftext {
   max-width: 750px;
@@ -353,44 +321,40 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #777659;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
 }
 
 .label-linie {
   width: 25px;
   height: 2px;
-  background: #b98559;
+  background: var(--color-terracotta);
 }
 
 .seitenkopf h1 {
   margin: 1rem 0 0;
-  color: #1e222c;
-  font-size: clamp(3rem, 5vw, 4.7rem);
-  font-weight: 800;
-  letter-spacing: -0.075em;
-  line-height: 0.98;
+  color: var(--color-ink);
+  font-size: var(--text-2xl);
 }
 
 .seitenkopf h1 span {
-  color: #4d648a;
+  color: var(--color-blue);
 }
 
 .kopf-beschreibung {
   max-width: 370px;
   margin: 0 0 0.3rem;
-  color: #68717c;
-  font-size: 0.95rem;
-  line-height: 1.8;
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
 }
 
 /* Gallery and result count */
 
 .archiv-bereich {
   padding-top: 1.5rem;
-  border-top: 1px solid #e3e1d9;
 }
 
 .bereich-kopf {
@@ -401,11 +365,11 @@ onUnmounted(() => {
 
 .ergebnis-anzahl {
   padding: 8px 13px;
-  border: 1px solid #e3e1d9;
+  border: 1px solid var(--color-grey);
   border-radius: 30px;
-  color: #4d648a;
-  font-size: 0.85rem;
-  font-weight: 700;
+  color: var(--color-blue);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
 /* Filters */
@@ -427,9 +391,9 @@ onUnmounted(() => {
 }
 
 .filter-label {
-  color: #1e222c;
-  font-size: 0.9rem;
-  font-weight: 700;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
 .suchfeld-eingabe {
@@ -438,26 +402,17 @@ onUnmounted(() => {
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  border: 1px solid #c9c7bc;
-  border-radius: 8px 18px 8px 18px;
-  background: #fff;
+  border: 1px solid var(--color-grey);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .suchfeld-eingabe:focus-within {
-  border-color: #4d648a;
-  box-shadow: 0 0 0 3px rgb(77 100 138 / 18%);
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue) 18%, transparent);
 }
 
-.suchfeld-eingabe svg {
-  width: 21px;
-  height: 21px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: #777659;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
 
 .suchfeld input {
   width: 100%;
@@ -466,33 +421,44 @@ onUnmounted(() => {
   border: none;
   outline: none;
   background: transparent;
-  color: #1e222c;
+  color: var(--color-ink);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-md);
 }
 
 .suchfeld input::placeholder {
-  color: #777;
+  color: var(--color-placeholder);
   opacity: 1;
 }
 
 .jahresfilter select {
   width: 100%;
   min-height: 54px;
-  padding: 0 16px;
-  border: 1px solid #c9c7bc;
-  border-radius: 8px 18px 8px 18px;
+  /* Room for the round ends: text and arrow stay clear of the curve */
+  padding: 0 calc(var(--space-md) + var(--space-sm)) 0 var(--space-md);
+  border: 1px solid var(--color-grey);
+  border-radius: var(--radius-pill);
   outline: none;
-  background: #fff;
-  color: #1e222c;
+  /* The native arrow sits on the very edge (in the curve); the BaseSelect chevron instead, further in */
+  appearance: none;
+  background-color: var(--color-white);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-ink) 50%),
+    linear-gradient(135deg, var(--color-ink) 50%, transparent 50%);
+  background-position:
+    right 1.9rem center,
+    right 1.5rem center;
+  background-size: 0.4rem 0.4rem;
+  background-repeat: no-repeat;
+  color: var(--color-ink);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-md);
   cursor: pointer;
 }
 
 .jahresfilter select:focus-visible {
-  border-color: #4d648a;
-  box-shadow: 0 0 0 3px rgb(77 100 138 / 18%);
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue) 18%, transparent);
 }
 
 /* Gallery cards */
@@ -509,22 +475,18 @@ onUnmounted(() => {
   flex-direction: column;
   padding: 0;
   overflow: hidden;
-  border: 1px solid #e3e1d9;
-  border-radius: 25px 8px 25px 8px;
-  background: #fff;
+  border: var(--border);
+  border-radius: var(--radius-organic);
+  background: var(--color-white);
   color: inherit;
   text-align: left;
   cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.galerie-karte:nth-child(even) {
-  border-radius: 8px 25px 8px 25px;
-}
-
 .galerie-karte:hover {
   transform: translateY(-5px);
-  box-shadow: 0 14px 30px rgb(30 34 44 / 9%);
+  box-shadow: var(--shadow-offset) var(--shadow-color);
 }
 
 .karte-hervorgehoben {
@@ -545,7 +507,7 @@ onUnmounted(() => {
   width: 100%;
   aspect-ratio: 1.55 / 1;
   overflow: hidden;
-  background: #dce3ec;
+  background: var(--color-cream);
 }
 
 /* Event without photos yet: a calm area with a short note instead of an empty frame */
@@ -577,46 +539,15 @@ onUnmounted(() => {
   left: 16px;
   padding: 8px 12px;
   border-radius: 4px;
-  background: #1e222c;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
 }
 
-.bild-oeffnen {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: 50%;
-  background: #fff;
-  color: #1e222c;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
 
-.bild-oeffnen svg,
-.mehr-erfahren svg,
-.hinweis-link svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
-.galerie-karte:hover .bild-oeffnen,
-.galerie-karte:focus-visible .bild-oeffnen {
-  opacity: 1;
-  transform: translateY(0);
-}
 
 .karten-inhalt {
   padding: 1.3rem 1.4rem 1.5rem;
@@ -631,37 +562,34 @@ onUnmounted(() => {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  color: #68717c;
-  font-size: 0.8rem;
-  font-weight: 600;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
 .meta-punkt {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #b98559;
+  background: var(--color-terracotta);
 }
 
 .karten-inhalt h3 {
   margin: 12px 0 8px;
-  color: #1e222c;
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.2;
+  color: var(--color-ink);
+  font-size: var(--text-lg);
 }
 
 .karte-hervorgehoben .karten-inhalt h3 {
-  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-size: var(--text-xl);
 }
 
 .karten-inhalt p {
   max-width: 440px;
   margin: 0;
-  color: #68717c;
-  font-size: 0.9rem;
-  line-height: 1.7;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .mehr-erfahren {
@@ -669,22 +597,15 @@ onUnmounted(() => {
   align-items: center;
   gap: 9px;
   margin-top: 20px;
-  color: #4d648a;
-  font-size: 0.9rem;
-  font-weight: 800;
+  color: var(--color-blue);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
-.mehr-erfahren svg,
-.hinweis-link svg {
-  transition: transform 0.2s ease;
-}
 
-.galerie-karte:hover .mehr-erfahren svg {
-  transform: translateX(4px);
-}
 
 .galerie-karte:focus-visible {
-  outline: 3px solid #4d648a;
+  outline: 3px solid var(--color-blue);
   outline-offset: 4px;
 }
 
@@ -695,9 +616,9 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   padding: 65px 20px;
-  border: 1px dashed #d2d0c5;
-  border-radius: 20px 6px 20px 6px;
-  background: #fff;
+  border: 1px dashed var(--color-grey);
+  border-radius: var(--radius-organic);
+  background: var(--color-white);
   text-align: center;
 }
 
@@ -707,57 +628,46 @@ onUnmounted(() => {
   height: 52px;
   place-items: center;
   border-radius: 45% 55% 50% 50%;
-  background: #dce3ec;
-  color: #4d648a;
+  background: var(--color-cream);
+  color: var(--color-blue);
 }
 
-.leer-icon svg {
-  width: 23px;
-  height: 23px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 .leerzustand h3 {
   margin: 20px 0 8px;
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-size: var(--text-lg);
 }
 
 .leerzustand p {
   margin: 0;
-  color: #68717c;
-  font-size: 0.95rem;
-  line-height: 1.6;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .filter-zuruecksetzen {
   min-height: 48px;
   margin-top: 22px;
   padding: 10px 18px;
-  border: 1px solid #4d648a;
+  border: 1px solid var(--color-blue);
   border-radius: 8px 18px 8px 18px;
   background: transparent;
-  color: #4d648a;
+  color: var(--color-blue);
   font: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   cursor: pointer;
 }
 
 .filter-zuruecksetzen:hover {
-  background: #4d648a;
-  color: #fff;
+  background: var(--color-blue);
+  color: var(--color-white);
 }
 
 .filter-zuruecksetzen:focus-visible,
 .hinweis-link:focus-visible,
 .lightbox-schliessen:focus-visible {
-  outline: 3px solid #4d648a;
+  outline: 3px solid var(--color-blue);
   outline-offset: 4px;
 }
 
@@ -770,9 +680,9 @@ onUnmounted(() => {
   gap: 2rem;
   margin-top: 3.5rem;
   padding: 2.2rem 2.4rem;
-  border: 1px solid #e3e1d9;
-  border-radius: 25px 8px 25px 8px;
-  background: #eeede6;
+  border: var(--border);
+  border-radius: var(--radius-organic);
+  background: var(--color-white);
 }
 
 .hinweis-text {
@@ -781,18 +691,16 @@ onUnmounted(() => {
 
 .hinweis-text h2 {
   margin: 0.7rem 0 0.5rem;
-  color: #1e222c;
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
-  font-weight: 800;
-  letter-spacing: -0.055em;
+  color: var(--color-ink);
+  font-size: var(--text-xl);
 }
 
 .hinweis-text p {
   max-width: 500px;
   margin: 0;
-  color: #68717c;
-  font-size: 0.9rem;
-  line-height: 1.7;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .hinweis-link {
@@ -803,24 +711,21 @@ onUnmounted(() => {
   gap: 12px;
   flex-shrink: 0;
   padding: 13px 20px;
-  border: 1px solid #4d648a;
+  border: 1px solid var(--color-blue);
   border-radius: 8px 18px 8px 18px;
-  background: #4d648a;
-  color: #fff;
-  font-size: 0.9rem;
-  font-weight: 800;
+  background: var(--color-blue);
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   text-decoration: none;
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .hinweis-link:hover {
-  background: #3d5275;
+  background: var(--color-ink);
   transform: translateY(-2px);
 }
 
-.hinweis-link:hover svg {
-  transform: translateX(4px);
-}
 
 /* Lightbox */
 
@@ -831,7 +736,7 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   padding: 40px 24px;
-  background: rgb(20 24 29 / 92%);
+  background: color-mix(in srgb, var(--color-ink) 92%, transparent);
   backdrop-filter: blur(7px);
 }
 
@@ -839,8 +744,8 @@ onUnmounted(() => {
   width: min(100%, 950px);
   max-height: 90vh;
   overflow: auto;
-  border-radius: 20px 6px 20px 6px;
-  background: #f5f4ef;
+  border-radius: var(--radius-organic);
+  background: var(--color-cream);
 }
 
 .lightbox-inhalt img {
@@ -848,7 +753,7 @@ onUnmounted(() => {
   width: 100%;
   max-height: 68vh;
   object-fit: contain;
-  background: #1e222c;
+  background: var(--color-ink);
 }
 
 .lightbox-text {
@@ -873,24 +778,22 @@ onUnmounted(() => {
 }
 
 .lightbox-text span {
-  color: #4d648a;
-  font-size: 0.85rem;
-  font-weight: 700;
+  color: var(--color-blue);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
 .lightbox-text h2 {
   margin: 8px 0;
-  color: #1e222c;
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  color: var(--color-ink);
+  font-size: var(--text-xl);
 }
 
 .lightbox-text p {
   margin: 0;
-  color: #68717c;
-  font-size: 0.95rem;
-  line-height: 1.6;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .lightbox-schliessen {
@@ -901,21 +804,13 @@ onUnmounted(() => {
   width: 48px;
   height: 48px;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 55%);
+  border: 1px solid color-mix(in srgb, var(--color-white) 55%, transparent);
   border-radius: 50%;
   background: transparent;
-  color: #fff;
+  color: var(--color-white);
   cursor: pointer;
 }
 
-.lightbox-schliessen svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
 
 /* Responsive */
 
@@ -960,9 +855,6 @@ onUnmounted(() => {
     margin-bottom: 1.8rem;
   }
 
-  .seitenkopf h1 {
-    font-size: clamp(2.8rem, 11vw, 4rem);
-  }
 
   .kopf-beschreibung {
     margin: 0;
@@ -995,9 +887,6 @@ onUnmounted(() => {
     padding: 1.1rem 1.2rem 1.3rem;
   }
 
-  .karte-hervorgehoben .karten-inhalt h3 {
-    font-size: 2rem;
-  }
 
   .archiv-hinweis {
     margin-top: 2.5rem;
@@ -1021,9 +910,6 @@ onUnmounted(() => {
     padding: 18px;
   }
 
-  .lightbox-text h2 {
-    font-size: 1.6rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -52,14 +52,13 @@
   min-width: 0;
   overflow: hidden;
   border: var(--border);
-  border-radius: 25px 8px 25px 8px;
+  border-radius: var(--radius-organic);
   background: var(--color-white);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .products-teaser-card:nth-child(2) {
   margin-top: var(--space-sm);
-  border-radius: 8px 25px 8px 25px;
 }
 
 .products-teaser-card:hover {
@@ -188,7 +187,7 @@
   margin-top: var(--space-lg);
   padding: var(--space-sm) var(--space-md);
   border: var(--border);
-  border-radius: 8px 20px 8px 20px;
+  border-radius: var(--radius-organic);
   background: var(--color-white);
 }
 

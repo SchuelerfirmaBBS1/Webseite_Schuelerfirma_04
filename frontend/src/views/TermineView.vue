@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import type { PublicEvent } from '@/api/events'
 import { useEventList } from '@/composables/useEventList'
+import { computed, ref } from 'vue'
 import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
+import { mainPhoto, photoAlt, photosOf } from '@/utils/eventPhotos'
+import { CalendarDays, Clock, MapPin } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
+import BaseLightbox from '@/components/base/BaseLightbox.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
 
 /* Upcoming events from the API: not over yet (running ones included), soonest first */
@@ -13,6 +18,23 @@ const monatKurz = new Intl.DateTimeFormat('de-DE', { month: 'short' })
 /* "DEZ" for the date block */
 function monat(event: PublicEvent): string {
   return monatKurz.format(parseLocalDate(event.startDate)).replace('.', '').toUpperCase()
+}
+
+/* Photos in big: all photos of the clicked event, main photo first */
+const lightboxOpen = ref(false)
+const lightboxTermin = ref<PublicEvent | null>(null)
+const lightboxFotos = computed(() =>
+  lightboxTermin.value
+    ? photosOf(lightboxTermin.value).map((image, index) => ({
+        src: image.url,
+        alt: photoAlt(image, lightboxTermin.value!, index),
+      }))
+    : [],
+)
+
+function fotosZeigen(event: PublicEvent) {
+  lightboxTermin.value = event
+  lightboxOpen.value = true
 }
 
 /* Ends on a later day than it starts */
@@ -43,7 +65,6 @@ function mehrtaegig(event: PublicEvent): boolean {
       <section class="termine-bereich" aria-labelledby="termine-titel">
         <div class="bereich-kopf">
           <div>
-            <span class="bereich-label">AUF EINEN BLICK</span>
             <h2 id="termine-titel">Wo ihr uns findet</h2>
           </div>
 
@@ -70,11 +91,9 @@ function mehrtaegig(event: PublicEvent): boolean {
               <span class="termin-index">
                 TERMIN {{ String(index + 1).padStart(2, '0') }}
               </span>
-
-              <span class="termin-markierung" aria-hidden="true">✳</span>
             </div>
 
-            <div class="termin-inhalt">
+            <div class="termin-inhalt" :class="{ 'termin-inhalt--foto': mainPhoto(event) }">
               <div class="termin-datum">
                 <span class="datum-tag">
                   {{ parseLocalDate(event.startDate).getDate() }}
@@ -95,19 +114,13 @@ function mehrtaegig(event: PublicEvent): boolean {
                 <div class="termin-meta">
                   <!-- Several days: the whole span in one line, each time after its day -->
                   <span v-if="mehrtaegig(event)" class="meta-element">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9"></circle>
-                      <path d="M12 7v5l3 2"></path>
-                    </svg>
+                    <BaseIcon :icon="Clock" size="sm" />
 
                     <span>{{ formatEventWhen(event) }}</span>
                   </span>
 
                   <span v-else-if="event.startTime" class="meta-element">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9"></circle>
-                      <path d="M12 7v5l3 2"></path>
-                    </svg>
+                    <BaseIcon :icon="Clock" size="sm" />
 
                     <span>
                       {{ event.startTime }}
@@ -119,10 +132,7 @@ function mehrtaegig(event: PublicEvent): boolean {
                   </span>
 
                   <span class="meta-element">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
-                      <circle cx="12" cy="10" r="2.5"></circle>
-                    </svg>
+                    <BaseIcon :icon="MapPin" size="sm" />
 
                     <span>{{ event.location }}</span>
                   </span>
@@ -132,22 +142,28 @@ function mehrtaegig(event: PublicEvent): boolean {
                   {{ event.description }}
                 </p>
               </div>
+
+              <!-- Main photo on the right (on phones on top); opens all photos in big -->
+              <button
+                v-if="mainPhoto(event)"
+                type="button"
+                class="termin-foto"
+                :aria-label="event.images.length > 1 ? `${event.images.length} Fotos von ${event.name} ansehen` : `Foto von ${event.name} ansehen`"
+                @click="fotosZeigen(event)"
+              >
+                <img :src="mainPhoto(event)!.url" :alt="photoAlt(mainPhoto(event)!, event, 0)" loading="lazy" />
+              </button>
             </div>
 
             <div class="termin-kartenfuss">
               <span>PRINT&amp;BITE · BBS I</span>
-              <span aria-hidden="true">↗</span>
             </div>
           </article>
         </div>
 
         <div v-else class="keine-termine">
           <div class="leer-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-              <path d="M16 3v4M8 3v4M3 10h18"></path>
-              <path d="m9 15 2 2 4-4"></path>
-            </svg>
+            <BaseIcon :icon="CalendarDays" size="lg" />
           </div>
 
           <h3>Im Moment ist es ruhig.</h3>
@@ -170,10 +186,11 @@ function mehrtaegig(event: PublicEvent): boolean {
         </div>
         <RouterLink to="/archiv" class="archiv-decoration">
           Archiv entdecken
-          <span aria-hidden="true">↗</span>
         </RouterLink>
       </aside>
     </div>
+
+    <BaseLightbox v-model:open="lightboxOpen" :images="lightboxFotos" :title="lightboxTermin?.name ?? ''" />
   </main>
 </template>
 
@@ -189,8 +206,8 @@ function mehrtaegig(event: PublicEvent): boolean {
 .termine-seite {
   min-height: 100vh;
   padding: 3rem 7% 5rem;
-  background: #f5f4ef;
-  color: #1e222c;
+  background: var(--color-cream);
+  color: var(--color-ink);
 }
 
 .termine-container {
@@ -201,11 +218,11 @@ function mehrtaegig(event: PublicEvent): boolean {
 
 /* Page introduction */
 
+/* Stacked like the other pages: eyebrow, title, intro text below (not beside) the title */
 .seitenkopf {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 3rem;
+  flex-direction: column;
+  gap: var(--space-sm);
   margin-bottom: 3rem;
 }
 
@@ -217,45 +234,41 @@ function mehrtaegig(event: PublicEvent): boolean {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #777659;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
 }
 
 .label-linie {
   width: 25px;
   height: 2px;
-  background: #b98559;
+  background: var(--color-terracotta);
 }
 
 .seitenkopf h1 {
   margin: 1rem 0 0;
-  color: #1e222c;
-  font-size: clamp(3.2rem, 5vw, 5rem);
-  font-weight: 800;
-  letter-spacing: -0.075em;
-  line-height: 0.98;
+  color: var(--color-ink);
+  font-size: var(--text-2xl);
 }
 
 .seitenkopf h1 span {
   display: inline;
-  color: #4d648a;
+  color: var(--color-blue);
 }
 
 .beschreibung {
-  max-width: 490px;
-  margin: 0 0 0.3rem;
-  color: #68717c;
-  font-size: 0.9rem;
-  line-height: 1.8;
+  max-width: 36rem;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
 }
 
 /* Section heading */
 
 .termine-bereich {
   padding-top: 1.5rem;
-  border-top: 1px solid #e3e1d9;
 }
 
 .bereich-kopf {
@@ -267,23 +280,20 @@ function mehrtaegig(event: PublicEvent): boolean {
 }
 
 .bereich-kopf h2 {
-  margin: 0.7rem 0 0;
-  color: #1e222c;
-  font-size: clamp(2rem, 3.5vw, 3rem);
-  font-weight: 800;
-  letter-spacing: -0.065em;
-  line-height: 1.05;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-xl);
 }
 
 .termine-anzahl {
   flex-shrink: 0;
   padding: 9px 15px;
-  border: 1px solid #e3e1d9;
+  border: 1px solid var(--color-grey);
   border-radius: 30px;
-  background: #fff;
-  color: #4d648a;
-  font-size: 0.85rem;
-  font-weight: 700;
+  background: var(--color-white);
+  color: var(--color-blue);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
 /* Event list */
@@ -297,19 +307,15 @@ function mehrtaegig(event: PublicEvent): boolean {
 .termin-eintrag {
   min-width: 0;
   padding: 1.2rem 1.5rem 1.3rem;
-  border: 1px solid #e0dfd7;
-  border-radius: 20px 20px 20px 5px;
-  background: #fff;
+  border: var(--border);
+  border-radius: var(--radius-organic);
+  background: var(--color-white);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.termin-eintrag:nth-child(even) {
-  border-radius: 20px 5px 20px 20px;
 }
 
 .termin-eintrag:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 25px rgb(30 34 44 / 9%);
+  box-shadow: var(--shadow-offset) var(--shadow-color);
 }
 
 /* Card header */
@@ -319,20 +325,16 @@ function mehrtaegig(event: PublicEvent): boolean {
   align-items: center;
   justify-content: space-between;
   padding-bottom: 0.8rem;
-  border-bottom: 1px solid #e9e8e2;
+  border-bottom: 1px solid var(--color-grey);
 }
 
 .termin-index {
-  color: #8b949b;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
 }
 
-.termin-markierung {
-  color: #d9a477;
-  font-size: 1.25rem;
-}
 
 /* Event content */
 
@@ -344,6 +346,40 @@ function mehrtaegig(event: PublicEvent): boolean {
   padding: 1.3rem 0;
 }
 
+/* With a photo: date | text | photo (on phones the photo goes on top, see below) */
+.termin-inhalt--foto {
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 16rem);
+}
+
+.termin-foto {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  cursor: zoom-in;
+}
+
+.termin-foto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .termin-foto:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.termin-foto:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
 .termin-datum {
   display: flex;
   align-items: center;
@@ -351,23 +387,24 @@ function mehrtaegig(event: PublicEvent): boolean {
   justify-self: start;
   padding: 0.65rem 0.85rem;
   border-radius: 12px 12px 12px 3px;
-  background: #e8e5dc;
-  color: #4d648a;
+  background: var(--color-cream);
+  color: var(--color-blue);
   transform: rotate(-2deg);
 }
 
+/* Body font like the front page date badges: Georgia's old-style figures sit too low here */
 .datum-tag {
-  font-size: 2.8rem;
-  font-weight: 800;
-  letter-spacing: -0.08em;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-heading);
   line-height: 1;
 }
 
 .datum-monat {
-  color: #777659;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
 }
 
 .datum-jahr {
@@ -380,17 +417,14 @@ function mehrtaegig(event: PublicEvent): boolean {
 
 .termin-details h3 {
   margin: 0 0 0.8rem;
-  color: #1e222c;
-  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.2;
+  color: var(--color-ink);
+  font-size: var(--text-lg);
   overflow-wrap: anywhere;
   transition: color 0.2s ease;
 }
 
 .termin-eintrag:hover .termin-details h3 {
-  color: #4d648a;
+  color: var(--color-blue);
 }
 
 /* Event details */
@@ -399,9 +433,9 @@ function mehrtaegig(event: PublicEvent): boolean {
   display: flex;
   flex-wrap: wrap;
   gap: 0.8rem 1.8rem;
-  color: #68717c;
-  font-size: 0.9rem;
-  line-height: 1.5;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .meta-element {
@@ -411,24 +445,13 @@ function mehrtaegig(event: PublicEvent): boolean {
   min-width: 0;
 }
 
-.meta-element svg {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  margin-top: 1px;
-  fill: none;
-  stroke: #777659;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 .termin-beschreibung {
   max-width: 700px;
   margin: 0.8rem 0 0;
-  color: #68717c;
-  font-size: 0.9rem;
-  line-height: 1.75;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 /* Card footer */
@@ -439,25 +462,21 @@ function mehrtaegig(event: PublicEvent): boolean {
   align-items: center;
   gap: 1rem;
   padding-top: 0.8rem;
-  border-top: 1px solid #e9e8e2;
-  color: #8b949b;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  border-top: 1px solid var(--color-grey);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
 }
 
-.termin-kartenfuss span:last-child {
-  color: #4d648a;
-  font-size: 1rem;
-}
 
 /* No events */
 
 .keine-termine {
   padding: 3rem 2rem;
-  border: 1px solid #e0dfd7;
-  border-radius: 20px;
-  background: #fff;
+  border: var(--border);
+  border-radius: var(--radius-organic);
+  background: var(--color-white);
   text-align: center;
 }
 
@@ -468,34 +487,23 @@ function mehrtaegig(event: PublicEvent): boolean {
   place-items: center;
   margin: 0 auto 1rem;
   border-radius: 45% 55% 50% 50%;
-  background: #e8eaf0;
-  color: #4d648a;
+  background: var(--color-cream);
+  color: var(--color-blue);
 }
 
-.leer-icon svg {
-  width: 25px;
-  height: 25px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 .keine-termine h3 {
   margin: 1.2rem 0 0.5rem;
-  color: #1e222c;
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  color: var(--color-ink);
+  font-size: var(--text-lg);
 }
 
 .keine-termine p {
   max-width: 420px;
   margin: 0 auto;
-  color: #68717c;
-  font-size: 0.9rem;
-  line-height: 1.7;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 /* Archive callout */
@@ -511,10 +519,10 @@ function mehrtaegig(event: PublicEvent): boolean {
   padding: 2.5rem 3rem;
   overflow: hidden;
   border: none;
-  border-radius: 35px 12px 35px 12px;
-  background: #e8e5dc;
-  color: #1e222c;
-  box-shadow: 8px 8px 0 #4d648a;
+  border-radius: var(--radius-organic);
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-offset) var(--shadow-color);
 }
 
 .archiv-copy {
@@ -526,26 +534,23 @@ function mehrtaegig(event: PublicEvent): boolean {
 .archiv-label {
   display: block;
   margin-bottom: 0.8rem;
-  color: #777659;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
 }
 
 .archiv-copy h2 {
   margin: 0;
-  font-size: clamp(1.6rem, 2.5vw, 2rem);
-  font-weight: 800;
-  letter-spacing: -0.065em;
-  line-height: 1.1;
+  font-size: var(--text-xl);
 }
 
 .archiv-copy p {
   max-width: 620px;
   margin: 0.8rem 0 0;
-  color: #626b78;
-  font-size: 0.88rem;
-  line-height: 1.8;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .archiv-link {
@@ -554,10 +559,10 @@ function mehrtaegig(event: PublicEvent): boolean {
   gap: 1.5rem;
   margin-top: 1.5rem;
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid #777659;
-  color: #1e222c;
-  font-size: 0.85rem;
-  font-weight: 700;
+  border-bottom: 1px solid var(--color-grey);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   text-decoration: none;
   transition: gap 0.2s ease;
 }
@@ -576,58 +581,35 @@ function mehrtaegig(event: PublicEvent): boolean {
   gap: 0.8rem;
   min-height: 48px;
   padding: 0.65rem 1.1rem;
-  border: 2px solid #1e222c;
+  border: 2px solid var(--color-ink);
   border-radius: 8px 18px 8px 18px;
-  background: #d9a477;
-  color: #1e222c;
-  font-size: 0.9rem;
-  font-weight: 800;
+  background: var(--color-terracotta);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .archiv-decoration:hover {
   transform: translateY(-3px);
-  box-shadow: 4px 4px 0 #4d648a;
+  box-shadow: var(--shadow-offset-pressed) var(--shadow-color);
 }
 
-.archiv-decoration span {
-  font-size: 1.3rem;
-  transition: transform 0.2s ease;
-}
 
-.archiv-decoration:hover span {
-  transform: translate(3px, -3px);
-}
 
 .archiv-decoration:focus-visible {
-  outline: 3px solid #4d648a;
+  outline: 3px solid var(--color-blue);
   outline-offset: 4px;
 }
 
 /* Responsive layout */
-
-@media (max-width: 850px) {
-  .seitenkopf {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1.5rem;
-    margin-bottom: 2.5rem;
-  }
-
-  .beschreibung {
-    max-width: 550px;
-  }
-}
 
 @media (max-width: 700px) {
   .termine-seite {
     padding: 2.5rem 1.25rem 3.5rem;
   }
 
-  .seitenkopf h1 {
-    font-size: clamp(2.8rem, 11vw, 4rem);
-  }
 
   .bereich-kopf {
     align-items: flex-start;
@@ -639,20 +621,22 @@ function mehrtaegig(event: PublicEvent): boolean {
     padding: 1rem 1rem 1.1rem;
   }
 
-  .termin-inhalt {
+  .termin-inhalt,
+  .termin-inhalt--foto {
     grid-template-columns: 1fr;
     gap: 1.2rem;
     align-items: start;
     padding: 1.2rem 0;
   }
 
+  .termin-foto {
+    order: -1;
+  }
+
   .termin-datum {
     margin-left: 0.1rem;
   }
 
-  .datum-tag {
-    font-size: 2.4rem;
-  }
 
   .termin-meta {
     flex-direction: column;
@@ -665,7 +649,7 @@ function mehrtaegig(event: PublicEvent): boolean {
     gap: 1rem;
     margin-top: 2.5rem;
     padding: 1.8rem 1.5rem;
-    box-shadow: 5px 5px 0 #4d648a;
+    box-shadow: var(--shadow-offset) var(--shadow-color);
   }
 
   .archiv-decoration {
@@ -673,9 +657,6 @@ function mehrtaegig(event: PublicEvent): boolean {
     height: 75px;
   }
 
-  .archiv-decoration span {
-    font-size: 2.5rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

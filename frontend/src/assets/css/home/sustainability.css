@@ -198,7 +198,7 @@
   margin: var(--space-xl) auto 0;
   padding: var(--space-lg);
   overflow: hidden;
-  border-radius: 4px 45px 4px 45px;
+  border-radius: var(--radius-organic);
   /* Light surface inside the dark section: text and outlines back to the light values (shadow stays terracotta) */
   --color-fg: var(--color-ink);
   --color-bg: var(--color-white);
@@ -394,7 +394,7 @@
 /* Quiz as a playful sticker-like element */
 .sustainability-quiz {
   border: none;
-  border-radius: 35px 12px 35px 12px;
+  border-radius: var(--radius-organic);
   box-shadow: var(--shadow-offset) var(--shadow-color);
 }
 

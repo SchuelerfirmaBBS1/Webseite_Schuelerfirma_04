@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Clock, MapPin } from '@lucide/vue'
 import type { PublicEvent } from '@/api/events'
 import { useEventList } from '@/composables/useEventList'
 import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
 import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
@@ -309,17 +311,10 @@ function getMonth(event: PublicEvent): string {
 
   <div v-else-if="upcomingEvents.length > 0" class="events-preview-grid">
     <article
-      v-for="(event, index) in upcomingEvents"
+      v-for="event in upcomingEvents"
       :key="event.id"
       class="event-preview-card"
     >
-      <div class="event-card-top">
-        <span class="event-card-index">
-          0{{ index + 1 }} / 0{{ upcomingEvents.length }}
-        </span>
-        <span class="event-card-mark" aria-hidden="true">✳</span>
-      </div>
-
       <div class="event-date">
         <span class="event-day">{{ getDay(event) }}</span>
         <span class="event-month">{{ getMonth(event) }}</span>
@@ -331,20 +326,17 @@ function getMonth(event: PublicEvent): string {
         <div class="event-meta">
           <!-- Several days: the whole span, each time after its day -->
           <span v-if="event.endDate !== null && event.endDate !== event.startDate">
-            <span class="event-meta-icon" aria-hidden="true">◷</span>
+            <BaseIcon :icon="Clock" size="sm" class="event-meta-icon" />
             {{ formatEventWhen(event) }}
           </span>
 
           <span v-else-if="event.startTime">
-            <span class="event-meta-icon" aria-hidden="true">◷</span>
-            {{ event.startTime }}
-            <template v-if="event.endTime">
-              – {{ event.endTime }}
-            </template>
+            <BaseIcon :icon="Clock" size="sm" class="event-meta-icon" />
+            {{ event.startTime }}<template v-if="event.endTime"> – {{ event.endTime }}</template> Uhr
           </span>
 
           <span>
-            <span class="event-meta-icon" aria-hidden="true">⌖</span>
+            <BaseIcon :icon="MapPin" size="sm" class="event-meta-icon" />
             {{ event.location }}
           </span>
         </div>
@@ -352,10 +344,6 @@ function getMonth(event: PublicEvent): string {
         <p v-if="event.description" class="event-description">
           {{ event.description }}
         </p>
-      </div>
-
-      <div class="event-card-bottom">
-        <span>PRINT&BITE · HA26B</span>
       </div>
     </article>
   </div>

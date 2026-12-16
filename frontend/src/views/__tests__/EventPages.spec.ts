@@ -95,6 +95,27 @@ describe('TermineView', () => {
     expect(wrapper.find('.termine-anzahl').exists()).toBe(false)
   })
 
+  it('shows the main photo on the card and opens all photos in big', async () => {
+    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    })
+    mockEvents([event({ images: [photo(1), photo(2, true)] }), event({ id: 2, name: 'Messe' })])
+    const wrapper = await mountPage(TermineView)
+    const [withPhoto, withoutPhoto] = wrapper.findAll('.termin-eintrag')
+
+    expect(withoutPhoto!.find('.termin-foto').exists()).toBe(false)
+    const button = withPhoto!.get('.termin-foto')
+    expect(button.attributes('aria-label')).toBe('2 Fotos von Weihnachtsmarkt ansehen')
+    expect(button.get('img').attributes('src')).toBe('/api/public/events/5/images/2/file')
+
+    await button.trigger('click')
+    await flushPromises()
+    const lightbox = wrapper.get('dialog.base-lightbox')
+    expect(lightbox.attributes('open')).toBeDefined()
+    expect(lightbox.get('img').attributes('src')).toBe('/api/public/events/5/images/2/file')
+    expect(lightbox.get('[aria-live]').text()).toBe('Bild 1 von 2')
+  })
+
   it('says so when nothing is planned', async () => {
     mockEvents([])
     const wrapper = await mountPage(TermineView)

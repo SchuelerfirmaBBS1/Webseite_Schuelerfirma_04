@@ -113,7 +113,7 @@
   max-width: 850px;
   margin: 0 auto var(--space-xl);
   padding: var(--space-lg) var(--space-xl);
-  border-radius: 35px 8px 35px 8px;
+  border-radius: var(--radius-organic);
   background: var(--color-cream);
   text-align: center;
 }
@@ -185,7 +185,7 @@
   padding: var(--space-md);
   overflow: hidden;
   border: var(--border);
-  border-radius: 25px 8px 25px 8px;
+  border-radius: var(--radius-organic);
   /* White on the cream band */
   background: var(--color-white);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -193,12 +193,10 @@
 
 .about-area-card:nth-child(2) {
   margin-top: var(--space-sm);
-  border-radius: 8px 25px 8px 25px;
 }
 
 .about-area-card:nth-child(3) {
   margin-top: var(--space-lg);
-  border-radius: 25px 8px 25px 8px;
 }
 
 .about-area-card:hover {
@@ -244,7 +242,7 @@
   align-items: start;
   padding: var(--space-xl);
   overflow: hidden;
-  border-radius: 35px 8px 35px 8px;
+  border-radius: var(--radius-organic);
   background: var(--color-ink);
   /* Dark surface like BaseSection tone="dark": white text and outlines, terracotta shadow and highlights */
   --shadow-color: var(--color-terracotta);
