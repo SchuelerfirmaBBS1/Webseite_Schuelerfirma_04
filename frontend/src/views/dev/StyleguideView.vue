@@ -1295,7 +1295,7 @@ function fakeSubmit() {
         Deko aus unseren Produkten, mehr gibt es nicht: <code>swirl</code> (Pizzaschnecke, Linie),
         <code>salt</code> (kleiner Haufen Salzkörner, gefüllt) und <code>grain</code> (ein einzelnes Korn,
         locker neben die Haufen gestreut, damit es nicht aufgeräumt wirkt). Farben Terrakotta, Blau, Salbei,
-        auf Dunkel <code>cream</code>; <code>spin</code> dreht nur die Schnecke.
+        auf Dunkel <code>cream</code>, als ruhiger Akzent auf Creme <code>white</code> (Produktseite); <code>spin</code> dreht nur die Schnecke.
       </p>
       <div class="demo-row demo-row--roomy">
         <BaseDecor kind="swirl" />

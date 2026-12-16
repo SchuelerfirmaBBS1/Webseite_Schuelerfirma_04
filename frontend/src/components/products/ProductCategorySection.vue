@@ -183,9 +183,9 @@ const toggleLabel = computed(() =>
       />
     </template>
     <template v-if="decoration === 'swirl'">
-      <BaseDecor kind="swirl" color="blue" class="margin-decor margin-decor--big margin-decor--top-left" />
-      <BaseDecor kind="swirl" color="blue" class="margin-decor margin-decor--left" />
-      <BaseDecor kind="swirl" color="blue" class="margin-decor margin-decor--big margin-decor--bottom-right" />
+      <BaseDecor kind="swirl" color="white" class="margin-decor margin-decor--big margin-decor--top-left" />
+      <BaseDecor kind="swirl" color="white" class="margin-decor margin-decor--left" />
+      <BaseDecor kind="swirl" color="white" class="margin-decor margin-decor--big margin-decor--bottom-right" />
     </template>
     <template v-if="decoration === 'mixed'">
       <BaseDecor kind="swirl" color="sage" class="margin-decor margin-decor--big margin-decor--top-right" />
@@ -202,7 +202,7 @@ const toggleLabel = computed(() =>
       </BaseHeading>
 
       <div v-if="decoration" class="decor">
-        <BaseDecor v-if="decoration === 'swirl'" kind="swirl" color="blue" class="decor__swirl decor--narrow-only" />
+        <BaseDecor v-if="decoration === 'swirl'" kind="swirl" color="white" class="decor__swirl decor--narrow-only" />
         <template v-else-if="decoration === 'salt' || decoration === 'crumbs'">
           <BaseDecor kind="grain" size="sm" class="decor__grain decor--narrow-only" />
           <BaseDecor kind="salt" class="decor__salt decor--narrow-only" />
