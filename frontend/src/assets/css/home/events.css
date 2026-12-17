@@ -8,10 +8,6 @@
 }
 
 .events-preview-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-lg);
   margin-bottom: var(--space-lg);
 }
 
@@ -37,9 +33,9 @@
   font-size: var(--text-md);
 }
 
-/* BaseButton secondary with curl; keeps its width beside the heading */
+/* Text link with curl, below the intro */
 .all-events-link {
-  flex-shrink: 0;
+  margin-top: var(--space-sm);
 }
 
 /* Event cards */
@@ -189,12 +185,6 @@
 
 @media (max-width: 700px) {
 
-
-  .events-preview-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: var(--space-md);
-  }
 
   .events-preview-heading h2 {
   }

@@ -100,8 +100,6 @@ function getMonth(event: PublicEvent): string {
           />
           <div class="teaser-image-overlay"></div>
 
-          <span class="teaser-number">01 / PRINT</span>
-          <span class="teaser-decoration print-decoration">✳</span>
           <span class="teaser-word">PRINT</span>
           <span class="teaser-tag">TECHNOLOGIE & NACHHALTIGKEIT</span>
         </div>
@@ -129,8 +127,6 @@ function getMonth(event: PublicEvent): string {
           />
           <div class="teaser-image-overlay"></div>
 
-          <span class="teaser-number">02 / HANDWERK</span>
-          <span class="teaser-decoration handwerk-decoration">✳</span>
           <span class="teaser-word">HANDWERK</span>
           <span class="teaser-tag">KOOPERATION MIT DER BBS II</span>
         </div>
@@ -300,10 +296,10 @@ function getMonth(event: PublicEvent): string {
         Ob Verkaufsaktion, Messe oder besondere Veranstaltung –
         hier erfährst du, wo du PRINT&BITE als Nächstes treffen kannst.
       </p>
-    </div>
 
-    <!-- Standalone link beside the heading: text link with the curl arrow (styleguide: curl only without border) -->
-    <BaseButton variant="text" curl to="/termine" class="all-events-link">Alle Termine entdecken</BaseButton>
+      <!-- Standalone link below the intro: text link with the curl arrow (styleguide: curl only without border) -->
+      <BaseButton variant="text" curl to="/termine" class="all-events-link">Alle Termine entdecken</BaseButton>
+    </div>
   </div>
 
   <!-- While loading, nothing; if the API fails, the section points to the Termine page instead of claiming there are none -->

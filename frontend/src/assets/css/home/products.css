@@ -85,16 +85,6 @@
   background: var(--color-cream);
 }
 
-.teaser-number {
-  position: absolute;
-  top: 1.2rem;
-  left: 1.3rem;
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
 .teaser-word {
   position: relative;
   z-index: 1;
@@ -117,27 +107,6 @@
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-label);
   text-align: center;
-}
-
-.teaser-decoration {
-  position: absolute;
-  right: 12%;
-  top: 12%;
-  font-size: 4rem;
-  opacity: 0.35;
-  transform: rotate(15deg);
-}
-
-.print-decoration {
-  color: var(--color-blue);
-}
-
-.handwerk-decoration {
-  color: var(--color-sage);
-  right: 13%;
-  top: auto;
-  bottom: 10%;
-  transform: rotate(-15deg);
 }
 
 /* Text areas */
@@ -311,10 +280,6 @@
   );
 }
 
-.teaser-number {
-  color: var(--color-white);
-}
-
 .teaser-word {
   color: var(--color-white);
   text-shadow: 0 2px 15px color-mix(in srgb, var(--color-ink) 15%, transparent);
@@ -322,11 +287,6 @@
 
 .teaser-tag {
   color: var(--color-white);
-}
-
-.teaser-decoration {
-  color: var(--color-white);
-  opacity: 0.65;
 }
 
 /* Bite image */

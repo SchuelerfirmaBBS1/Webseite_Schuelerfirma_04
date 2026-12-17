@@ -83,16 +83,10 @@ function mehrtaegig(event: PublicEvent): boolean {
 
         <div v-else-if="kommendeTermine.length > 0" class="termine-liste">
           <article
-            v-for="(event, index) in kommendeTermine"
+            v-for="event in kommendeTermine"
             :key="event.id"
             class="termin-eintrag"
           >
-            <div class="termin-kartenkopf">
-              <span class="termin-index">
-                TERMIN {{ String(index + 1).padStart(2, '0') }}
-              </span>
-            </div>
-
             <div class="termin-inhalt" :class="{ 'termin-inhalt--foto': mainPhoto(event) }">
               <div class="termin-datum">
                 <span class="datum-tag">
@@ -153,10 +147,6 @@ function mehrtaegig(event: PublicEvent): boolean {
               >
                 <img :src="mainPhoto(event)!.url" :alt="photoAlt(mainPhoto(event)!, event, 0)" loading="lazy" />
               </button>
-            </div>
-
-            <div class="termin-kartenfuss">
-              <span>PRINT&amp;BITE · BBS I</span>
             </div>
           </article>
         </div>
@@ -306,7 +296,7 @@ function mehrtaegig(event: PublicEvent): boolean {
 
 .termin-eintrag {
   min-width: 0;
-  padding: 1.2rem 1.5rem 1.3rem;
+  padding: var(--space-md);
   border: var(--border);
   border-radius: var(--radius-organic);
   background: var(--color-white);
@@ -318,24 +308,6 @@ function mehrtaegig(event: PublicEvent): boolean {
   box-shadow: var(--shadow-offset) var(--shadow-color);
 }
 
-/* Card header */
-
-.termin-kartenkopf {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 0.8rem;
-  border-bottom: 1px solid var(--color-grey);
-}
-
-.termin-index {
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
-
 /* Event content */
 
 .termin-inhalt {
@@ -343,7 +315,6 @@ function mehrtaegig(event: PublicEvent): boolean {
   grid-template-columns: 150px minmax(0, 1fr);
   gap: 2rem;
   align-items: center;
-  padding: 1.3rem 0;
 }
 
 /* With a photo: date | text | photo (on phones the photo goes on top, see below) */
@@ -453,22 +424,6 @@ function mehrtaegig(event: PublicEvent): boolean {
   font-size: var(--text-sm);
   line-height: var(--leading-body);
 }
-
-/* Card footer */
-
-.termin-kartenfuss {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--color-grey);
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
 
 /* No events */
 
@@ -618,7 +573,7 @@ function mehrtaegig(event: PublicEvent): boolean {
   }
 
   .termin-eintrag {
-    padding: 1rem 1rem 1.1rem;
+    padding: var(--space-sm);
   }
 
   .termin-inhalt,
@@ -626,7 +581,6 @@ function mehrtaegig(event: PublicEvent): boolean {
     grid-template-columns: 1fr;
     gap: 1.2rem;
     align-items: start;
-    padding: 1.2rem 0;
   }
 
   .termin-foto {
