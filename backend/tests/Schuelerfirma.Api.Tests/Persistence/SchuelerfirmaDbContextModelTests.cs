@@ -155,6 +155,17 @@ public sealed class SchuelerfirmaDbContextModelTests
     }
 
     [Fact]
+    public void Category_description_is_optional_and_limited()
+    {
+        using var context = CreateContext();
+        var description = GetModel(context).FindEntityType(typeof(Category))!
+            .FindProperty(nameof(Category.Description))!;
+
+        Assert.Equal(Category.DescriptionMaxLength, description.GetMaxLength());
+        Assert.True(description.IsNullable);
+    }
+
+    [Fact]
     public void User_has_required_role_foreign_key_with_restrict()
     {
         using var context = CreateContext();

@@ -52,7 +52,12 @@ public sealed class EfCategoryRepository(IDbContextFactory<SchuelerfirmaDbContex
 
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
 
-        var entity = new Category { Name = category.Name, IsVisible = category.IsVisible };
+        var entity = new Category
+        {
+            Name = category.Name,
+            Description = category.Description,
+            IsVisible = category.IsVisible,
+        };
         db.Categories.Add(entity);
 
         try
@@ -81,6 +86,7 @@ public sealed class EfCategoryRepository(IDbContextFactory<SchuelerfirmaDbContex
                 .ExecuteUpdateAsync(
                     setters => setters
                         .SetProperty(c => c.Name, category.Name)
+                        .SetProperty(c => c.Description, category.Description)
                         .SetProperty(c => c.IsVisible, category.IsVisible),
                     cancellationToken);
         }
