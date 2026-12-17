@@ -7,7 +7,8 @@ namespace Schuelerfirma.Api.Infrastructure.Persistence;
 
 /// <summary>
 /// EF Core / MySQL implementation of <see cref="IProductImageRepository"/>. All images of an upload (records, data and
-/// assignments) are written in one transaction while the product is locked (<see cref="ProductRowLock"/>).
+/// assignments) are written in one transaction while the product is locked (<see cref="ProductRowLock"/>); changing
+/// an image takes the same lock, so the product keeps at most one main image.
 /// </summary>
 public sealed class EfProductImageRepository(IDbContextFactory<SchuelerfirmaDbContext> contextFactory) : IProductImageRepository
 {
@@ -84,6 +85,15 @@ public sealed class EfProductImageRepository(IDbContextFactory<SchuelerfirmaDbCo
 
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        // Same lock as an upload, which decides under it whether a new image becomes the main image: without it, an
+        // upload could miss this not yet committed main image and the product would end up with two.
+        if (!await ProductRowLock.TryLockAsync(db, assignment.ProductId, cancellationToken))
+        {
+            // The product is gone, and with it its images.
+            await transaction.RollbackAsync(cancellationToken);
+            return false;
+        }
 
         if (assignment.IsPrimary)
         {

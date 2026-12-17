@@ -7,8 +7,9 @@ namespace Schuelerfirma.Api.Tests.Persistence;
 
 /// <summary>
 /// What only a real MySQL can show about storing product images: an upload is stored completely or not at all, and
-/// uploading to a product and deleting it run one after the other (product row lock), so no image data is left
-/// without owner. Runs in the MySQL collection, so no other test uses the database meanwhile.
+/// uploading to a product, deleting it and changing its images run one after the other (product row lock), so no
+/// image data is left without owner and the product never has two main images (#88). Runs in the MySQL collection,
+/// so no other test uses the database meanwhile.
 /// </summary>
 [Collection(MySqlCollection.Name)]
 public sealed class MySqlProductImageTransactionTests(MySqlContainerFixture fixture) : IAsyncLifetime
@@ -126,5 +127,43 @@ public sealed class MySqlProductImageTransactionTests(MySqlContainerFixture fixt
         var exception = await Assert.ThrowsAsync<ReferencedEntityNotFoundException>(() => upload.WaitAsync(Finishes));
         Assert.Equal(nameof(Product), exception.Entity);
         Assert.Equal((0, 0, 0), await CountRowsAsync());
+    }
+
+    [Fact]
+    public async Task MakingAnImageTheMainImage_WaitsForARunningUpload_SoTheProductKeepsOneMainImage()
+    {
+        var repos = fixture.CreateRepositories();
+        var productId = await ProductIdAsync(repos);
+        // An image that is not the main image.
+        var existing = (await repos.ProductImages.AddAsync(productId, [Upload("alt.jpg", [1, 2, 3])])).Single();
+        existing.IsPrimary = false;
+        Assert.True(await repos.ProductImages.UpdateAsync(existing));
+
+        // A running upload: holds the product lock and has found that the product has no main image yet.
+        await using var upload = await fixture.ContextFactory.CreateDbContextAsync();
+        await using var transaction = await upload.Database.BeginTransactionAsync();
+        await upload.Database.ExecuteSqlAsync($"SELECT `ProductId` FROM `Products` WHERE `ProductId` = {productId} FOR UPDATE");
+
+        existing.IsPrimary = true;
+        var update = repos.ProductImages.UpdateAsync(existing);
+        var finishedEarly = await Task.WhenAny(update, Task.Delay(Blocked)) == update;
+
+        // The upload writes its new image as main image, as it decided under the lock. Had the change not waited, it
+        // would already have committed its main image and the product would now have two.
+        await upload.Database.ExecuteSqlAsync(
+            $"INSERT INTO `Images` (`ImageId`, `FileName`, `ContentType`, `Length`) VALUES (77, 'neu.jpg', 'image/jpeg', 3)");
+        await upload.Database.ExecuteSqlAsync($"INSERT INTO `ImageContents` (`ImageId`, `Data`) VALUES (77, 0x010203)");
+        await upload.Database.ExecuteSqlAsync(
+            $"INSERT INTO `ProductImages` (`ImageId`, `ProductId`, `SortOrder`, `IsPrimary`) VALUES (77, {productId}, 1, 1)");
+        await transaction.CommitAsync();
+
+        Assert.False(finishedEarly, "Changing the main image must wait for the upload that holds the product lock.");
+        Assert.True(await update.WaitAsync(Finishes));
+        await using var db = await fixture.ContextFactory.CreateDbContextAsync();
+        var mainImageIds = await db.ProductImages
+            .Where(p => p.ProductId == productId && p.IsPrimary)
+            .Select(p => p.ImageId)
+            .ToListAsync();
+        Assert.Equal([existing.ImageId], mainImageIds);
     }
 }
