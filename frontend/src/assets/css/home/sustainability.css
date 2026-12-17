@@ -90,21 +90,14 @@
   align-items: start;
 }
 
+/* BaseCard (look from the styleguide); only the collage tilts and stepped heights are added here */
 .process-card {
   min-width: 0;
-  overflow: hidden;
-  /* Card look from the styleguide (BaseCard): organic corners, blue border, white surface; the
-     tilts and stepped heights of Micky's collage stay (see below) */
-  border: var(--border);
-  border-radius: var(--radius-organic);
   /* Light surface inside the dark section: text and outlines back to the light values (shadow stays terracotta) */
   --color-fg: var(--color-ink);
   --color-bg: var(--color-white);
   --color-line: var(--color-blue);
   --color-highlight: var(--color-blue);
-  background: var(--color-white);
-  color: var(--color-ink);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .process-card:nth-child(2) {
@@ -120,131 +113,52 @@
   box-shadow: var(--shadow-offset) var(--shadow-color);
 }
 
-.process-image {
-  position: relative;
-  height: 190px;
-  overflow: hidden;
-  /* Line between image and text, like BaseCard's media */
-  border-bottom: var(--border);
-  background: var(--color-cream);
-}
-
-.process-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s ease;
-}
-
-.process-card:hover .process-image img {
-  transform: scale(1.06);
-}
-
-/* Placeholder (BaseImage without src) fills the image area like the photo did */
-.process-placeholder {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-}
-
-.process-number {
-  position: absolute;
-  top: 0.8rem;
-  left: 0.8rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--color-white);
-  border-radius: 50%;
-  background: var(--color-ink);
-  color: var(--color-white);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-}
-
-.process-info {
-  padding: var(--space-sm) var(--space-sm) var(--space-md);
-}
-
-.process-step-label {
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
-.process-info h3 {
-  margin: var(--space-xs) 0 var(--space-xs);
-  font-size: var(--text-lg);
-}
-
-.process-info p {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-}
-
-/* Quiz teaser */
+/* Quiz teaser: BaseCard (look from the styleguide); the "?" blob sits on the right */
 .sustainability-quiz {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-lg);
   max-width: 1350px;
   margin: var(--space-xl) auto 0;
-  padding: var(--space-lg);
-  overflow: hidden;
-  border-radius: var(--radius-organic);
-  /* Light surface inside the dark section: text and outlines back to the light values (shadow stays terracotta) */
+  /* Light surface inside the dark section: text and outlines back to the light values */
   --color-fg: var(--color-ink);
   --color-bg: var(--color-white);
   --color-line: var(--color-blue);
   --color-highlight: var(--color-blue);
-  background: var(--color-cream);
-  color: var(--color-ink);
 }
 
-.quiz-copy {
-  position: relative;
-  z-index: 1;
-  max-width: 750px;
+/* Room for the blob beside the text (doubled class: beats BaseCard's own scoped padding) */
+.sustainability-quiz.sustainability-quiz :deep(.base-card__body) {
+  min-height: calc(110px + 2 * var(--space-md));
+  padding-right: calc(110px + 2 * var(--space-lg));
 }
 
-.quiz-copy h3 {
-  margin: 0;
-  font-size: var(--text-lg);
-}
-
-.quiz-copy p {
+.sustainability-quiz :deep(.base-card__text) {
   max-width: 620px;
-  margin: var(--space-sm) 0 0;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
+}
+
+.quiz-start {
+  margin-top: var(--space-sm);
 }
 
 .quiz-decoration {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  top: 50%;
+  right: var(--space-lg);
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 95px;
-  height: 95px;
-  border: 1px solid var(--color-ink);
+  width: 110px;
+  height: 110px;
+  border: 3px solid var(--color-ink);
   border-radius: 42% 58% 55% 45% / 48% 40% 60% 52%;
   background: var(--color-terracotta);
   color: var(--color-ink);
-  transform: rotate(10deg);
+  transform: translateY(-50%) rotate(12deg);
 }
 
 .quiz-decoration span {
   font-family: var(--font-display), serif;
   font-size: 3.5rem;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -259,9 +173,6 @@
     max-width: 700px;
   }
 
-  .process-image {
-    height: 220px;
-  }
 }
 
 @media (max-width: 700px) {
@@ -275,59 +186,25 @@
   .process-card,
   .process-card:nth-child(2),
   .process-card:nth-child(3) {
-    display: grid;
-    grid-template-columns: 38% 1fr;
     margin-top: 0;
   }
 
-  /* Image beside the text here: the line runs between them */
-  .process-image {
-    height: 100%;
-    min-height: 160px;
-    border-right: var(--border);
-    border-bottom: 0;
+  /* Too narrow beside the text: the blob goes below it, on the right */
+  .sustainability-quiz.sustainability-quiz :deep(.base-card__body) {
+    min-height: 0;
+    padding-right: var(--space-md);
   }
 
-  .process-info {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: var(--space-sm);
+  .quiz-decoration {
+    position: static;
+    width: 80px;
+    height: 80px;
+    margin: var(--space-sm) 0 0 auto;
+    transform: rotate(12deg);
   }
 
-  .sustainability-quiz {
-    align-items: flex-start;
-    padding: var(--space-md);
-  }
-}
-
-@media (max-width: 450px) {
-  .process-card,
-  .process-card:nth-child(2),
-  .process-card:nth-child(3) {
-    grid-template-columns: 35% 1fr;
-  }
-
-  .process-image {
-    min-height: 170px;
-  }
-
-  .process-info h3 {
-  }
-
-  .process-info p {
-  }
-
-  .sustainability-quiz {
-    flex-direction: column-reverse;
-    gap: var(--space-sm);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .process-card,
-  .process-image img {
-    transition: none;
+  .quiz-decoration span {
+    font-size: 2.5rem;
   }
 }
 
@@ -347,24 +224,6 @@
   letter-spacing: -0.02em;
 }
 
-.quiz-copy h3 {
-}
-
-/* Playful decorative details */
-.sustainability-copy {
-  position: relative;
-}
-
-.sustainability-copy::after {
-  content: "?";
-  position: absolute;
-  top: -2.5rem;
-  right: 0;
-  color: var(--color-terracotta);
-  font-size: 3.5rem;
-  transform: rotate(15deg);
-}
-
 /* Recycling cards: collage-like arrangement */
 .process-card {
   transform: rotate(-2deg);
@@ -382,46 +241,8 @@
   transform: translateY(-8px) rotate(0deg);
 }
 
-.process-number {
-  width: 38px;
-  height: 38px;
-  border: 2px solid var(--color-white);
-  background: var(--color-terracotta);
-  color: var(--color-ink);
-  transform: rotate(-10deg);
-}
-
-/* Quiz as a playful sticker-like element */
-.sustainability-quiz {
-  border: none;
-  border-radius: var(--radius-organic);
-  box-shadow: var(--shadow-offset) var(--shadow-color);
-}
-
-.quiz-decoration {
-  width: 110px;
-  height: 110px;
-  border: 3px solid var(--color-ink);
-  background: var(--color-terracotta);
-  border-radius: 42% 58% 55% 45% / 48% 40% 60% 52%;
-  transform: rotate(12deg);
-}
-
-.quiz-decoration span {
-  font-weight: 700;
-}
-
 /* Mobile adjustments */
 @media (max-width: 700px) {
-  .sustainability-copy h2 {
-  }
-
-  .sustainability-copy::after {
-    top: -2rem;
-    right: 0.5rem;
-    font-size: 2.5rem;
-  }
-
   .process-card,
   .process-card:nth-child(2),
   .process-card:nth-child(3) {
@@ -430,10 +251,6 @@
 
   .process-card:hover {
     transform: translateY(-3px);
-  }
-
-  .sustainability-quiz {
-    box-shadow: var(--shadow-offset) var(--shadow-color);
   }
 }
 

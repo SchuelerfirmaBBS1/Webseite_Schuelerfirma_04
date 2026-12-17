@@ -151,10 +151,10 @@ const iconSet = [
   { icon: ChevronLeft, name: 'ChevronLeft', use: 'Slider: vorheriges Bild' },
   { icon: ChevronRight, name: 'ChevronRight', use: 'Slider: nächstes Bild' },
   { icon: ArrowUpRight, name: 'ArrowUpRight', use: 'Externer Link' },
-  { icon: X, name: 'X', use: 'Schließen' },
+  { icon: X, name: 'X', use: 'Schließen; falsche Antwort im Quiz' },
   { icon: Menu, name: 'Menu', use: 'Menü (mobil)' },
   { icon: Search, name: 'Search', use: 'Suche' },
-  { icon: Check, name: 'Check', use: 'Erledigt, Auswahl' },
+  { icon: Check, name: 'Check', use: 'Erledigt, Auswahl; richtige Antwort im Quiz' },
   { icon: Info, name: 'Info', use: 'Hinweis' },
   { icon: Cookie, name: 'Cookie', use: 'Cookie-Einstellungen (Footer)' },
   { icon: CircleAlert, name: 'CircleAlert', use: 'Fehlermeldung (BaseNotice)' },
@@ -290,6 +290,7 @@ const tableRows = [
 ]
 const modalOpen = ref(false)
 const smallModalOpen = ref(false)
+const fullModalOpen = ref(false)
 const submitting = ref(false)
 
 function fakeSubmit() {
@@ -916,7 +917,7 @@ function fakeSubmit() {
           <code>BaseModal</code> mit <code>v-model:open</code>. Esc, Klick auf den Hintergrund und der
           Schließen-Button beenden es; der Fokus bleibt im Dialog. Mit <code>persistent</code> schließen
           nur der Schließen-Button und eigene Aktionen, z. B. solange ein einmaliges Passwort angezeigt wird.
-          <code>size</code>: sm (kurze Bestätigungen), md (Standard), lg (Formulare mit mehreren Aktionen).
+          <code>size</code>: sm (kurze Bestätigungen), md (Standard), lg (Formulare mit mehreren Aktionen), full (ganzer Bildschirm auf Creme, Inhalt in der Seitenbreite; für seitengroße Inhalte, die an Ort und Stelle öffnen, z. B. das Wasserspiel-Quiz auf der Startseite).
           <code>icon</code> setzt ein großes Icon (48 px, Dunkelblau) vor den Titel; der Slot <code>icon</code> ersetzt es, z. B. für den Cookie in Terrakotta im Cookie-Dialog.
         </p>
       </BaseHeading>
@@ -924,6 +925,7 @@ function fakeSubmit() {
         <div class="demo-row">
           <BaseButton variant="primary" @click="modalOpen = true">Modal öffnen</BaseButton>
           <BaseButton variant="secondary" @click="smallModalOpen = true">Kleines Modal</BaseButton>
+          <BaseButton variant="secondary" @click="fullModalOpen = true">Vollbild-Modal</BaseButton>
         </div>
       </div>
 
@@ -936,6 +938,10 @@ function fakeSubmit() {
           <BaseButton variant="secondary" size="sm" @click="modalOpen = false">Abbrechen</BaseButton>
           <BaseButton variant="primary" size="sm" @click="modalOpen = false">Weiter</BaseButton>
         </template>
+      </BaseModal>
+
+      <BaseModal v-model:open="fullModalOpen" size="full" eyebrow="Wissen entdecken" title="Vollbild-Modal">
+        <p>Beispielinhalt: Der Dialog füllt den ganzen Bildschirm, der Inhalt bleibt in der Seitenbreite.</p>
       </BaseModal>
 
       <BaseModal v-model:open="smallModalOpen" size="sm" title="Nachricht gesendet" :icon="Check">

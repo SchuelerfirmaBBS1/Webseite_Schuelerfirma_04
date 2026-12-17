@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { Clock, MapPin } from '@lucide/vue'
 import type { PublicEvent } from '@/api/events'
 import { useEventList } from '@/composables/useEventList'
@@ -7,7 +7,8 @@ import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
 import BaseIcon from '@/components/base/BaseIcon.vue'
-import BaseImage from '@/components/base/BaseImage.vue'
+import BaseModal from '@/components/base/BaseModal.vue'
+import BaseCard from '@/components/base/BaseCard.vue'
 import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
@@ -24,6 +25,16 @@ const MONTHS = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 
 
 function getMonth(event: PublicEvent): string {
   return MONTHS[parseLocalDate(event.startDate).getMonth()] ?? ''
+}
+
+/* Water quiz in a full-screen modal; its code and questions load on the first opening */
+const WaterQuiz = defineAsyncComponent(() => import('@/components/quiz/WaterQuiz.vue'))
+const quizOpen = ref(false)
+const quizLoaded = ref(false)
+
+function openQuiz() {
+  quizLoaded.value = true
+  quizOpen.value = true
 }
 </script>
 
@@ -191,7 +202,7 @@ function getMonth(event: PublicEvent): string {
 
       <p class="sustainability-description">
         Wie aus Kunststoffresten wieder neues Filament entstehen
-        kann, zeigt beispielsweise die Recyclingfabrik aus
+        kann, zeigt die Recyclingfabrik aus
         Braunschweig.
       </p>
 
@@ -210,75 +221,41 @@ function getMonth(event: PublicEvent): string {
 
     <div class="recycling-process">
 
+      <!-- Styleguide cards without media (BaseCard); the tilts and stepped heights stay from the collage -->
       <div class="process-grid">
-        <article class="process-card">
-          <div class="process-image">
-            <!-- PLACEHOLDER: was an external image (ndr.de); own photo follows -->
-            <BaseImage alt="Platzhalter: Foto von gesammelten Resten aus dem 3D-Druck folgt" frame="plain" class="process-placeholder" />
-            <span class="process-number">01</span>
-          </div>
+        <BaseCard tag="Sammeln" title="Kunststoffreste" class="process-card">
+          <p>Fehldrucke und andere Reste aus dem 3D-Druck werden gesammelt.</p>
+        </BaseCard>
 
-          <div class="process-info">
-            <span class="process-step-label">SAMMELN</span>
-            <h3>Kunststoffreste</h3>
-            <p>
-              Fehldrucke und andere Reste aus dem 3D-Druck
-              werden gesammelt.
-            </p>
-          </div>
-        </article>
+        <BaseCard tag="Aufbereiten" title="Neues Granulat" class="process-card">
+          <p>Das Material wird sortiert und zerkleinert, sodass es weiterverarbeitet werden kann.</p>
+        </BaseCard>
 
-        <article class="process-card">
-          <div class="process-image">
-            <!-- PLACEHOLDER: was an external image (die-region.de); own photo follows -->
-            <BaseImage alt="Platzhalter: Foto von zerkleinertem Kunststoff folgt" frame="plain" class="process-placeholder" />
-            <span class="process-number">02</span>
-          </div>
-
-          <div class="process-info">
-            <span class="process-step-label">AUFBEREITEN</span>
-            <h3>Neues Granulat</h3>
-            <p>
-              Das Material wird sortiert und zerkleinert,
-              sodass es weiterverarbeitet werden kann.
-            </p>
-          </div>
-        </article>
-
-        <article class="process-card">
-          <div class="process-image">
-            <!-- PLACEHOLDER: was an external image (colorfabb.com); own photo follows -->
-            <BaseImage alt="Platzhalter: Foto einer Rolle mit recyceltem Filament folgt" frame="plain" class="process-placeholder" />
-            <span class="process-number">03</span>
-          </div>
-
-          <div class="process-info">
-            <span class="process-step-label">WIEDERVERWENDEN</span>
-            <h3>Neues Filament</h3>
-            <p>
-              Aus dem aufbereiteten Kunststoff wird neues
-              Filament für den 3D-Druck hergestellt.
-            </p>
-          </div>
-        </article>
+        <BaseCard tag="Wiederverwenden" title="Neues Filament" class="process-card">
+          <p>Aus dem aufbereiteten Kunststoff wird neues Filament für den 3D-Druck hergestellt.</p>
+        </BaseCard>
       </div>
     </div>
   </div>
 
-  <div class="sustainability-quiz">
-    <div class="quiz-copy">
-      <span class="eyebrow">WISSEN ENTDECKEN</span>
-      <h3>Wie gut kennst du dich mit Plastik und Wasser aus?</h3>
-      <p>
-        Teste dein Wissen und entdecke spannende Fakten
-        rund um Recycling und den bewussten Umgang mit Ressourcen.
-      </p>
-    </div>
+  <!-- Styleguide card (BaseCard); the "?" blob stays as the section's playful accent -->
+  <BaseCard tag="Wissen entdecken" title="Plastik, Meer und du" class="sustainability-quiz">
+    <p>
+      Wir drucken mit recyceltem Kunststoff, weil Plastik nicht ins Meer gehört.
+      Wie viel weißt du darüber? Finde es im Wasser-Quiz heraus!
+    </p>
+
+    <BaseButton variant="primary" class="quiz-start" @click="openQuiz">Quiz starten</BaseButton>
 
     <div class="quiz-decoration" aria-hidden="true">
       <span>?</span>
     </div>
-  </div>
+  </BaseCard>
+
+  <!-- The quiz opens full screen in place; loaded only when it is opened the first time -->
+  <BaseModal v-model:open="quizOpen" size="full" eyebrow="Wissen entdecken" title="Wasserspiel-Quiz">
+    <WaterQuiz v-if="quizLoaded" />
+  </BaseModal>
 </section>
 
 

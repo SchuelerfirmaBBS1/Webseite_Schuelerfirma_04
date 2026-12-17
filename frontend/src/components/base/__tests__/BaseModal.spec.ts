@@ -29,6 +29,11 @@ function mountModal(open: boolean) {
 }
 
 describe('BaseModal', () => {
+  it('fills the screen with size full', () => {
+    const wrapper = mount(BaseModal, { props: { title: 'Quiz', size: 'full' } })
+    expect(wrapper.get('dialog').classes()).toContain('base-modal--full')
+  })
+
   it('opens the dialog as modal when open is true on mount', () => {
     const wrapper = mountModal(true)
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledOnce()
