@@ -41,8 +41,10 @@ public sealed record ProductResponse(
 /// <param name="CategoryId">Id of the category.</param>
 /// <param name="Name">Name.</param>
 /// <param name="IsVisible">Whether visitors see the category and its products.</param>
-public sealed record CategoryResponse(int CategoryId, string Name, bool IsVisible)
+/// <param name="Description">Description (plain text), or <c>null</c>.</param>
+public sealed record CategoryResponse(int CategoryId, string Name, bool IsVisible, string? Description)
 {
     /// <summary>Maps a category.</summary>
-    public static CategoryResponse From(Category category) => new(category.CategoryId, category.Name, category.IsVisible);
+    public static CategoryResponse From(Category category) =>
+        new(category.CategoryId, category.Name, category.IsVisible, category.Description);
 }
