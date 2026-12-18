@@ -279,29 +279,93 @@ public sealed class ContactRequestEmailApiTests : IDisposable
     }
 
     [Fact]
-    public async Task SendingAgain_AnswersA404ForUnknownRequests_AndA409WhileTheMailIsPending()
+    public async Task SendingAgain_AnswersA404ForUnknownRequests_AndA409WhileTheMailIsBeingSent()
+    {
+        var admin = await AdminAsync();
+        await SetContactEmailAsync(admin, ContactEmail);
+        var release = new TaskCompletionSource();
+        factory.Mails.Gate = release.Task;
+        var id = await factory.SubmitAsync();
+        await factory.Mails.SendStarted.WaitAsync(TimeSpan.FromSeconds(10)); // the delivery is sending it right now
+
+        var unknown = await admin.PostAsync("/api/admin/contact-requests/9999/email", null);
+        var sending = await admin.PostAsync($"/api/admin/contact-requests/{id}/email", null);
+        release.SetResult();
+
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, sending.StatusCode);
+        Assert.Equal("Die Mail zu dieser Anfrage wird gerade verschickt.", (await JsonAsync(sending)).GetProperty("detail").GetString());
+        await factory.WaitForStatusAsync(id, ContactRequestEmailStatus.Sent);
+        Assert.Single(factory.Mails.Sent);
+    }
+
+    /// <summary>Puts a sent mail back into the state "waiting for the next attempt after a failure", due in a day.</summary>
+    private async Task<int> SubmitWaitingMailAsync(HttpClient admin)
+    {
+        await SetContactEmailAsync(admin, ContactEmail);
+        var id = await factory.SubmitAsync();
+        await factory.WaitForStatusAsync(id, ContactRequestEmailStatus.Sent);
+        // Pending but due only tomorrow (fake time), so the background delivery leaves it alone; then as after a failure.
+        await factory.Emails.RequeueAsync(id, factory.Time.GetUtcNow().UtcDateTime.AddDays(1));
+        Assert.True(await factory.Emails.RescheduleAsync(
+            id, 2, factory.Time.GetUtcNow().UtcDateTime.AddDays(1), "TimeoutException: Mailserver nicht erreichbar"));
+        return id;
+    }
+
+    [Fact]
+    public async Task SendingAgain_SendsAMailThatWaitsForItsNextAttempt_RightAway()
+    {
+        var admin = await AdminAsync();
+        var id = await SubmitWaitingMailAsync(admin);
+
+        var response = await admin.PostAsync($"/api/admin/contact-requests/{id}/email", null);
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        var state = await factory.WaitForStatusAsync(id, ContactRequestEmailStatus.Sent);
+        Assert.Equal(2, factory.Mails.Sent.Count);
+        Assert.Null(state.LastError);
+    }
+
+    [Fact]
+    public async Task RetryFailed_AlsoSendsMailsThatWaitForTheirNextAttempt_RightAway()
+    {
+        var admin = await AdminAsync();
+        var id = await SubmitWaitingMailAsync(admin);
+
+        var retry = await admin.PostAsync("/api/admin/contact-request-emails/retry-failed", null);
+
+        Assert.Equal(1, (await JsonAsync(retry)).GetProperty("requeued").GetInt32());
+        await factory.WaitForStatusAsync(id, ContactRequestEmailStatus.Sent);
+        Assert.Equal(2, factory.Mails.Sent.Count);
+    }
+
+    [Theory]
+    [InlineData("Unbekannt")]
+    [InlineData("2")]
+    [InlineData("sent")]
+    [InlineData("Sent,Failed")]
+    public async Task TheList_AcceptsOnlyTheExactStatusNames(string status)
+    {
+        var response = await (await AdminAsync()).GetAsync($"/api/admin/contact-request-emails?status={Uri.EscapeDataString(status)}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var errors = (await JsonAsync(response)).GetProperty("errors");
+        Assert.Equal("Erlaubt sind Pending, Sent und Failed.", errors.GetProperty("status")[0].GetString());
+    }
+
+    [Fact]
+    public async Task TheList_FiltersByStatus()
     {
         var admin = await AdminAsync();
         await SetContactEmailAsync(admin, ContactEmail);
         var id = await factory.SubmitAsync();
         await factory.WaitForStatusAsync(id, ContactRequestEmailStatus.Sent);
 
-        // Make the mail pending without the delivery picking it up: due only in the (fake) future.
-        await factory.Emails.RequeueAsync(id, factory.Time.GetUtcNow().UtcDateTime.AddYears(1));
+        var sent = await JsonAsync(await admin.GetAsync("/api/admin/contact-request-emails?status=Sent"));
+        var failed = await JsonAsync(await admin.GetAsync("/api/admin/contact-request-emails?status=Failed"));
 
-        var unknown = await admin.PostAsync("/api/admin/contact-requests/9999/email", null);
-        var pending = await admin.PostAsync($"/api/admin/contact-requests/{id}/email", null);
-
-        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, pending.StatusCode);
-    }
-
-    [Fact]
-    public async Task TheList_RejectsAnUnknownStatus()
-    {
-        var response = await (await AdminAsync()).GetAsync("/api/admin/contact-request-emails?status=Unbekannt");
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(id, Assert.Single(sent.EnumerateArray()).GetProperty("contactRequestId").GetInt32());
+        Assert.Empty(failed.EnumerateArray());
     }
 
     // ---- right to erasure ----

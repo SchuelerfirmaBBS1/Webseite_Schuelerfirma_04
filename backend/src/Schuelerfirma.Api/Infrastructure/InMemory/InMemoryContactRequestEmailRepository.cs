@@ -105,7 +105,7 @@ public sealed class InMemoryContactRequestEmailRepository(InMemoryStore store) :
                 email = new ContactRequestEmail { ContactRequestId = contactRequestId };
                 store.ContactRequestEmails[contactRequestId] = email;
             }
-            else if (email.Status == ContactRequestEmailStatus.Pending)
+            else if (email.Status == ContactRequestEmailStatus.Pending && email.NextAttemptAt <= now)
             {
                 return Task.FromResult(RequeueResult.AlreadyPending);
             }
@@ -121,16 +121,19 @@ public sealed class InMemoryContactRequestEmailRepository(InMemoryStore store) :
     {
         lock (store.Sync)
         {
-            var failed = store.ContactRequestEmails.Values
-                .Where(e => e.Status == ContactRequestEmailStatus.Failed && (lastError is null || e.LastError == lastError))
+            var requeueable = store.ContactRequestEmails.Values
+                .Where(e => lastError is null
+                    ? e.Status == ContactRequestEmailStatus.Failed
+                      || (e.Status == ContactRequestEmailStatus.Pending && e.NextAttemptAt > now)
+                    : e.Status == ContactRequestEmailStatus.Failed && e.LastError == lastError)
                 .OrderBy(e => e.ContactRequestId)
                 .ToList();
-            foreach (var email in failed)
+            foreach (var email in requeueable)
             {
                 Reset(email, now);
             }
 
-            IReadOnlyList<int> ids = [.. failed.Select(e => e.ContactRequestId)];
+            IReadOnlyList<int> ids = [.. requeueable.Select(e => e.ContactRequestId)];
             return Task.FromResult(ids);
         }
     }

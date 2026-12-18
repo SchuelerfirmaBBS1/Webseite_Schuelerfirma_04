@@ -17,8 +17,6 @@ namespace Schuelerfirma.Api.Controllers;
 public class AdminContactRequestsController(ContactRequestService contactRequests, ContactRequestEmailService emails)
     : AdminApiController
 {
-    private const string InvalidStatusMessage = "Erlaubt sind New, InProgress und Done.";
-
     // The fallback policy and [HasPermission] guarantee a logged-in user here.
     private int ActingUserId => User.GetUserId()!.Value;
 
@@ -44,9 +42,9 @@ public class AdminContactRequestsController(ContactRequestService contactRequest
         ContactRequestStatus? filter = null;
         if (status is not null)
         {
-            if (!ContactRequestService.TryParseStatus(status, out var parsed))
+            if (!ExactEnum.TryParse<ContactRequestStatus>(status, out var parsed))
             {
-                ModelState.AddModelError(nameof(status), InvalidStatusMessage);
+                ModelState.AddModelError(nameof(status), ExactEnum.AllowedMessage<ContactRequestStatus>());
                 return ValidationProblem();
             }
 
@@ -81,9 +79,9 @@ public class AdminContactRequestsController(ContactRequestService contactRequest
     public async Task<IActionResult> UpdateStatus(
         int id, UpdateContactRequestStatusRequest request, CancellationToken cancellationToken)
     {
-        if (!ContactRequestService.TryParseStatus(request.Status, out var status))
+        if (!ExactEnum.TryParse<ContactRequestStatus>(request.Status, out var status))
         {
-            ModelState.AddModelError(nameof(request.Status), InvalidStatusMessage);
+            ModelState.AddModelError(nameof(request.Status), ExactEnum.AllowedMessage<ContactRequestStatus>());
             return ValidationProblem();
         }
 
@@ -105,11 +103,12 @@ public class AdminContactRequestsController(ContactRequestService contactRequest
 
     /// <summary>
     /// Sends the notification mail of a request (again), e.g. because it did not arrive or was deleted from the mailbox.
-    /// The mail goes to the contact address valid now; the answer does not wait for the mail server.
+    /// A mail that waits for its next attempt after a failure goes out now. The mail goes to the contact address valid now;
+    /// the answer does not wait for the mail server.
     /// </summary>
     /// <response code="202">The mail is queued.</response>
     /// <response code="404">There is no such contact request.</response>
-    /// <response code="409">The mail of this request is already waiting to be sent.</response>
+    /// <response code="409">The mail of this request is due and being sent right now.</response>
     [HttpPost("{id:int}/email")]
     [HasPermission(Permissions.EmailsManage)]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
@@ -123,6 +122,6 @@ public class AdminContactRequestsController(ContactRequestService contactRequest
             _ => Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 title: "Nicht möglich",
-                detail: "Die Mail zu dieser Anfrage wartet bereits auf den Versand."),
+                detail: "Die Mail zu dieser Anfrage wird gerade verschickt."),
         };
 }

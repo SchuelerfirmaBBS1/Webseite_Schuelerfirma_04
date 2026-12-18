@@ -26,8 +26,9 @@ public sealed class ContactRequestEmailService(
         emails.ListAsync(status, cancellationToken);
 
     /// <summary>
-    /// Sends the mail of one request (again), no matter whether it was sent or failed before. The recipient is the
-    /// contact address valid when the mail goes out.
+    /// Sends the mail of one request (again), no matter whether it was sent or failed before; a mail that waits for its
+    /// next attempt after a failure goes out now instead of later. The recipient is the contact address valid when the
+    /// mail goes out.
     /// </summary>
     public async Task<RequeueResult> SendAgainAsync(int actingUserId, int contactRequestId, CancellationToken cancellationToken = default)
     {
@@ -42,7 +43,10 @@ public sealed class ContactRequestEmailService(
         return result;
     }
 
-    /// <summary>Queues every failed mail again.</summary>
+    /// <summary>
+    /// Queues every failed mail again and sends the ones waiting for their next attempt now, e.g. after the mail server
+    /// was down.
+    /// </summary>
     /// <returns>The number of requeued mails.</returns>
     public async Task<int> RetryFailedAsync(int actingUserId, CancellationToken cancellationToken = default)
     {
@@ -53,7 +57,7 @@ public sealed class ContactRequestEmailService(
         }
 
         logger.LogInformation(
-            "User {ActorId} queued {Count} failed mail(s) again (contact requests {ContactRequestIds})",
+            "User {ActorId} queued {Count} failed or waiting mail(s) again (contact requests {ContactRequestIds})",
             actingUserId, ids.Count, string.Join(", ", ids));
         return ids.Count;
     }

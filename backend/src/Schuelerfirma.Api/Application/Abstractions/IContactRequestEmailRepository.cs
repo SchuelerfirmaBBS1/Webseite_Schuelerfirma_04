@@ -11,7 +11,7 @@ public enum RequeueResult
     /// <summary>There is no such contact request.</summary>
     NotFound,
 
-    /// <summary>The mail is already waiting to be sent; nothing changed.</summary>
+    /// <summary>The mail is pending and already due, i.e. it goes out right now; nothing changed.</summary>
     AlreadyPending,
 }
 
@@ -63,16 +63,23 @@ public interface IContactRequestEmailRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Sends the mail of a request (again): a sent or failed mail becomes pending, due at <paramref name="now"/>, with no
-    /// attempts and no error. A request without mail state gets one.
+    /// Sends the mail of a request (again): a sent or failed mail, or a pending one that waits for its next attempt
+    /// after a failure (<see cref="ContactRequestEmail.NextAttemptAt"/> after <paramref name="now"/>), becomes pending,
+    /// due at <paramref name="now"/>, with no attempts and no error. A request without mail state gets one. A pending
+    /// mail that is already due is left alone (<see cref="RequeueResult.AlreadyPending"/>).
     /// </summary>
     Task<RequeueResult> RequeueAsync(int contactRequestId, DateTime now, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Makes failed mails pending again (due at <paramref name="now"/>, no attempts, no error): all of them, or only those
-    /// whose <see cref="ContactRequestEmail.LastError"/> is exactly <paramref name="lastError"/>.
+    /// Makes mails pending and due at <paramref name="now"/> again (no attempts, no error). Without
+    /// <paramref name="lastError"/>: every failed mail and every pending mail that waits for its next attempt after a
+    /// failure (<see cref="ContactRequestEmail.NextAttemptAt"/> after <paramref name="now"/>). With
+    /// <paramref name="lastError"/>: only failed mails whose <see cref="ContactRequestEmail.LastError"/> is exactly that.
     /// </summary>
-    /// <returns>The ids of the requeued requests.</returns>
+    /// <returns>
+    /// The ids of the mails this call changed, in ascending order. A mail requeued by a concurrent call is counted only
+    /// there.
+    /// </returns>
     Task<IReadOnlyList<int>> RequeueFailedAsync(
         DateTime now, string? lastError = null, CancellationToken cancellationToken = default);
 }

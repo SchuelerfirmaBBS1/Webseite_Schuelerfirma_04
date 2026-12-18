@@ -105,8 +105,12 @@ public sealed class EfContactRequestEmailRepository(IDbContextFactory<Schuelerfi
         // Two rounds: if the row is inserted by someone else between the checks, the second round sees it.
         for (var round = 0; round < 2; round++)
         {
+            // Not touched: a pending mail that is due, because the delivery may be sending it right now.
             var reset = await ResetAsync(
-                db.ContactRequestEmails.Where(e => e.ContactRequestId == contactRequestId && e.Status != Pending), now, cancellationToken);
+                db.ContactRequestEmails.Where(e =>
+                    e.ContactRequestId == contactRequestId && (e.Status != Pending || e.NextAttemptAt > now)),
+                now,
+                cancellationToken);
             if (reset > 0)
             {
                 return RequeueResult.Requeued;
@@ -149,25 +153,28 @@ public sealed class EfContactRequestEmailRepository(IDbContextFactory<Schuelerfi
         const ContactRequestEmailStatus failed = ContactRequestEmailStatus.Failed;
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
 
-        var query = db.ContactRequestEmails.Where(e => e.Status == failed);
-        if (lastError is not null)
-        {
-            query = query.Where(e => e.LastError == lastError);
-        }
+        Expression<Func<ContactRequestEmail, bool>> requeueable = lastError is null
+            ? e => e.Status == failed || (e.Status == Pending && e.NextAttemptAt > now)
+            : e => e.Status == failed && e.LastError == lastError;
 
-        var ids = await query
+        var candidates = await db.ContactRequestEmails
+            .Where(requeueable)
             .OrderBy(e => e.ContactRequestId)
             .Select(e => e.ContactRequestId)
             .ToListAsync(cancellationToken);
 
-        if (ids.Count > 0)
+        // One conditional update per mail, so only the mails this call really changed are reported: a mail that a
+        // concurrent call (or "send again") requeued in between no longer matches and is not counted twice.
+        var requeued = new List<int>(candidates.Count);
+        foreach (var id in candidates)
         {
-            // Still conditional on the status: a mail requeued on its own in between is not touched again.
-            await ResetAsync(
-                db.ContactRequestEmails.Where(e => ids.Contains(e.ContactRequestId) && e.Status == failed), now, cancellationToken);
+            if (await ResetAsync(db.ContactRequestEmails.Where(e => e.ContactRequestId == id).Where(requeueable), now, cancellationToken) > 0)
+            {
+                requeued.Add(id);
+            }
         }
 
-        return ids;
+        return requeued;
     }
 
     private static Task<int> ResetAsync(IQueryable<ContactRequestEmail> query, DateTime now, CancellationToken cancellationToken) =>

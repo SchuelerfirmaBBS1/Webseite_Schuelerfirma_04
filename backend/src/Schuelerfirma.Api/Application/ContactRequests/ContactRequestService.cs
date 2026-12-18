@@ -139,25 +139,6 @@ public sealed class ContactRequestService(
         return deleted;
     }
 
-    /// <summary>
-    /// Reads a status name exactly as written (<c>New</c>, <c>InProgress</c>, <c>Done</c>). Unlike
-    /// <see cref="Enum.TryParse{TEnum}(string, out TEnum)"/> it rejects numbers, so no undefined value gets stored.
-    /// </summary>
-    public static bool TryParseStatus(string? value, out ContactRequestStatus status)
-    {
-        foreach (var candidate in Enum.GetValues<ContactRequestStatus>())
-        {
-            if (string.Equals(candidate.ToString(), value, StringComparison.Ordinal))
-            {
-                status = candidate;
-                return true;
-            }
-        }
-
-        status = default;
-        return false;
-    }
-
     private List<ContactRequestFieldError> Validate(ContactRequestInput input)
     {
         var errors = new List<ContactRequestFieldError>();

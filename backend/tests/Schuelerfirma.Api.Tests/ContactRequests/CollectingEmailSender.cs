@@ -13,6 +13,14 @@ public sealed class CollectingEmailSender : IEmailSender
     /// <summary>Called after a mail was "sent" successfully, e.g. to simulate a shutdown right after sending.</summary>
     public Action? AfterSend { get; set; }
 
+    private readonly TaskCompletionSource sendStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>While set, every send waits for this task before it completes, e.g. to look at a mail being sent.</summary>
+    public Task? Gate { get; set; }
+
+    /// <summary>Completes when a send started waiting for <see cref="Gate"/>.</summary>
+    public Task SendStarted => sendStarted.Task;
+
     /// <summary>Number of send calls, failed ones included.</summary>
     public int Calls { get; private set; }
 
@@ -28,8 +36,14 @@ public sealed class CollectingEmailSender : IEmailSender
         }
     }
 
-    public Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
+    public async Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
     {
+        if (Gate is { } gate)
+        {
+            sendStarted.TrySetResult();
+            await gate.WaitAsync(cancellationToken);
+        }
+
         lock (sent)
         {
             Calls++;
@@ -42,6 +56,5 @@ public sealed class CollectingEmailSender : IEmailSender
         }
 
         AfterSend?.Invoke();
-        return Task.CompletedTask;
     }
 }

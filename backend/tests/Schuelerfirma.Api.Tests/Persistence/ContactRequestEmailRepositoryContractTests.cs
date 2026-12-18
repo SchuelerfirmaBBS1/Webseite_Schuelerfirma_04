@@ -132,16 +132,79 @@ public abstract class ContactRequestEmailRepositoryContractTests : RepositoryCon
     }
 
     [Fact]
-    public async Task Requeue_ReportsPendingMailsAndUnknownRequests_WithoutChanges()
+    public async Task Requeue_ReportsDuePendingMailsAndUnknownRequests_WithoutChanges()
     {
         var repos = CreateRepositories();
         var id = (await AddContactRequestAsync(repos)).ContactRequestId;
-        await repos.ContactRequestEmails.RescheduleAsync(id, 2, Now.AddMinutes(4), "Fehler");
+        await repos.ContactRequestEmails.RescheduleAsync(id, 2, Now, "Fehler"); // due now: the delivery may be sending it
 
         Assert.Equal(RequeueResult.AlreadyPending, await repos.ContactRequestEmails.RequeueAsync(id, Now));
         Assert.Equal(RequeueResult.NotFound, await repos.ContactRequestEmails.RequeueAsync(9999, Now));
         Assert.Equal(2, (await repos.ContactRequestEmails.GetAsync(id))!.AttemptCount);
         Assert.Null(await repos.ContactRequestEmails.GetAsync(9999));
+    }
+
+    [Fact]
+    public async Task Requeue_MakesAMailWaitingForItsNextAttemptDueNow()
+    {
+        var repos = CreateRepositories();
+        var id = (await AddContactRequestAsync(repos)).ContactRequestId;
+        await repos.ContactRequestEmails.RescheduleAsync(id, 2, Now.AddMinutes(16), "Fehler");
+
+        Assert.Equal(RequeueResult.Requeued, await repos.ContactRequestEmails.RequeueAsync(id, Now));
+
+        var mail = (await repos.ContactRequestEmails.GetAsync(id))!;
+        Assert.Equal((ContactRequestEmailStatus.Pending, 0, Now, (string?)null), (mail.Status, mail.AttemptCount, mail.NextAttemptAt, mail.LastError));
+    }
+
+    [Fact]
+    public async Task RequeueFailed_AlsoMakesWaitingMailsDueNow_ButLeavesDueOnesAlone()
+    {
+        var repos = CreateRepositories();
+        var waiting = (await AddContactRequestAsync(repos, "a@example.test")).ContactRequestId;
+        var due = (await AddContactRequestAsync(repos, "b@example.test")).ContactRequestId;
+        var failed = (await AddContactRequestAsync(repos, "c@example.test")).ContactRequestId;
+        await repos.ContactRequestEmails.RescheduleAsync(waiting, 3, Now.AddHours(1), "Fehler");
+        await repos.ContactRequestEmails.RescheduleAsync(due, 1, Now, "Fehler");
+        await repos.ContactRequestEmails.MarkFailedAsync(failed, 6, Now, "Fehler");
+
+        var ids = await repos.ContactRequestEmails.RequeueFailedAsync(Now);
+
+        Assert.Equal([waiting, failed], ids);
+        var waitingMail = (await repos.ContactRequestEmails.GetAsync(waiting))!;
+        Assert.Equal((0, Now, (string?)null), (waitingMail.AttemptCount, waitingMail.NextAttemptAt, waitingMail.LastError));
+        Assert.Equal(1, (await repos.ContactRequestEmails.GetAsync(due))!.AttemptCount);
+    }
+
+    [Fact]
+    public async Task RequeueFailed_WithALastError_LeavesWaitingMailsAlone()
+    {
+        var repos = CreateRepositories();
+        var waiting = (await AddContactRequestAsync(repos)).ContactRequestId;
+        await repos.ContactRequestEmails.RescheduleAsync(waiting, 1, Now.AddHours(1), "Keine Kontaktadresse eingestellt.");
+
+        Assert.Empty(await repos.ContactRequestEmails.RequeueFailedAsync(Now, "Keine Kontaktadresse eingestellt."));
+        Assert.Equal(Now.AddHours(1), (await repos.ContactRequestEmails.GetAsync(waiting))!.NextAttemptAt);
+    }
+
+    [Fact]
+    public async Task RequeueFailed_CalledTwiceAtOnce_ReportsEveryMailExactlyOnce()
+    {
+        var repos = CreateRepositories();
+        var all = new List<int>();
+        for (var i = 0; i < 30; i++)
+        {
+            var id = (await AddContactRequestAsync(repos, $"besucher{i}@example.test")).ContactRequestId;
+            await repos.ContactRequestEmails.MarkFailedAsync(id, 6, Now, "Fehler");
+            all.Add(id);
+        }
+
+        var results = await Task.WhenAll(
+            Task.Run(() => repos.ContactRequestEmails.RequeueFailedAsync(Now)),
+            Task.Run(() => repos.ContactRequestEmails.RequeueFailedAsync(Now)));
+
+        Assert.Empty(results[0].Intersect(results[1]));
+        Assert.Equal(all, results[0].Concat(results[1]).Order());
     }
 
     [Fact]

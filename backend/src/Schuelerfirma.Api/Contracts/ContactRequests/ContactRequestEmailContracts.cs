@@ -31,5 +31,5 @@ public sealed record ContactRequestEmailResponse(
 }
 
 /// <summary>Answer of <c>POST /api/admin/contact-request-emails/retry-failed</c>.</summary>
-/// <param name="Requeued">Number of failed mails that are pending again.</param>
+/// <param name="Requeued">Number of failed or waiting mails that this call made due now.</param>
 public sealed record RetryFailedEmailsResponse(int Requeued);

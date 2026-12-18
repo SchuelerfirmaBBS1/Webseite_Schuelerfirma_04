@@ -237,19 +237,4 @@ public sealed class ContactRequestServiceTests : IDisposable
 
         Assert.Equal(ContactRequestStatus.New, Assert.Single(store.ContactRequests).Status);
     }
-
-    [Theory]
-    [InlineData("New", true, ContactRequestStatus.New)]
-    [InlineData("InProgress", true, ContactRequestStatus.InProgress)]
-    [InlineData("Done", true, ContactRequestStatus.Done)]
-    [InlineData("done", false, default(ContactRequestStatus))]
-    [InlineData("1", false, default(ContactRequestStatus))]
-    [InlineData(" New", false, default(ContactRequestStatus))]
-    [InlineData("", false, default(ContactRequestStatus))]
-    [InlineData(null, false, default(ContactRequestStatus))]
-    public void TryParseStatus_AcceptsOnlyTheExactNames(string? value, bool expected, ContactRequestStatus status)
-    {
-        Assert.Equal(expected, ContactRequestService.TryParseStatus(value, out var parsed));
-        Assert.Equal(status, parsed);
-    }
 }

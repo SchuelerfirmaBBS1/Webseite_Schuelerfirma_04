@@ -21,16 +21,34 @@ public class AdminContactRequestEmailsController(ContactRequestEmailService emai
     /// <param name="status">Only mails with this state: <c>Pending</c>, <c>Sent</c> or <c>Failed</c>.</param>
     /// <param name="cancellationToken">Aborts the request.</param>
     /// <response code="200">The mail states.</response>
-    /// <response code="400">Unknown status.</response>
+    /// <response code="400">Unknown status (only the exact names are accepted, no numbers).</response>
     [HttpGet]
     [HasPermission(Permissions.EmailsManage)]
     [ProducesResponseType<IReadOnlyList<ContactRequestEmailResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<IReadOnlyList<ContactRequestEmailResponse>> GetAll(
-        [FromQuery] ContactRequestEmailStatus? status, CancellationToken cancellationToken) =>
-        [.. (await emails.ListAsync(status, cancellationToken)).Select(ContactRequestEmailResponse.From)];
+    public async Task<IActionResult> GetAll([FromQuery] string? status, CancellationToken cancellationToken)
+    {
+        ContactRequestEmailStatus? filter = null;
+        if (status is not null)
+        {
+            if (!ExactEnum.TryParse<ContactRequestEmailStatus>(status, out var parsed))
+            {
+                ModelState.AddModelError(nameof(status), ExactEnum.AllowedMessage<ContactRequestEmailStatus>());
+                return ValidationProblem();
+            }
 
-    /// <summary>Queues every failed mail again; they go out to the contact address valid now.</summary>
+            filter = parsed;
+        }
+
+        IReadOnlyList<ContactRequestEmailResponse> result =
+            [.. (await emails.ListAsync(filter, cancellationToken)).Select(ContactRequestEmailResponse.From)];
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Queues every failed mail again and sends the mails that wait for their next attempt after a failure right away
+    /// (e.g. once the mail server is back). They go out to the contact address valid now.
+    /// </summary>
     /// <response code="200">How many mails were queued again.</response>
     [HttpPost("retry-failed")]
     [HasPermission(Permissions.EmailsManage)]
