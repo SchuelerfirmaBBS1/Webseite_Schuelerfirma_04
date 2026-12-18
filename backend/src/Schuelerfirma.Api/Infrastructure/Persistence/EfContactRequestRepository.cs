@@ -51,6 +51,54 @@ public sealed class EfContactRequestRepository(IDbContextFactory<SchuelerfirmaDb
     }
 
     /// <inheritdoc />
+    public async Task<ContactRequestPage> ListAsync(
+        ContactRequestStatus? status, int skip, int take, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(skip);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(take);
+
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = db.ContactRequests.AsNoTracking();
+        if (status is not null)
+        {
+            query = query.Where(r => r.Status == status);
+        }
+
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.ContactRequestId)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+        return new ContactRequestPage(items, total);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> UpdateStatusAsync(
+        int contactRequestId, ContactRequestStatus status, CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        // Pomelo reports matched rows, so setting the current status again still counts as found.
+        return await db.ContactRequests
+            .Where(r => r.ContactRequestId == contactRequestId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.Status, status), cancellationToken) > 0;
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> DeleteAsync(int contactRequestId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        // The foreign key removes the mail state.
+        return await db.ContactRequests
+            .Where(r => r.ContactRequestId == contactRequestId)
+            .ExecuteDeleteAsync(cancellationToken) > 0;
+    }
+
+    /// <inheritdoc />
     public async Task<int> DeleteByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(email);

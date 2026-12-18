@@ -38,6 +38,52 @@ public sealed class InMemoryContactRequestRepository(InMemoryStore store) : ICon
     }
 
     /// <inheritdoc />
+    public Task<ContactRequestPage> ListAsync(
+        ContactRequestStatus? status, int skip, int take, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(skip);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(take);
+
+        lock (store.Sync)
+        {
+            var matching = store.ContactRequests
+                .Where(r => status is null || r.Status == status)
+                .OrderByDescending(r => r.CreatedAt)
+                .ThenByDescending(r => r.ContactRequestId)
+                .ToList();
+            IReadOnlyList<ContactRequest> items = [.. matching.Skip(skip).Take(take).Select(InMemoryStore.Copy)];
+            return Task.FromResult(new ContactRequestPage(items, matching.Count));
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<bool> UpdateStatusAsync(
+        int contactRequestId, ContactRequestStatus status, CancellationToken cancellationToken = default)
+    {
+        lock (store.Sync)
+        {
+            var request = store.ContactRequests.Find(r => r.ContactRequestId == contactRequestId);
+            if (request is null)
+            {
+                return Task.FromResult(false);
+            }
+
+            request.Status = status;
+            return Task.FromResult(true);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<bool> DeleteAsync(int contactRequestId, CancellationToken cancellationToken = default)
+    {
+        lock (store.Sync)
+        {
+            store.ContactRequestEmails.Remove(contactRequestId);
+            return Task.FromResult(store.ContactRequests.RemoveAll(r => r.ContactRequestId == contactRequestId) > 0);
+        }
+    }
+
+    /// <inheritdoc />
     public Task<int> DeleteByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         lock (store.Sync)
