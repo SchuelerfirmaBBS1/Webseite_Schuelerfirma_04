@@ -45,7 +45,8 @@ public interface IProductImageRepository
     /// <summary>
     /// Saves <see cref="ProductImage.SortOrder"/>, <see cref="ProductImage.IsPrimary"/> and the
     /// <see cref="Image.Description"/> of <see cref="ProductImage.Image"/> for the image identified by
-    /// <see cref="ProductImage.ProductId"/> and <see cref="ProductImage.ImageId"/>.
+    /// <see cref="ProductImage.ProductId"/> and <see cref="ProductImage.ImageId"/>. Runs one after the other with
+    /// uploads to the same product, so the product keeps at most one main image.
     /// </summary>
     /// <returns><c>false</c> if the product has no such image.</returns>
     Task<bool> UpdateAsync(ProductImage assignment, CancellationToken cancellationToken = default);
