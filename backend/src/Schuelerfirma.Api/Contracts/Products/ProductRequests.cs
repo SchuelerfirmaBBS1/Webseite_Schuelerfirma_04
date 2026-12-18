@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Schuelerfirma.Api.Application.Products;
-using Schuelerfirma.Api.Domain;
 
 namespace Schuelerfirma.Api.Contracts.Products;
 
@@ -13,8 +12,8 @@ namespace Schuelerfirma.Api.Contracts.Products;
 /// <param name="IsActive">Whether visitors see the product; default <c>true</c>.</param>
 public sealed record CreateProductRequest(
     [Required(ErrorMessage = "Bitte eine Kategorie angeben.")] int? CategoryId,
-    [Required(ErrorMessage = "Bitte einen Namen angeben."), StringLength(Product.NameMaxLength, ErrorMessage = "Der Name darf höchstens {1} Zeichen lang sein.")] string Name,
-    [StringLength(Product.DescriptionMaxLength, ErrorMessage = "Die Beschreibung darf höchstens {1} Zeichen lang sein.")] string? Description,
+    [Required(ErrorMessage = "Bitte einen Namen angeben.")] string Name,
+    string? Description,
     [ValidPrice] decimal? Price,
     bool IsPriceVisible = true,
     bool IsActive = true)
@@ -32,8 +31,8 @@ public sealed record CreateProductRequest(
 /// <param name="IsActive">Whether visitors see the product.</param>
 public sealed record UpdateProductRequest(
     [Required(ErrorMessage = "Bitte eine Kategorie angeben.")] int? CategoryId,
-    [Required(ErrorMessage = "Bitte einen Namen angeben."), StringLength(Product.NameMaxLength, ErrorMessage = "Der Name darf höchstens {1} Zeichen lang sein.")] string Name,
-    [StringLength(Product.DescriptionMaxLength, ErrorMessage = "Die Beschreibung darf höchstens {1} Zeichen lang sein.")] string? Description,
+    [Required(ErrorMessage = "Bitte einen Namen angeben.")] string Name,
+    string? Description,
     [ValidPrice] decimal? Price,
     [Required(ErrorMessage = "Bitte angeben, ob der Preis sichtbar ist.")] bool? IsPriceVisible,
     [Required(ErrorMessage = "Bitte angeben, ob das Produkt aktiv ist.")] bool? IsActive)
@@ -58,10 +57,10 @@ public sealed record PriceVisibilityRequest(
 /// Optional description, at most 1000 characters after trimming; <c>null</c> or a blank text removes it.
 /// </param>
 /// <remarks>
-/// The length of the description is checked by <see cref="ProductCatalogService"/> after trimming, not here.
+/// The lengths of name and description are checked by <see cref="ProductCatalogService"/> after trimming, not here.
 /// </remarks>
 public sealed record SaveCategoryRequest(
-    [Required(ErrorMessage = "Bitte einen Namen angeben."), StringLength(Category.NameMaxLength, ErrorMessage = "Der Name darf höchstens {1} Zeichen lang sein.")] string Name,
+    [Required(ErrorMessage = "Bitte einen Namen angeben.")] string Name,
     [Required(ErrorMessage = "Bitte angeben, ob die Kategorie sichtbar ist.")] bool? IsVisible,
     string? Description = null)
 {
