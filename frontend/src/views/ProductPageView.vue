@@ -13,6 +13,7 @@ import BaseFrame from '@/components/base/BaseFrame.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
+import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 import ProductCategorySection, {
   type CategoryDecoration,
@@ -145,12 +146,20 @@ onMounted(load)
     <BaseSection as="header" tone="cream">
       <div class="hero">
         <div class="hero__copy enter">
-          <BaseHeading eyebrow="Unsere Produkte" title="Unsere Produkte" :level="1">
+          <BaseHeading eyebrow="Unsere Produkte" title="Unsere Produkte." :level="1">
             <p>Alles, was wir in der Schülerfirma drucken, backen und bauen.</p>
           </BaseHeading>
+          <!-- Like the front page hero: one primary (presses in on hover), one secondary -->
+          <div class="hero__actions">
+            <BaseButton variant="primary" to="/ueber-uns">Über die Schülerfirma</BaseButton>
+            <BaseButton variant="secondary" to="/termine">Produkte direkt am Stand kaufen</BaseButton>
+          </div>
         </div>
 
         <div class="hero__art enter enter--delay">
+          <!-- White background shape like the front page hero: behind both frames, peeking out
+               on the left between them (user 2026-12-16) -->
+          <BaseShape variant="solid" color="white" class="hero__shape" />
           <!-- Web copy of assets/Verkauf/IMG_4935.jpeg, cropped square -->
           <BaseFrame
             src="/images/artefakt/produkte-stand.jpg"
@@ -159,10 +168,11 @@ onMounted(load)
             tilt="right"
             class="hero__frame-main"
           />
-          <!-- Cut-out on white (assets/bite), padded so the circle never cuts the snail -->
+          <!-- Stock photo (Pexels, Hert Niks, free licence) until we have our own; square crop around
+               the plate, so the circle shows all the snails -->
           <BaseFrame
-            src="/images/artefakt/produkte-pizzaschnecke.jpg"
-            alt="Eine selbst gebackene Pizzaschnecke"
+            src="/images/artefakt/produkte-pizzaschnecken.jpg"
+            alt="Pizzaschnecken auf einem dunklen Teller"
             plate="terracotta"
             label="selbst gemacht"
             label-tone="blue"
@@ -224,6 +234,13 @@ onMounted(load)
   gap: var(--space-xl);
 }
 
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
 /* Room at the bottom/left for the small frame hanging off the big one, at the top for the sticker */
 .hero__art {
   position: relative;
@@ -232,6 +249,18 @@ onMounted(load)
   margin: 0 auto;
   padding: var(--space-lg) 0 var(--space-xl) var(--space-lg);
   container-type: inline-size; /* the grains are placed in cqw */
+  isolation: isolate; /* the shape's z-index -1 stays inside the collage, above the cream */
+}
+
+/* Behind everything in the collage; cqw keeps it in the same place at every size */
+.hero__shape {
+  position: absolute;
+  z-index: -1;
+  top: 1cqw;
+  left: -7cqw;
+  width: 70cqw;
+  height: 66cqw;
+  transform: rotate(-15deg);
 }
 
 .hero__frame-main {

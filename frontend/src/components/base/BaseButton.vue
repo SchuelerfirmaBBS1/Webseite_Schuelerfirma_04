@@ -23,8 +23,8 @@ const props = withDefaults(
     loading?: boolean
     /** Show our curl arrow (rolled up like a pizza snail, stretches out on hover). The only
      *  arrow a button can have; buttons without it have no arrow at all. Sparingly: only on a
-     *  link that stands alone, never in header or footer. Only for secondary and text buttons:
-     *  primary/accent already press in on hover, so they never show an arrow. */
+     *  link that stands alone, never in header or footer. Only for text buttons (no border):
+     *  primary, accent and secondary never show an arrow (user rule 2026-12-16). */
     curl?: boolean
   }>(),
   {
@@ -39,10 +39,8 @@ const props = withDefaults(
 
 const inactive = computed(() => props.disabled || props.loading)
 
-/** The curl only where the button itself does not move on hover (see the curl prop) */
-const showCurl = computed(
-  () => props.curl && !props.loading && (props.variant === 'secondary' || props.variant === 'text'),
-)
+/** The curl only on borderless text links (see the curl prop) */
+const showCurl = computed(() => props.curl && !props.loading && props.variant === 'text')
 
 
 // One element for all three cases; a disabled or loading link falls back to a disabled button

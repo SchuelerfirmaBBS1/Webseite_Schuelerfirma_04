@@ -1,0 +1,271 @@
+
+/* =========================================
+   HERO SECTION
+========================================= */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  /* Text on the content edge; the image keeps running to the right screen edge */
+  padding: var(--space-xl) 0 0 var(--page-gutter);
+}
+
+.hero-content {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+
+  display: grid;
+  /* The text column takes exactly the width of the headline (and buttons), the image gets the
+     rest: a fixed ratio let the wide words run into the image on large screens */
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: stretch;
+  column-gap: var(--space-lg);
+}
+
+
+/* =========================================
+   LEFT SIDE
+========================================= */
+
+.hero-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Same room below the buttons as the section has above the headline; the image column keeps
+     running to the bottom edge */
+  padding: 0 0 var(--space-xl);
+  min-width: 0;
+}
+
+.hero-heading-row {
+  margin-bottom: var(--space-lg);
+}
+
+.hero-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* Deliberate exception to the type scale (user, 2026-12-15): the front page title keeps Micky's
+     large, tightly stacked look with the staggered words. Bigger than --text-2xl (about 3rem on
+     phones up to her 6.5rem) and her tight line height instead of --leading-heading */
+  font-size: clamp(2.5rem, 1rem + 6.5vw, 6.5rem);
+  line-height: 0.83;
+}
+
+.hero-heading span {
+  display: block;
+  width: fit-content;
+}
+
+.headline-one {
+  color: var(--color-ink);
+}
+
+.headline-two {
+  /* Offsets in em (relative to the headline size), not %: the column width now comes from the text */
+  margin-left: 0.6em;
+  color: var(--color-blue);
+  transform: rotate(-2deg);
+}
+
+.headline-three {
+  margin-left: 0.15em;
+  color: var(--color-ink);
+}
+
+.headline-four {
+  margin-left: 0.6em;
+  color: var(--color-ink);
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* =========================================
+   RIGHT SIDE - IMAGE & ORGANIC SHAPES
+========================================= */
+
+.hero-visual {
+  position: relative;
+  min-width: 0;
+  min-height: 30rem;
+  padding-bottom: var(--space-sm);
+}
+
+.hero-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Big white shape behind the image (BaseShape solid) */
+.hero-shape-main {
+  position: absolute;
+  z-index: 0;
+  width: 95%;
+  height: 100%;
+  right: 10%;
+  bottom: -5%;
+  transform: rotate(15deg);
+}
+
+/* Small terracotta accent at the image's top left (BaseShape solid terracotta) */
+.hero-shape-orange {
+  position: absolute;
+  z-index: 1;
+  width: 11.25rem;
+  height: 10.25rem;
+  left: -10%;
+  top: -10%;
+  transform: rotate(-200deg);
+}
+
+.hero-image {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  display: block;
+
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1050px) {
+  .hero {
+    padding-left: var(--page-gutter);
+  }
+
+  .hero-content {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-lg);
+    min-height: 0;
+  }
+
+  .hero-copy {
+    padding: 0 0 var(--space-xl);
+  }
+
+  .hero-visual {
+    min-height: 22.5rem;
+  }
+
+  .hero-shape-main {
+    width: 100%;
+    height: 95%;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 750px) {
+
+  .hero {
+    padding: var(--space-xl) var(--page-gutter);
+  }
+
+  .hero-content {
+    display: block;
+    min-height: auto;
+    padding-bottom: 0;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: 0;
+  }
+
+  .hero-heading {
+    line-height: 0.88;
+  }
+
+  .hero-heading-row {
+    margin-bottom: var(--space-md);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+
+  .hero-visual {
+    display: none;
+  }
+}
+
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hero *,
+  .hero *::before,
+  .hero *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+@media (max-width: 750px) {
+
+  /* One column: the small logo that used to sit left of the heading is gone, so the text starts
+     on the content edge like every other section */
+  .hero-copy {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    row-gap: var(--space-md);
+    align-items: start;
+  }
+
+  .hero-heading-row {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+
+  .hero-actions {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .hero-visual {
+    display: none !important;
+  }
+}

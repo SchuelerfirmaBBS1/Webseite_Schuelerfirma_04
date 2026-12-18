@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import type { PublicCategory, PublicProduct } from '@/api/catalog'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { defineComponent, h } from 'vue'
 import ProductPageView from '../ProductPageView.vue'
 
 const categories: PublicCategory[] = [
@@ -26,6 +28,18 @@ const products: PublicProduct[] = [
   { id: 2, categoryId: 1, categoryName: 'Print', name: 'Vase', description: null, price: null, images: [] },
 ]
 
+const Empty = defineComponent({ render: () => h('div') })
+
+/** The hero links to other pages, so the page needs a router */
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [
+    { path: '/', component: Empty },
+    { path: '/ueber-uns', component: Empty },
+    { path: '/termine', component: Empty },
+  ],
+})
+
 function mockApi(answer: (path: string) => Response) {
   vi.stubGlobal('fetch', vi.fn(async (path: string) => answer(path)))
 }
@@ -49,7 +63,7 @@ afterEach(() => {
 describe('ProductPageView', () => {
   it('shows Print, Bite and Handwerk first, then other categories', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
 
     expect(wrapper.findAll('.base-heading h2').map((h) => h.text())).toEqual(['Print', 'Bite', 'Handwerk', 'Kerzen'])
@@ -58,7 +72,7 @@ describe('ProductPageView', () => {
   it('shows an index of all categories above each category, marking the current one', async () => {
     const withSpecial: PublicCategory[] = [...categories, { id: 9, name: 'Kooperation & Hände' }]
     mockApi((path) => Response.json(path.endsWith('categories') ? withSpecial : products))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
 
     const sections = wrapper.findAll('main > section')
@@ -83,7 +97,7 @@ describe('ProductPageView', () => {
 
   it('shows no index for a single category', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? [{ id: 1, name: 'Print' }] : products))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
     expect(wrapper.find('main > section nav').exists()).toBe(false)
   })
@@ -91,7 +105,7 @@ describe('ProductPageView', () => {
   it('decorates every second category, cycling through the decoration sets', async () => {
     const many: PublicCategory[] = Array.from({ length: 10 }, (_, i) => ({ id: 10 + i, name: `Kategorie ${i}` }))
     mockApi((path) => Response.json(path.endsWith('categories') ? many : []))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
 
     const sections = wrapper.findAll('main > section')
@@ -118,7 +132,7 @@ describe('ProductPageView', () => {
 
   it('shows a card per product with all its images in a slider, main image first', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
     const cards = wrapper.findAll('main > section')[0]!.findAll('article')
 
@@ -137,7 +151,7 @@ describe('ProductPageView', () => {
 
   it('shows the description and only a visible price', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
     const cards = wrapper.findAll('article')
 
@@ -148,7 +162,7 @@ describe('ProductPageView', () => {
 
   it('shows no fixed eyebrow or intro and says when a category has no products yet', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
     const sections = wrapper.findAll('main > section')
 
@@ -165,7 +179,7 @@ describe('ProductPageView', () => {
       name: `Produkt ${i + 1}`,
     }))
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : many))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
     const print = wrapper.findAll('main > section')[0]!
     const toggle = print.get('[aria-expanded]')
@@ -185,45 +199,72 @@ describe('ProductPageView', () => {
 
   it('needs the toggle only on narrow grids for two or three products, and none for one', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
     // Print has two products: they fit in the first row of three, but not in one column
     const toggle = wrapper.findAll('main > section')[0]!.get('[aria-expanded]')
     expect(toggle.element.parentElement!.classList.contains('category__toggle--narrow-only')).toBe(true)
 
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products.slice(0, 1)))
-    const single = mount(ProductPageView)
+    const single = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
     expect(single.find('[aria-expanded]').exists()).toBe(false)
   })
 
-  it('enlarges the clicked image in a modal with only that product\'s images', async () => {
+  it('enlarges the clicked image in a lightbox with only that product\'s images', async () => {
     mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
-    const wrapper = mount(ProductPageView, { attachTo: document.body })
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] }, attachTo: document.body })
     await flushPromises()
     const print = wrapper.findAll('main > section')[0]!
-    const dialog = print.get('dialog')
-    expect(dialog.attributes('open')).toBeUndefined()
+    const lightbox = print.get('dialog.base-lightbox')
+    expect(lightbox.attributes('open')).toBeUndefined()
 
     await print.get('article [aria-label="Bild vergrößern: Grüner Anhänger"]').trigger('click')
     await flushPromises()
 
-    expect(dialog.attributes('open')).toBeDefined()
-    expect(dialog.get('h2').text()).toBe('Schlüsselanhänger Lüneburg')
-    const big = dialog.get('[aria-roledescription="Karussell"]')
-    expect(big.findAll('img').map((img) => img.attributes('alt'))).toEqual([
-      'Grauer Anhänger mit Herz',
-      'Grüner Anhänger',
-    ])
-    // Starts at the clicked (second) image; no further zoom inside the modal
-    expect(big.get('[aria-live]').text()).toBe('Bild 2 von 2')
-    expect(big.find('.base-slider__zoom').exists()).toBe(false)
+    expect(lightbox.attributes('open')).toBeDefined()
+    expect(lightbox.get('.base-lightbox__caption strong').text()).toBe('Schlüsselanhänger Lüneburg')
+    // Starts at the clicked (second) image: main image first, then the others
+    expect(lightbox.get('img').attributes('alt')).toBe('Grüner Anhänger')
+    expect(lightbox.get('[aria-live]').text()).toBe('Bild 2 von 2')
     wrapper.unmount()
+  })
+
+  it('enlarges the image in view when the card is clicked anywhere, but not cards without images', async () => {
+    mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] }, attachTo: document.body })
+    await flushPromises()
+    const print = wrapper.findAll('main > section')[0]!
+    const dialog = print.get('dialog.base-lightbox')
+    const [withImages, withoutImages] = print.findAll('article')
+
+    await withoutImages!.get('h3').trigger('click')
+    await flushPromises()
+    expect(dialog.attributes('open')).toBeUndefined()
+
+    await withImages!.get('.product__description').trigger('click')
+    await flushPromises()
+    expect(dialog.attributes('open')).toBeDefined()
+    expect(dialog.get('.base-lightbox__caption strong').text()).toBe('Schlüsselanhänger Lüneburg')
+    // The slider showed its first (main) image
+    expect(dialog.get('[aria-live]').text()).toBe('Bild 1 von 2')
+    wrapper.unmount()
+  })
+
+  it('links to the about page and the events below the intro', async () => {
+    mockApi((path) => Response.json(path.endsWith('categories') ? categories : products))
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
+    await flushPromises()
+    const links = wrapper.findAll('.hero__actions a')
+    expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
+      ['Über die Schülerfirma', '/ueber-uns'],
+      ['Produkte direkt am Stand kaufen', '/termine'],
+    ])
   })
 
   it('offers a retry when the API is unreachable', async () => {
     mockApi(() => new Response(null, { status: 502 }))
-    const wrapper = mount(ProductPageView)
+    const wrapper = mount(ProductPageView, { global: { plugins: [router] } })
     await flushPromises()
 
     expect(wrapper.find('[role="alert"]').text()).toContain('können gerade nicht geladen werden')

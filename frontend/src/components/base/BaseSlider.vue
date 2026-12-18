@@ -15,8 +15,9 @@ export interface SliderImage {
  * Image slider for media-text blocks: one image at a time in the usual BaseImage frame,
  * round buttons with chevrons (< >) on the left and right edge. The track is a native horizontal
  * scroller with snap points, so touch swipe and trackpads work without extra code.
- * Not endless on purpose: at the first and last image the arrow in that direction is greyed out
- * (a loop would need copies of the end slides and a hidden jump; with few images it adds little).
+ * Endless like BaseLightbox (user 2026-12-16): after the last image the next arrow scrolls quickly
+ * back to the first, and the other way round. No copies of the end slides, so the way back is a
+ * visible rewind rather than a seamless loop.
  * Screen readers hear "Bild x von y".
  * Use frame organic/plain (offset and blob shadows would be clipped by the scroller).
  * Emits `change` with the index of the image in view, so text beside the slider can follow it.
@@ -57,8 +58,6 @@ const current = ref(Math.min(Math.max(props.start, 0), Math.max(props.images.len
 watch(current, (index) => emit('change', index))
 
 const count = computed(() => props.images.length)
-const atStart = computed(() => current.value === 0)
-const atEnd = computed(() => current.value >= count.value - 1)
 
 function reducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -98,8 +97,8 @@ function onSettled() {
 }
 
 function go(step: number) {
-  const target = current.value + step
-  if (target < 0 || target >= count.value) return
+  if (count.value < 2) return
+  const target = (current.value + step + count.value) % count.value
   animating = true
   current.value = target
   scrollToIndex(target, true)
@@ -161,7 +160,6 @@ onBeforeUnmount(() => {
         type="button"
         class="base-slider__arrow base-slider__arrow--prev"
         aria-label="Vorheriges Bild"
-        :aria-disabled="atStart"
         @click="go(-1)"
       >
         <BaseIcon :icon="ChevronLeft" />
@@ -170,7 +168,6 @@ onBeforeUnmount(() => {
         type="button"
         class="base-slider__arrow base-slider__arrow--next"
         aria-label="Nächstes Bild"
-        :aria-disabled="atEnd"
         @click="go(1)"
       >
         <BaseIcon :icon="ChevronRight" />
@@ -272,13 +269,6 @@ onBeforeUnmount(() => {
   right: var(--space-sm);
 }
 
-/* aria-disabled instead of disabled: a disabled button would drop keyboard focus at the last
-   image. go() ignores the click. Same disabled look as BaseCheckbox */
-.base-slider__arrow[aria-disabled='true'] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* Arrows outside: three columns, the image in the middle keeps the frame's corners */
 .base-slider--arrows-outside {
   display: grid;
@@ -311,7 +301,7 @@ onBeforeUnmount(() => {
 }
 
 @media (hover: hover) {
-  .base-slider__arrow:not([aria-disabled='true']):hover {
+  .base-slider__arrow:hover {
     background: var(--color-cream);
   }
 }

@@ -13,7 +13,7 @@
   --color-terracotta: #d9a477; /* signal: call-to-actions and playful accents only */
   --color-cream: #f5f1e8; /* page background */
   --color-white: #ffffff; /* cards, fields, light sections */
-  --color-error: #a3423a; /* form errors only */
+  --color-error: #a3423a; /* form errors and wrong quiz answers only */
   --color-placeholder: #61686d; /* placeholder text only (darker grey: 5.7:1 on white, 5.0:1 on cream) */
 
   /* Fonts: swap here once the Lastenheft fonts (Best Swashed, Archibrazo) are licensed */
@@ -73,6 +73,7 @@
   --radius-organic: 24px 8px 24px 8px; /* cards, modals */
   --radius-pill: 999px; /* buttons, tags */
   --radius-blob: 48% 52% 45% 55% / 55% 45% 52% 48%; /* blob photos, BaseFrame plate, BaseIconBadge blob */
+  --decor-line: 3px; /* line weight of drawn decoration: BaseDecor swirl and grains, BaseShape outline */
   --border-width: 2px; /* for layouts that must offset by the border, e.g. BaseSticker layers */
   --border: var(--border-width) solid var(--color-blue); /* blue, not ink: softer, still 6:1 on white */
   --border-frame: 6px solid var(--color-white); /* white passe-partout of BaseFrame */

@@ -61,19 +61,18 @@ describe('BaseButton', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it('shows the curl arrow on secondary and text buttons', () => {
-    expect(mountButton({ curl: true, variant: 'secondary' }).find('.base-curl-arrow').exists()).toBe(true)
+  it('shows the curl arrow on text buttons', () => {
     expect(mountButton({ curl: true, variant: 'text' }).find('.base-curl-arrow').exists()).toBe(true)
   })
 
-  it('shows no arrow at all on primary and accent, which already move on hover', () => {
-    for (const variant of ['primary', 'accent'] as const) {
+  it('shows no arrow at all on buttons with a border or fill', () => {
+    for (const variant of ['primary', 'accent', 'secondary'] as const) {
       expect(mountButton({ curl: true, variant }).find('svg').exists()).toBe(false)
     }
   })
 
   it('marks the button busy and disabled while loading', () => {
-    const wrapper = mountButton({ loading: true, curl: true, variant: 'secondary' })
+    const wrapper = mountButton({ loading: true, curl: true, variant: 'text' })
     const button = wrapper.get('button')
     expect(button.attributes('aria-busy')).toBe('true')
     expect(button.attributes('disabled')).toBeDefined()

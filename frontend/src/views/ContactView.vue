@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Contact page (/kontakt, issue #6): the contact form and where to find us.
- * Sending only pretends to work until the backend has the public endpoint (CONTACT_ENDPOINT_READY in
- * src/api/contact.ts); the error handling for 400 and 429 is already in place for that.
+ * Sends to POST /api/public/contact-requests; the team reads the requests in the admin area
+ * (Kontaktanfragen) and gets a notification mail at the address set there. 400 and 429 are handled.
  */
 import { nextTick, reactive, ref, useTemplateRef } from 'vue'
 import { MapPin } from '@lucide/vue'
@@ -120,7 +120,7 @@ function writeAnother() {
       <!-- DOM order = phone order: heading, form, then address and map; from 64rem the form moves
            to the right column next to heading and address (grid areas) -->
       <div class="contact">
-        <BaseHeading :level="1" eyebrow="Kontakt" title="Schreib uns" class="contact__heading">
+        <BaseHeading :level="1" eyebrow="Kontakt" title="Schreib uns." class="contact__heading">
           <p>
             Du hast eine Frage zu unseren Produkten, möchtest etwas bestellen oder uns an deinen Stand
             einladen? Schick uns eine Nachricht, wir melden uns per E-Mail bei dir.

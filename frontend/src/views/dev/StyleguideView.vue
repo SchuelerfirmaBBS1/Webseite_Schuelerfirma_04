@@ -3,7 +3,7 @@
  * Living style guide: every design token and base component in all variants.
  * Only available on the dev server (/styleguide), never in production builds.
  */
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
 import BaseField from '@/components/base/BaseField.vue'
@@ -29,9 +29,12 @@ import BaseFeatureList, { type FeatureItem } from '@/components/base/BaseFeature
 import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
+import BaseLightbox from '@/components/base/BaseLightbox.vue'
+import BasePolaroid from '@/components/base/BasePolaroid.vue'
+import BaseDateSticker from '@/components/base/BaseDateSticker.vue'
+import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
 import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
-import { getUpcomingEvents } from '@/utils/upcomingEvents'
 import {
   ArrowDown,
   ArrowLeft,
@@ -72,6 +75,9 @@ import {
   Trash2,
   UserPlus,
   Users,
+  House,
+  Store,
+  Lightbulb,
   X,
 } from '@lucide/vue'
 
@@ -150,10 +156,10 @@ const iconSet = [
   { icon: ChevronLeft, name: 'ChevronLeft', use: 'Slider: vorheriges Bild' },
   { icon: ChevronRight, name: 'ChevronRight', use: 'Slider: nächstes Bild' },
   { icon: ArrowUpRight, name: 'ArrowUpRight', use: 'Externer Link' },
-  { icon: X, name: 'X', use: 'Schließen' },
+  { icon: X, name: 'X', use: 'Schließen; falsche Antwort im Quiz' },
   { icon: Menu, name: 'Menu', use: 'Menü (mobil)' },
   { icon: Search, name: 'Search', use: 'Suche' },
-  { icon: Check, name: 'Check', use: 'Erledigt, Auswahl' },
+  { icon: Check, name: 'Check', use: 'Erledigt, Auswahl; richtige Antwort im Quiz' },
   { icon: Info, name: 'Info', use: 'Hinweis' },
   { icon: Cookie, name: 'Cookie', use: 'Cookie-Einstellungen (Footer)' },
   { icon: CircleAlert, name: 'CircleAlert', use: 'Fehlermeldung (BaseNotice)' },
@@ -170,10 +176,13 @@ const iconSet = [
   { icon: Sun, name: 'Sun', use: 'Heller Modus' },
   { icon: MoonStar, name: 'MoonStar', use: 'Dunkler Modus' },
   { icon: LayoutDashboard, name: 'LayoutDashboard', use: 'Admin: Übersicht' },
-  { icon: Package, name: 'Package', use: 'Admin: Produkte; Produktkarte ohne Foto (andere Kategorien)' },
+  { icon: Package, name: 'Package', use: 'Admin: Produkte; Produktkarte ohne Foto (andere Kategorien); untere Navigation: Produkte' },
   { icon: Inbox, name: 'Inbox', use: 'Admin: Kontaktanfragen' },
   { icon: Settings, name: 'Settings', use: 'Admin: Einstellungen' },
-  { icon: Users, name: 'Users', use: 'Admin: Benutzer' },
+  { icon: Users, name: 'Users', use: 'Admin: Benutzer; Startseite: eine Klasse (Team); untere Navigation: Über uns' },
+  { icon: House, name: 'House', use: 'Untere Navigation (Handy): Startseite' },
+  { icon: Store, name: 'Store', use: 'Startseite: ein Unternehmen (Verkauf)' },
+  { icon: Lightbulb, name: 'Lightbulb', use: 'Startseite: viele Ideen' },
   { icon: KeyRound, name: 'KeyRound', use: 'Admin: Passwort ändern' },
   { icon: LogOut, name: 'LogOut', use: 'Admin: Abmelden' },
   { icon: UserPlus, name: 'UserPlus', use: 'Admin: Benutzer anlegen' },
@@ -193,6 +202,72 @@ const sliderSamples = [1, 2, 3].map((n) => ({
   src: samplePhoto,
   alt: `Holzprodukte der Schülerfirma, Beispielbild ${n}`,
 }))
+
+/** Demo state for BaseLightbox: opened from the zoomable slider at the clicked image */
+const lightboxOpen = ref(false)
+const lightboxStart = ref(0)
+
+/** Polaroid demo: sample events; the card opens its photos and the full text in the lightbox */
+interface PolaroidEvent {
+  title: string
+  date: string
+  location: string
+  description?: string
+  photos: number
+}
+
+const polaroidEvents: PolaroidEvent[] = [
+  {
+    title: 'Wirtschaft-Live-Messe',
+    date: '2026-03-12',
+    location: 'BBS I Lüneburg',
+    description:
+      'Zwei Tage Messe in der BBS I: Wir haben unsere 3D-Druck-Produkte gezeigt, Fragen zum Recycling beantwortet und die ersten Schlüsselanhänger live gedruckt. Am zweiten Tag kamen viele Klassen aus anderen Schulen vorbei, und am Ende war unser Filament fast aufgebraucht.',
+    photos: 1,
+  },
+  {
+    title: 'Summer-Sale',
+    date: '2026-06-10',
+    location: 'Schulhof BBS I',
+    description: 'Verkauf auf dem Schulhof mit Snacks aus der Bite-Ecke.',
+    photos: 2,
+  },
+  {
+    title: 'Tag der offenen Tür',
+    date: '2026-03-03',
+    location: 'BBS I Lüneburg',
+    description:
+      'Viele Besucherinnen und Besucher, ein volles Kuchenbuffet und am Ende waren fast alle Holzfiguren verkauft. Danke an alle, die vorbeigeschaut haben, und an die BBS II für die Zusammenarbeit beim Handwerk.',
+    photos: 6,
+  },
+  {
+    title: 'Noch ohne Fotos',
+    date: '2026-04-24',
+    location: 'Marktplatz Lüneburg',
+    description: 'Unser Stand auf dem Wochenmarkt. Die Fotos folgen bald.',
+    photos: 0,
+  },
+]
+
+const polaroidOpen = ref(false)
+const polaroidEvent = ref<PolaroidEvent | null>(null)
+/** The one sample photo, once per photo of the event */
+const polaroidImages = computed(() =>
+  Array.from({ length: polaroidEvent.value?.photos ?? 0 }, (_, n) => ({
+    src: samplePhoto,
+    alt: `${polaroidEvent.value?.title}, Foto ${n + 1}`,
+  })),
+)
+
+function openPolaroid(event: PolaroidEvent) {
+  polaroidEvent.value = event
+  polaroidOpen.value = true
+}
+
+function openLightbox(index: number) {
+  lightboxStart.value = index
+  lightboxOpen.value = true
+}
 
 /** Demo state for BaseExpandButton */
 const expandDemo = ref(false)
@@ -245,13 +320,18 @@ const featureItems: FeatureItem[] = [
   { icon: Croissant, title: 'Bite', text: 'Pizzaschnecken und Brezeln.' },
 ]
 
-const sampleEvents = getUpcomingEvents(
-  [
-    { startDate: '14.03.2027', startTime: '10:00', endTime: '15:00', name: 'Wirtschaft-Live-Messe', location: 'BBS I Lüneburg' },
-    { startDate: '18.06.2027', startTime: '09:00', name: 'Summer-Sale', location: 'Pausenhalle' },
-  ],
-  new Date(2027, 0, 1),
-)
+const sampleEvents = [
+  {
+    id: 1,
+    name: 'Wirtschaft-Live-Messe',
+    description: null,
+    location: 'BBS I Lüneburg',
+    startDate: '2027-03-14',
+    startTime: '10:00',
+    endTime: '15:00',
+  },
+  { id: 2, name: 'Summer-Sale', description: null, location: 'Pausenhalle', startDate: '2027-06-18', startTime: '09:00', endTime: null },
+]
 
 const topics = [
   { value: 'products', label: 'Frage zu Produkten' },
@@ -275,6 +355,7 @@ const tableRows = [
 ]
 const modalOpen = ref(false)
 const smallModalOpen = ref(false)
+const fullModalOpen = ref(false)
 const submitting = ref(false)
 
 function fakeSubmit() {
@@ -766,7 +847,7 @@ function fakeSubmit() {
         <div class="demo-row">
           <BaseButton variant="primary" disabled>Deaktiviert</BaseButton>
           <BaseButton variant="primary" loading>Wird gesendet</BaseButton>
-          <BaseButton variant="secondary" to="/termine" curl>Als Router-Link</BaseButton>
+          <BaseButton variant="secondary" to="/termine">Als Router-Link</BaseButton>
         </div>
         <div class="demo-row demo-row--dark">
           <BaseButton variant="primary">Primary</BaseButton>
@@ -787,15 +868,15 @@ function fakeSubmit() {
       </p>
       <ul class="rule-list">
         <li>
-          <strong>Sparsam:</strong> nur an einem Link, der allein steht (z. B. „Alle Termine“ neben der
-          Überschrift, ein einzelner Textlink wie „Recyclingfabrik Braunschweig“). Stehen zwei Buttons nebeneinander,
-          bekommen beide den normalen Pfeil.
+          <strong>Sparsam:</strong> nur an einem Textlink, der allein steht (z. B. „Mehr über uns“ unter
+          einem Text, „Recyclingfabrik Braunschweig“). Stehen zwei Links nebeneinander, bekommt keiner einen
+          Pfeil.
         </li>
         <li>
-          <strong>Buttons haben sonst keinen Pfeil:</strong> entweder Kringel-Pfeil oder gar keiner.
-          Primary und Accent drücken sich beim Hover schon ein und bekommen nie einen Pfeil
-          (<code>curl</code> wird dort ignoriert); Secondary-Buttons und Textlinks nur, wenn sie allein
-          stehen.
+          <strong>Nur ohne Rahmen:</strong> Den Kringel-Pfeil tragen nur Textlinks
+          (<code>variant="text"</code>). Buttons mit Rahmen oder Fläche (Primary, Accent, Secondary) haben
+          nie einen Pfeil, <code>curl</code> wird dort ignoriert: Der Rahmen zeigt schon, dass man klicken
+          kann, und Primary und Accent drücken sich beim Hover ein.
         </li>
         <li>
           <strong>Nie in Header und Footer:</strong> dort haben Buttons und Links keinen Pfeil.
@@ -811,13 +892,13 @@ function fakeSubmit() {
       </ul>
       <div class="demo-rows">
         <div class="demo-row">
-          <BaseButton variant="secondary" curl>Alle Termine</BaseButton>
           <BaseButton variant="text" curl>Recyclingfabrik Braunschweig</BaseButton>
+          <BaseButton variant="secondary" curl>Secondary: kein Pfeil</BaseButton>
           <BaseButton variant="primary" curl>Primary: kein Pfeil</BaseButton>
         </div>
         <div class="demo-row demo-row--dark">
-          <BaseButton variant="secondary" curl>Alle Termine</BaseButton>
           <BaseButton variant="text" curl>Mehr erfahren</BaseButton>
+          <BaseButton variant="secondary" curl>Secondary: kein Pfeil</BaseButton>
         </div>
       </div>
     </BaseSection>
@@ -902,7 +983,7 @@ function fakeSubmit() {
           <code>BaseModal</code> mit <code>v-model:open</code>. Esc, Klick auf den Hintergrund und der
           Schließen-Button beenden es; der Fokus bleibt im Dialog. Mit <code>persistent</code> schließen
           nur der Schließen-Button und eigene Aktionen, z. B. solange ein einmaliges Passwort angezeigt wird.
-          <code>size</code>: sm (kurze Bestätigungen), md (Standard), lg (Formulare mit mehreren Aktionen).
+          <code>size</code>: sm (kurze Bestätigungen), md (Standard), lg (Formulare mit mehreren Aktionen), full (ganzer Bildschirm auf Creme, Inhalt in der Seitenbreite; für seitengroße Inhalte, die an Ort und Stelle öffnen, z. B. das Wasserspiel-Quiz auf der Startseite).
           <code>icon</code> setzt ein großes Icon (48 px, Dunkelblau) vor den Titel; der Slot <code>icon</code> ersetzt es, z. B. für den Cookie in Terrakotta im Cookie-Dialog.
         </p>
       </BaseHeading>
@@ -910,6 +991,7 @@ function fakeSubmit() {
         <div class="demo-row">
           <BaseButton variant="primary" @click="modalOpen = true">Modal öffnen</BaseButton>
           <BaseButton variant="secondary" @click="smallModalOpen = true">Kleines Modal</BaseButton>
+          <BaseButton variant="secondary" @click="fullModalOpen = true">Vollbild-Modal</BaseButton>
         </div>
       </div>
 
@@ -922,6 +1004,10 @@ function fakeSubmit() {
           <BaseButton variant="secondary" size="sm" @click="modalOpen = false">Abbrechen</BaseButton>
           <BaseButton variant="primary" size="sm" @click="modalOpen = false">Weiter</BaseButton>
         </template>
+      </BaseModal>
+
+      <BaseModal v-model:open="fullModalOpen" size="full" eyebrow="Wissen entdecken" title="Vollbild-Modal">
+        <p>Beispielinhalt: Der Dialog füllt den ganzen Bildschirm, der Inhalt bleibt in der Seitenbreite.</p>
       </BaseModal>
 
       <BaseModal v-model:open="smallModalOpen" size="sm" title="Nachricht gesendet" :icon="Check">
@@ -998,17 +1084,26 @@ function fakeSubmit() {
       <h3 class="sub-title">Bilder-Slider: BaseSlider (Media + Text)</h3>
       <p class="note">
         Mehrere Bilder an einer Stelle, eins sichtbar. Runde Pfeile links und rechts, am ersten und
-        letzten Bild ist der Pfeil in diese Richtung ausgegraut (bewusst kein Endlos-Slider); auf dem
+        letzten Bild geht es wieder von vorne los (endlos wie die Lightbox, kurzes Zurückscrollen); auf dem
         Handy wischt man einfach. Rahmen nur <code>organic</code> (Standard) oder
         <code>plain</code>, alle Bilder im gleichen Seitenverhältnis. Jedes Bild braucht einen eigenen
         Alt-Text, der Slider ein <code>label</code>. Mit <code>zoomable</code> ist jedes Bild ein Knopf
-        („Bild vergrößern“), der eine vergrößerte Ansicht in einem <code>BaseModal</code> öffnet; dort zeigt
-        <code>fit="contain"</code> das ganze Foto auf Creme, <code>start</code> beginnt beim angeklickten Bild und <code>arrows="outside"</code> stellt die Pfeile
-        neben das Bild, damit sie nichts verdecken.
+        („Bild vergrößern“), der <code>open</code> mit seinem Index meldet, z. B. für die
+        <code>BaseLightbox</code>.
       </p>
       <div class="slider-demo">
-        <BaseSlider :images="sliderSamples" label="Beispiel-Slider" ratio="4 / 3" />
+        <BaseSlider :images="sliderSamples" label="Beispiel-Slider" ratio="4 / 3" zoomable @open="openLightbox" />
       </div>
+
+      <h3 class="sub-title">Bilder groß: BaseLightbox</h3>
+      <p class="note">
+        Klick auf ein Bild im Slider oben. Ganze Fotos groß auf einer dunklen Fläche über der ganzen Seite,
+        nie beschnitten; runde Pfeile links und rechts, × oben rechts, darunter Titel und „Bild x von y“.
+        Blättert mit Pfeiltasten und Wischen, am Ende geht es von vorne los. Esc, × oder ein Klick neben das
+        Foto schließen. Für Fotos zum Anschauen (Produkte, Archiv), nicht für Formulare: dafür gibt es
+        <code>BaseModal</code>.
+      </p>
+      <BaseLightbox v-model:open="lightboxOpen" :images="sliderSamples" title="Holzprodukte" :start="lightboxStart" />
 
       <h3 class="sub-title">Mehr zeigen: BaseExpandButton</h3>
       <p class="note">
@@ -1101,6 +1196,53 @@ function fakeSubmit() {
         stehen immer in <code>BaseCardGrid</code> (<code>columns</code> auto/2/3, <code>as</code> div/ul/ol): auf dem
         Handy untereinander, ab 48rem eigener Breite nebeneinander, alle gleich hoch.
       </p>
+
+      <h3 id="polaroid" class="sub-title">Test: Polaroid-Karte (BasePolaroid)</h3>
+      <p class="note">
+        Entwurf für Archiv und Termine: Foto im weißen Rahmen mit breitem Rand unten, das Datum
+        (<code>date</code>) immer als Creme-Sticker mittig auf der Unterkante des Fotos, gegen die Karte
+        geneigt. Eine <code>description</code> wird nach drei Zeilen abgeschnitten; der ganze Text steht
+        in der <code>BaseLightbox</code> (Slot <code>info</code>) unter dem Foto und „Bild x von y“, weiß auf dem
+        dunklen Grund. Termine ohne Foto öffnen nur den Text. Hat ein Termin mehrere Fotos, liegt ein Blatt
+        dahinter (nie mehr, auch bei vielen Fotos); beim Hover fächert es sich auf. Ecken organisch wie
+        alle Karten, leicht und abwechselnd schräg wie die Karten auf der Startseite. Ein Klick öffnet alle Fotos
+        in der <code>BaseLightbox</code>.
+      </p>
+      <div class="polaroid-demo">
+        <BasePolaroid
+          v-for="(event, i) in polaroidEvents"
+          :key="event.title"
+          :title="event.title"
+          :date="event.date"
+          :description="event.description"
+          :src="event.photos > 0 ? samplePhoto : undefined"
+          :alt="event.photos > 0 ? `Foto von ${event.title}` : ''"
+          :photo-count="event.photos"
+          :tilt="i % 2 === 0 ? 'left' : 'right'"
+          :open-label="event.photos > 0 ? `${event.photos === 1 ? 'Foto' : `${event.photos} Fotos`} und Infos zu ${event.title} ansehen` : `Infos zu ${event.title} ansehen`"
+          @open="openPolaroid(event)"
+        >
+          <p class="polaroid-meta">
+            <BaseIcon :icon="event.photos > 1 ? Images : MapPin" size="sm" />
+            {{ event.photos > 1 ? `${event.photos} Fotos` : event.location }}
+          </p>
+        </BasePolaroid>
+      </div>
+
+      <BaseLightbox
+        v-model:open="polaroidOpen"
+        :images="polaroidImages"
+        :title="polaroidEvent?.title ?? ''"
+      >
+        <template v-if="polaroidEvent" #info>
+          <div class="event-info">
+            <BaseDateSticker :date="polaroidEvent.date" />
+            <h2 class="event-info__title">{{ polaroidEvent.title }}</h2>
+            <p class="polaroid-meta"><BaseIcon :icon="MapPin" size="sm" /> {{ polaroidEvent.location }}</p>
+            <p v-if="polaroidEvent.description">{{ polaroidEvent.description }}</p>
+          </div>
+        </template>
+      </BaseLightbox>
     </BaseSection>
 
     <!-- Info blocks -->
@@ -1149,7 +1291,7 @@ function fakeSubmit() {
       <BaseSectionHead>
         <BaseHeading eyebrow="Termine" title="Kopf mit Aktion" :level="3" />
         <template #action>
-          <BaseButton variant="secondary" to="/termine" curl>Alle Termine</BaseButton>
+          <BaseButton variant="text" to="/termine" curl>Alle Termine</BaseButton>
         </template>
       </BaseSectionHead>
       <p class="note">
@@ -1162,7 +1304,7 @@ function fakeSubmit() {
         <template #empty><p>Gerade stehen keine Termine fest.</p></template>
       </BaseEventList>
       <p class="note">
-        Daten aus <code>getUpcomingEvents()</code>. Großes Datum, Linien zwischen den Zeilen, optionale
+        Termine so, wie die API sie liefert (<code>listPublicEvents()</code>). Großes Datum, Linien zwischen den Zeilen, optionale
         Beschreibung; ohne Termine zeigt der Slot <code>empty</code> einen Hinweis. Funktioniert auch auf dunklen
         Abschnitten: Linien und Tag folgen <code>--color-line</code> und <code>--color-highlight</code>.
       </p>
@@ -1227,10 +1369,38 @@ function fakeSubmit() {
         </figure>
       </div>
 
+      <h3 class="sub-title">BaseShape: große Hintergrundformen</h3>
+      <p class="note">
+        Viel größer als ein <code>BaseBlob</code> und ruhiger: hinter einem ganzen Abschnitt, an dessen Rand,
+        meist vom Abschnitt angeschnitten (Startseite). Nie hinter einem einzelnen Bild (dafür
+        <code>BaseBlob</code> oder <code>BaseImage frame="blob"</code>) und nie auf Text.
+        <code>solid</code> ist eine gefüllte Fläche: Weiß auf Creme (Startseiten-Hero), Creme auf Weiß.
+        <code>outline</code> (Linie so stark wie die Schnecken, 12 %) und <code>circle</code> (zarte runde Fläche, 10 %, klare
+        Kante) sind für dunkle Abschnitte, in Creme oder Blau. Position und Größe kommen vom Elternelement;
+        in einer <code>BaseSection</code> gehören sie in den Slot <code>backdrop</code>, dann sitzen sie am
+        Seitenrand statt in der Inhaltsspalte (Über-uns-Seite, Bite).
+      </p>
+      <div class="shape-demo">
+        <figure>
+          <div class="shape-demo__stage shape-demo__stage--cream">
+            <BaseShape variant="solid" color="white" class="shape-demo__solid" />
+          </div>
+          <figcaption><code>solid</code> <code>white</code></figcaption>
+        </figure>
+        <figure>
+          <div class="shape-demo__stage shape-demo__stage--dark">
+            <BaseShape variant="outline" color="cream" class="shape-demo__outline" />
+            <BaseShape variant="circle" color="blue" class="shape-demo__circle" />
+          </div>
+          <figcaption><code>outline</code> <code>cream</code> und <code>circle</code> <code>blue</code></figcaption>
+        </figure>
+      </div>
+
       <h3 class="sub-title">BaseSticker</h3>
       <p class="note">
-        Drei Farben, sonst keine: <code>terracotta</code> (Standard), <code>blue</code> (weiße Schrift,
-        Terrakotta-Schatten, auch auf Dunkel), <code>cream</code>. Immer Überschriftenschrift, fett, leicht
+        Drei Farben, sonst keine: <code>terracotta</code> (Standard, immer blauer Schatten, auch auf
+        Dunkel), <code>blue</code> (weiße Schrift, Terrakotta-Schatten, auch auf Dunkel), <code>cream</code>.
+        Fläche und Schatten haben nie dieselbe Farbe. Immer Überschriftenschrift, fett, leicht
         schräg (<code>tilt</code> left/right). Gleiche Komponente für kurze Notizen, Hinweise im Text
         („Bald hier“) und das Label von <code>BaseFrame</code>.
       </p>
@@ -1245,7 +1415,7 @@ function fakeSubmit() {
         Deko aus unseren Produkten, mehr gibt es nicht: <code>swirl</code> (Pizzaschnecke, Linie),
         <code>salt</code> (kleiner Haufen Salzkörner, gefüllt) und <code>grain</code> (ein einzelnes Korn,
         locker neben die Haufen gestreut, damit es nicht aufgeräumt wirkt). Farben Terrakotta, Blau, Salbei,
-        auf Dunkel <code>cream</code>; <code>spin</code> dreht nur die Schnecke.
+        auf Dunkel <code>cream</code>, als ruhiger Akzent auf Creme <code>white</code> (Produktseite); <code>spin</code> dreht nur die Schnecke.
       </p>
       <div class="demo-row demo-row--roomy">
         <BaseDecor kind="swirl" />
@@ -1337,6 +1507,64 @@ code {
   position: absolute;
   bottom: 10%;
   left: -22%;
+}
+
+/* BaseShape demo: shapes cut off by their stage, like on a section edge */
+.shape-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.shape-demo figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.shape-demo__stage {
+  position: relative;
+  height: 14rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.shape-demo__stage > * {
+  position: absolute;
+}
+
+.shape-demo__stage--cream {
+  background: var(--color-cream);
+}
+
+.shape-demo__stage--dark {
+  background: var(--color-ink);
+}
+
+.shape-demo__solid {
+  top: 1rem;
+  right: -3rem;
+  width: 16rem;
+  height: 14rem;
+  transform: rotate(-15deg);
+}
+
+.shape-demo__outline {
+  top: 1rem;
+  left: -5rem;
+  width: 12rem;
+  height: 12rem;
+  transform: rotate(-25deg);
+}
+
+.shape-demo__circle {
+  right: -3rem;
+  bottom: -2rem;
+  width: 10rem;
+  height: 10rem;
 }
 
 /* Logo */
@@ -1831,5 +2059,33 @@ code {
   .intro__art {
     margin-right: 0;
   }
+}
+
+/* Polaroid test: room around the tilted cards and the sheets behind them */
+.polaroid-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-xl) var(--space-lg);
+  margin-block: var(--space-lg);
+  padding: var(--space-sm);
+}
+
+
+.polaroid-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Event info in the lightbox (prototype for Archiv) */
+.event-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.event-info__title {
+  font-size: var(--text-xl);
 }
 </style>

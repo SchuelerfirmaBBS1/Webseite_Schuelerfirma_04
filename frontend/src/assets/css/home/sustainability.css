@@ -1,0 +1,262 @@
+
+/* Sustainability section */
+.sustainability-section {
+  position: relative;
+  isolation: isolate;
+  padding: var(--space-xl) var(--page-gutter);
+  overflow: hidden;
+  /* Dark surface like BaseSection tone="dark": white text and outlines, terracotta shadow and highlights */
+  --shadow-color: var(--color-terracotta);
+  --color-fg: var(--color-white);
+  --color-bg: var(--color-ink);
+  --color-line: var(--color-white);
+  --color-highlight: var(--color-terracotta);
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+/* Background shapes (BaseShape outline and circle): positions only, cut off by the section edges */
+.sustainability-outline {
+  position: absolute;
+  z-index: -1;
+  top: 8%;
+  left: -150px;
+  width: 340px;
+  height: 340px;
+  transform: rotate(-25deg);
+}
+
+.sustainability-circle {
+  position: absolute;
+  z-index: -1;
+  right: -100px;
+  bottom: 5%;
+  width: 300px;
+  height: 300px;
+}
+
+.sustainability-layout {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  align-items: center;
+  gap: var(--space-xl);
+  max-width: 1350px;
+  margin: 0 auto;
+}
+
+.sustainability-copy {
+  max-width: 480px;
+}
+
+.sustainability-copy h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.sustainability-copy h2 span {
+  display: block;
+  color: var(--color-terracotta);
+}
+
+.sustainability-lead {
+  margin: var(--space-lg) 0 0;
+  color: var(--color-white);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.sustainability-description {
+  max-width: 470px;
+  margin: var(--space-sm) 0 0;
+  color: var(--color-white);
+  font-size: var(--text-md);
+}
+
+/* BaseButton text with curl; only the distance to the text above, and white on the dark section */
+.sustainability-link {
+  margin-top: var(--space-lg);
+  color: var(--color-white);
+}
+
+/* Recycling process */
+.recycling-process {
+  min-width: 0;
+}
+
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  align-items: start;
+}
+
+/* BaseCard (look from the styleguide); only the collage tilts and stepped heights are added here */
+.process-card {
+  min-width: 0;
+  /* Light surface inside the dark section: text and outlines back to the light values (shadow stays terracotta) */
+  --color-fg: var(--color-ink);
+  --color-bg: var(--color-white);
+  --color-line: var(--color-blue);
+  --color-highlight: var(--color-blue);
+}
+
+.process-card:nth-child(2) {
+  margin-top: var(--space-lg);
+}
+
+.process-card:nth-child(3) {
+  margin-top: var(--space-xl);
+}
+
+.process-card:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-offset) var(--shadow-color);
+}
+
+/* Quiz teaser: BaseCard (look from the styleguide); the "?" blob sits on the right */
+.sustainability-quiz {
+  max-width: 1350px;
+  margin: var(--space-xl) auto 0;
+  /* Light surface inside the dark section: text and outlines back to the light values */
+  --color-fg: var(--color-ink);
+  --color-bg: var(--color-white);
+  --color-line: var(--color-blue);
+  --color-highlight: var(--color-blue);
+}
+
+/* Room for the blob beside the text (doubled class: beats BaseCard's own scoped padding) */
+.sustainability-quiz.sustainability-quiz :deep(.base-card__body) {
+  min-height: calc(110px + 2 * var(--space-md));
+  padding-right: calc(110px + 2 * var(--space-lg));
+}
+
+.sustainability-quiz :deep(.base-card__text) {
+  max-width: 620px;
+}
+
+.quiz-start {
+  margin-top: var(--space-sm);
+}
+
+.quiz-decoration {
+  position: absolute;
+  top: 50%;
+  right: var(--space-lg);
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 110px;
+  border: 3px solid var(--color-ink);
+  border-radius: 42% 58% 55% 45% / 48% 40% 60% 52%;
+  background: var(--color-terracotta);
+  color: var(--color-ink);
+  transform: translateY(-50%) rotate(12deg);
+}
+
+.quiz-decoration span {
+  font-family: var(--font-display), serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Responsive sustainability */
+@media (max-width: 1100px) {
+  .sustainability-layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .sustainability-copy {
+    max-width: 700px;
+  }
+
+}
+
+@media (max-width: 700px) {
+
+
+  .process-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+  }
+
+  .process-card,
+  .process-card:nth-child(2),
+  .process-card:nth-child(3) {
+    margin-top: 0;
+  }
+
+  /* Too narrow beside the text: the blob goes below it, on the right */
+  .sustainability-quiz.sustainability-quiz :deep(.base-card__body) {
+    min-height: 0;
+    padding-right: var(--space-md);
+  }
+
+  .quiz-decoration {
+    position: static;
+    width: 80px;
+    height: 80px;
+    margin: var(--space-sm) 0 0 auto;
+    transform: rotate(12deg);
+  }
+
+  .quiz-decoration span {
+    font-size: 2.5rem;
+  }
+}
+
+/* Playful sustainability design */
+
+/* Typography inspired by the hero */
+.sustainability-copy h2 {
+  font-size: var(--text-xl);
+}
+
+.sustainability-copy h2 span {
+  color: var(--color-terracotta);
+}
+
+.sustainability-lead {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Recycling cards: collage-like arrangement */
+.process-card {
+  transform: rotate(-2deg);
+}
+
+.process-card:nth-child(2) {
+  transform: rotate(2.5deg);
+}
+
+.process-card:nth-child(3) {
+  transform: rotate(-1.5deg);
+}
+
+.process-card:hover {
+  transform: translateY(-8px) rotate(0deg);
+}
+
+/* Mobile adjustments */
+@media (max-width: 700px) {
+  .process-card,
+  .process-card:nth-child(2),
+  .process-card:nth-child(3) {
+    transform: none;
+  }
+
+  .process-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-card {
+    transform: none;
+  }
+}
+

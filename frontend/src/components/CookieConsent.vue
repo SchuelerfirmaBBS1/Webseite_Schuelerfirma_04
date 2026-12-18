@@ -78,7 +78,7 @@ const open = computed({
 </script>
 
 <template>
-  <BaseModal v-model:open="open" title="Cookies und externe Inhalte" size="lg" persistent>
+  <BaseModal v-model:open="open" title="Cookies und externe Inhalte." size="lg" persistent>
     <template #icon>
       <BaseIcon :icon="Cookie" size="xl" class="cookie-consent__icon" />
     </template>

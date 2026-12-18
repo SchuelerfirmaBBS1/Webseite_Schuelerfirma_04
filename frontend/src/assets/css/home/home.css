@@ -1,0 +1,39 @@
+.home {
+  /* Side spacing of every section, as the styleguide's container (BaseSection): content
+     --container-width wide and centred, at least --container-padding from the screen edge.
+     % is the section's width where this is used, so the content edges match the header */
+  --page-gutter: max(
+    var(--container-padding),
+    (100% - var(--container-width)) / 2 + var(--container-padding)
+  );
+
+  color: var(--color-ink);
+  background: var(--color-cream);
+}
+
+/* Shared typography */
+/* Eyebrow above a heading, exactly like BaseHeading's: bold uppercase label in ink with the
+   short terracotta dash; --inverse is white for dark backgrounds */
+.eyebrow {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-sm);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  width: 1.5rem;
+  height: 2px;
+  background: var(--color-terracotta);
+  content: '';
+}
+
+.eyebrow--inverse {
+  color: var(--color-white);
+}

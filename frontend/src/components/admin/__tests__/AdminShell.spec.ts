@@ -51,6 +51,7 @@ function makeRouter(): Router {
           { path: 'benutzer', name: 'admin-users', component: Empty },
           { path: 'termine', name: 'admin-events', component: Empty },
           { path: 'produkte', name: 'admin-products', component: Empty },
+          { path: 'kontaktanfragen', name: 'admin-contact-requests', component: Empty },
         ],
       },
     ],
@@ -60,7 +61,7 @@ function makeRouter(): Router {
 async function mountAt(path: string, component: object = Root) {
   await router.push(path)
   return mount(component, {
-    global: { plugins: [pinia, router], stubs: { AppHeader: true, AppFooter: true } },
+    global: { plugins: [pinia, router], stubs: { AppHeader: true, AppFooter: true, AppBottomNav: true } },
   })
 }
 

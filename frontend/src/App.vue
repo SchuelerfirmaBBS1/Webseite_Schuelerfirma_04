@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, useTemplateRef, watch, type ComponentPublicI
 import { useRoute } from 'vue-router'
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
+import AppBottomNav from './components/AppBottomNav.vue'
 import CookieConsent from './components/CookieConsent.vue'
 
 const route = useRoute()
@@ -45,6 +46,9 @@ onBeforeUnmount(() => headerObserver?.disconnect())
   <RouterView />
 
   <AppFooter v-if="publicFrame" />
+
+  <!-- Phones only: the main navigation as a bar at the bottom of the screen -->
+  <AppBottomNav v-if="publicFrame" />
 
   <!-- Only the public pages embed external services; the admin area needs no consent -->
   <CookieConsent v-if="publicFrame" />

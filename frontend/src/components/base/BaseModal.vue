@@ -15,8 +15,12 @@ const props = withDefaults(
     eyebrow?: string
     /** Optional large Lucide icon (48px, ink) before the title; decorative. Slot `icon` replaces it */
     icon?: LucideIcon
-    /** sm 26rem (short confirmations), md 36rem (default), lg 44rem (forms with several actions) */
-    size?: 'sm' | 'md' | 'lg'
+    /**
+     * sm 26rem (short confirmations), md 36rem (default), lg 44rem (forms with several actions),
+     * full: the whole screen on a cream page surface, content in the page container (for
+     * something page-sized like the quiz, opened in place without leaving the page)
+     */
+    size?: 'sm' | 'md' | 'lg' | 'full'
     /**
      * Only the × button (or an action) closes it, not Esc or a click on the backdrop.
      * For content that must not get lost by accident, e.g. a password shown only once
@@ -61,7 +65,7 @@ function onCancel(event: Event) {
   <dialog
     ref="dialog"
     class="base-modal"
-    :class="{ 'base-modal--sm': size === 'sm', 'base-modal--lg': size === 'lg' }"
+    :class="{ 'base-modal--sm': size === 'sm', 'base-modal--lg': size === 'lg', 'base-modal--full': size === 'full' }"
     :aria-labelledby="titleId"
     @close="onClose"
     @cancel="onCancel"
@@ -112,6 +116,26 @@ function onCancel(event: Event) {
 
 .base-modal--lg {
   width: min(100% - 2 * var(--space-sm), 44rem);
+}
+
+/* Full screen: no card look, the dialog is the page; content keeps the page container width */
+.base-modal--full {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-cream);
+  box-shadow: none;
+}
+
+.base-modal--full .base-modal__panel {
+  width: 100%;
+  max-width: var(--container-width);
+  margin-inline: auto;
+  padding: var(--space-lg) var(--container-padding);
 }
 
 .base-modal::backdrop {

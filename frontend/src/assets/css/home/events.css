@@ -1,0 +1,114 @@
+
+/* Upcoming events */
+.events-preview-section {
+  /* Full width like the other sections, so --page-gutter puts its content on the same edges
+     (it used to be a 1500px box) */
+  padding: var(--space-xl) var(--page-gutter);
+  background: var(--color-cream);
+}
+
+.events-preview-heading {
+  margin-bottom: var(--space-lg);
+}
+
+.events-heading-copy {
+  max-width: 650px;
+}
+
+.events-preview-heading h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-xl);
+}
+
+.events-preview-heading h2 span {
+  display: block;
+  color: var(--color-blue);
+}
+
+.events-intro {
+  max-width: 490px;
+  margin: var(--space-md) 0 0;
+  color: var(--color-ink);
+  font-size: var(--text-md);
+}
+
+/* Event cards */
+/* BasePolaroid cards: room between them for the tilt and the sheet behind */
+.events-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+  align-items: stretch;
+  padding: var(--space-xs);
+}
+
+/* Salt crumbs in the empty frame of the "Alle Termine" card: same size as in the note below
+   (between BaseDecor sm and md on purpose, user 2026-12-16) */
+.all-events-crumbs {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* No events: the note fills the places of the two event cards, or the whole row alone */
+.no-events {
+  grid-column: span 2;
+  align-self: center;
+  padding: var(--space-lg);
+  border-radius: var(--radius-organic);
+  background: var(--color-white);
+  text-align: center;
+}
+
+/* Salt cluster instead of the old ✳, centred above the text; between BaseDecor sm and md on
+   purpose (user 2026-12-16: a little smaller than md) */
+.no-events .no-events-symbol {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto var(--space-sm);
+}
+
+.no-events p {
+  margin: 0;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.no-events > span:last-child {
+  display: block;
+  margin-top: var(--space-xs);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+}
+
+.no-events.no-events--alone {
+  grid-column: 1 / -1;
+}
+
+/* Link to the archive, all the way at the bottom of the section */
+.archive-link {
+  margin-top: var(--space-lg);
+}
+
+/* Responsive events */
+@media (max-width: 1000px) {
+  .events-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Two columns: the note takes a row of its own */
+  .no-events {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .events-preview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .no-events {
+    grid-column: auto;
+  }
+}

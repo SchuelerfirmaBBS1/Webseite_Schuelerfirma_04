@@ -54,7 +54,8 @@ defineProps<{
   font-size: var(--text-md);
 }
 
-.legal :slotted(ul) {
+.legal :slotted(ul),
+.legal :slotted(ol) {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);

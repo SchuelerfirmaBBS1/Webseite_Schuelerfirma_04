@@ -2,6 +2,9 @@
 /**
  * Full-width page section with the shared content container.
  * Every page is built from a stack of these.
+ * Slot `backdrop`: large background shapes (BaseShape) placed against the section itself, not
+ * the content column, so they can sit at the page edge; the section cuts them off and the
+ * content is painted on top.
  */
 withDefaults(
   defineProps<{
@@ -31,6 +34,7 @@ withDefaults(
       'base-section--lg': spacing === 'lg',
     }"
   >
+    <slot name="backdrop" />
     <div class="base-section__inner">
       <slot />
     </div>

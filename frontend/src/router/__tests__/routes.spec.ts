@@ -28,6 +28,14 @@ describe('router', () => {
     expect(router.hasRoute('styleguide')).toBe(true)
   })
 
+  it('names the page in the browser tab, the front page with the site name only', async () => {
+    setActivePinia(createPinia())
+    await router.push('/termine')
+    expect(document.title).toBe('Termine – PRINT&BITE')
+    await router.push('/')
+    expect(document.title).toBe('PRINT&BITE – Schülerunternehmen der BBS I Lüneburg')
+  })
+
   it('serves the about page at /ueber-uns, outside the admin shell', () => {
     const route = router.resolve('/ueber-uns')
     expect(route.name).toBe('ueber-uns')

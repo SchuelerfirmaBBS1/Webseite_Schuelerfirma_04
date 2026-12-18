@@ -17,6 +17,7 @@ import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseImage from '@/components/base/BaseImage.vue'
 import BaseMediaText from '@/components/base/BaseMediaText.vue'
 import BaseSection from '@/components/base/BaseSection.vue'
+import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
@@ -24,21 +25,21 @@ import BaseSticker from '@/components/base/BaseSticker.vue'
 const areas: FeatureItem[] = [
   {
     icon: Printer,
-    title: 'Print',
+    title: 'Print.',
     text: 'Schlüsselanhänger aus dem 3D-Drucker, gedruckt mit recyceltem Filament.',
     href: '#print',
     linkLabel: 'Mehr zu Print',
   },
   {
     icon: Croissant,
-    title: 'Bite',
+    title: 'Bite.',
     text: 'Pizzaschnecken und Brezeln, liebevoll selbst gebacken.',
     href: '#bite',
     linkLabel: 'Mehr zu Bite',
   },
   {
     icon: Hammer,
-    title: 'Handwerk',
+    title: 'Handwerk.',
     text: 'Holzprodukte der BBS II, die wir in Kooperation an unseren Ständen verkaufen.',
     href: '#handwerk',
     linkLabel: 'Mehr zu Handwerk',
@@ -68,7 +69,7 @@ const tasks = [
     <BaseSection as="header" tone="cream">
       <div class="hero">
         <div class="hero__copy enter">
-          <BaseHeading :level="1" eyebrow="Über uns" title="Wir sind" highlight="PRINT&amp;BITE">
+          <BaseHeading :level="1" eyebrow="Über uns" title="Wir sind" highlight="PRINT&amp;BITE.">
             <p>
               Wir sind die Berufsfachschule Wirtschaft an der BBS&nbsp;I Lüneburg.
               <br>Wirtschaft lernen wir hier nicht nur im Unterricht, sondern praxisnah im eigenen Schülerunternehmen.
@@ -107,7 +108,7 @@ const tasks = [
 
     <!-- What we do: the three areas -->
     <BaseSection tone="light">
-      <BaseHeading eyebrow="Was wir machen" title="Unsere Bereiche">
+      <BaseHeading eyebrow="Was wir machen" title="Unsere Bereiche.">
         <p>Alles, was wir herstellen oder anbieten, verkaufen wir an unseren Ständen in der Schule und auf Veranstaltungen.</p>
       </BaseHeading>
       <BaseFeatureList :items="areas" class="areas" />
@@ -130,7 +131,7 @@ const tasks = [
           </div>
         </template>
 
-        <BaseHeading eyebrow="So arbeiten wir" title="Vom ersten Entwurf" highlight="bis zur Kasse">
+        <BaseHeading eyebrow="So arbeiten wir" title="Vom ersten Entwurf" highlight="bis zur Kasse.">
           <p>
             Herstellung, Verkauf und Marketing liegen komplett in unserer Hand. Dabei übernehmen wir
             als Team Verantwortung für jede Entscheidung.
@@ -176,7 +177,7 @@ const tasks = [
           </div>
         </template>
 
-        <BaseHeading eyebrow="Print" title="So entsteht ein Anhänger">
+        <BaseHeading eyebrow="Print" title="So entsteht ein Anhänger.">
           <p>Unsere Schlüsselanhänger drucken wir selbst, vom ersten Entwurf bis zum fertigen Stück. Zum Drucken nutzen wir unseren Bambu Lab P1S.</p>
         </BaseHeading>
 
@@ -206,11 +207,21 @@ const tasks = [
 
     <!-- Bite: the one dark band of the page (never the last section) -->
     <BaseSection id="bite" tone="dark">
+      <!-- Same quiet background shapes as the dark section on the front page -->
+      <template #backdrop>
+        <BaseShape variant="outline" color="cream" class="bite__outline" />
+        <BaseShape variant="circle" color="blue" class="bite__circle" />
+      </template>
       <BaseMediaText reverse>
         <template #media>
           <div class="bite__media">
-            <!-- PLACEHOLDER image: photo from baking follows (portrait, 3 / 4) -->
-            <BaseImage alt="Platzhalter: Foto vom Backen folgt" frame="organic" ratio="3 / 4" />
+            <!-- Stock photo (Unsplash, Sven Mieke, free licence) until we have our own from the stand -->
+            <BaseImage
+              src="/images/artefakt/bite-brezeln.jpg"
+              alt="Frische Laugenbrezeln in einem Korb"
+              frame="organic"
+              ratio="3 / 4"
+            />
             <!-- Coarse salt in terracotta, not cream: light specks on the dark band read as snow
                  (user feedback on the front page Bite band); at the free corners -->
             <BaseDecor kind="salt" class="bite__salt bite__salt--top" />
@@ -219,7 +230,7 @@ const tasks = [
           </div>
         </template>
 
-        <BaseHeading eyebrow="Bite" title="Frisch gebacken" highlight="für euch" inverse>
+        <BaseHeading eyebrow="Bite" title="Frisch gebacken" highlight="für euch." inverse>
           <p>Wir backen frisch und 100% selbstgemacht. An unseren Ständen kann man unsere dampfenden Köstlichkeiten probieren.</p>
         </BaseHeading>
 
@@ -241,7 +252,7 @@ const tasks = [
           />
         </template>
 
-        <BaseHeading eyebrow="Handwerk" title="Gesägt und Gehobelt">
+        <BaseHeading eyebrow="Handwerk" title="Gesägt und Gehobelt.">
           <p>
             Wir arbeiten in Kooperation mit der BBS II. Die Schüler dort stellen handgefertigte Kunstwerke aus Holz her, und wir verkaufen diese an unseren Ständen.
           </p>
@@ -263,7 +274,7 @@ const tasks = [
     <!-- Call to action; cream after the light Handwerk section, and never dark as the last section -->
     <BaseSection tone="cream">
       <BaseSectionHead>
-        <BaseHeading eyebrow="Vorbeischauen" title="Komm an unseren Stand">
+        <BaseHeading eyebrow="Vorbeischauen" title="Komm an unseren Stand.">
           <p>Am Stand erzählen wir dir gern mehr. Oder schreib uns einfach.</p>
         </BaseHeading>
         <template #action>
@@ -422,6 +433,24 @@ const tasks = [
 
 /* Bite: the padding is the room around the photo for the salt, so nothing leaves the screen
    on phones; the photo's corners sit at (padding, padding) */
+/* Background shapes at the band's edges (as on the front page), cut off by the section */
+.bite__outline {
+  position: absolute;
+  top: 8%;
+  left: -150px;
+  width: 340px;
+  height: 340px;
+  transform: rotate(-25deg);
+}
+
+.bite__circle {
+  position: absolute;
+  right: -100px;
+  bottom: 5%;
+  width: 300px;
+  height: 300px;
+}
+
 .bite__media {
   position: relative;
   max-width: 26rem;

@@ -13,8 +13,9 @@ import { computed } from 'vue'
 const props = withDefaults(
   defineProps<{
     kind?: 'swirl' | 'salt' | 'grain'
-    /** cream is for dark sections (e.g. salt on the dark Bite band) */
-    color?: 'terracotta' | 'blue' | 'sage' | 'cream'
+    /** cream is for dark sections (e.g. salt on the dark Bite band), white a quiet accent on cream
+     *  (products page swirls, like the white BaseShape) */
+    color?: 'terracotta' | 'blue' | 'sage' | 'cream' | 'white'
     /** Slow rotation, for the swirl only */
     spin?: boolean
     /** sm 1.5rem, md 4rem, lg 8rem: steps far enough apart to read as a real contrast */
@@ -60,6 +61,7 @@ const canSpin = computed(() => props.kind === 'swirl')
       'base-decor--blue': color === 'blue',
       'base-decor--sage': color === 'sage',
       'base-decor--cream': color === 'cream',
+      'base-decor--white': color === 'white',
       'base-decor--spin': spin && canSpin,
       'base-decor--sm': size === 'sm',
       'base-decor--lg': size === 'lg',
@@ -98,7 +100,7 @@ const canSpin = computed(() => props.kind === 'swirl')
 .base-decor__stroke {
   fill: none;
   stroke: var(--decor-color);
-  stroke-width: 3px;
+  stroke-width: var(--decor-line);
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -108,7 +110,7 @@ const canSpin = computed(() => props.kind === 'swirl')
 .base-decor__grain {
   fill: var(--decor-color);
   stroke: var(--decor-color);
-  stroke-width: 3px;
+  stroke-width: var(--decor-line);
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
@@ -127,6 +129,10 @@ const canSpin = computed(() => props.kind === 'swirl')
 
 .base-decor--cream {
   --decor-color: var(--color-cream);
+}
+
+.base-decor--white {
+  --decor-color: var(--color-white);
 }
 
 .base-decor--spin {

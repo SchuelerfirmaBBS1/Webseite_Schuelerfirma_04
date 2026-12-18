@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import logoText from '@/assets/brand/logo-text-light.svg'
+import logoFull from '@/assets/brand/logo-full-light.svg'
 import { Cookie } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseIcon from '@/components/base/BaseIcon.vue'
@@ -15,9 +15,9 @@ const consent = useConsentStore()
 
       <!-- Brand row: logo, pitch and the team login -->
       <div class="footer-brand">
-        <!-- Logo: text version, light for the dark footer (styleguide logo rules) -->
+        <!-- Logo: full version (printer and wordmark), light for the dark footer (styleguide logo rules) -->
         <RouterLink to="/" class="footer-logo">
-          <img :src="logoText" alt="PRINT&BITE – Startseite" />
+          <img :src="logoFull" alt="PRINT&BITE – Startseite" />
         </RouterLink>
 
         <p class="footer-description">
@@ -161,7 +161,8 @@ const consent = useConsentStore()
 
 .footer-logo {
   display: block;
-  width: 180px;
+  /* 200px is the minimum width of the full logo (styleguide) */
+  width: 200px;
 }
 
 .footer-logo img {

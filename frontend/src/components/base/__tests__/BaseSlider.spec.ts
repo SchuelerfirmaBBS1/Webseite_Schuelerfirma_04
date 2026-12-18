@@ -58,28 +58,20 @@ describe('BaseSlider', () => {
     expect(wrapper.get('[aria-live]').text()).toBe('Bild 2 von 3')
   })
 
-  it('greys out the arrow at each end and ignores clicks there, keeping it focusable', async () => {
+  it('wraps around at both ends', async () => {
     const wrapper = mountSlider()
     const prev = wrapper.get('[aria-label="Vorheriges Bild"]')
     const next = wrapper.get('[aria-label="Nächstes Bild"]')
-    expect(prev.attributes('aria-disabled')).toBe('true')
-    expect(next.attributes('aria-disabled')).toBe('false')
 
     await prev.trigger('click')
-    expect(scrollTo).not.toHaveBeenCalled()
-
-    await next.trigger('click')
     await settle(wrapper)
-    await next.trigger('click')
-    await settle(wrapper)
+    expect(scrollLeft).toBe(2 * WIDTH)
     expect(wrapper.get('[aria-live]').text()).toBe('Bild 3 von 3')
-    expect(next.attributes('aria-disabled')).toBe('true')
-    expect(next.attributes('disabled')).toBeUndefined()
 
-    scrollTo.mockClear()
     await next.trigger('click')
-    expect(scrollTo).not.toHaveBeenCalled()
-    expect(prev.attributes('aria-disabled')).toBe('false')
+    await settle(wrapper)
+    expect(scrollLeft).toBe(0)
+    expect(wrapper.get('[aria-live]').text()).toBe('Bild 1 von 3')
   })
 
   it('follows a manual swipe', async () => {
@@ -133,7 +125,6 @@ describe('BaseSlider', () => {
     const wrapper = mount(BaseSlider, { props: { images, label: 'Anhänger', start: 2 } })
     expect(scrollLeft).toBe(2 * WIDTH)
     expect(wrapper.get('[aria-live]').text()).toBe('Bild 3 von 3')
-    expect(wrapper.get('[aria-label="Nächstes Bild"]').attributes('aria-disabled')).toBe('true')
   })
 
   it('puts the arrows beside the image when asked, not with a single image', () => {

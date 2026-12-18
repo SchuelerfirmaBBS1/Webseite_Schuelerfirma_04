@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import logoText from '@/assets/brand/logo-text-light.svg'
 import BaseButton from '@/components/base/BaseButton.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
 </script>
 
 <template>
@@ -14,35 +13,38 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
         <img :src="logoText" alt="PRINT&BITE – Startseite" class="brand-wordmark" />
       </RouterLink>
 
-      <!-- Navigation -->
-      <nav class="navigation" aria-label="Hauptnavigation">
-        <RouterLink to="/" class="nav-link">
-          Startseite
-        </RouterLink>
+      <!-- Navigation and actions. On phones the links move to the bottom bar (AppBottomNav);
+           logo and Kontakt stay up here -->
+      <div class="header-menu">
+        <nav class="navigation" aria-label="Hauptnavigation">
+          <RouterLink to="/" class="nav-link">
+            Startseite
+          </RouterLink>
 
-        <RouterLink to="/produkte" class="nav-link">
-          Produkte
-        </RouterLink>
+          <RouterLink to="/produkte" class="nav-link">
+            Produkte
+          </RouterLink>
 
-        <RouterLink to="/termine" class="nav-link">
-          Termine
-        </RouterLink>
+          <RouterLink to="/termine" class="nav-link">
+            Termine
+          </RouterLink>
 
-        <RouterLink to="/archiv" class="nav-link">
-          Archiv
-        </RouterLink>
+          <RouterLink to="/archiv" class="nav-link">
+            Archiv
+          </RouterLink>
 
-        <RouterLink to="/ueber-uns" class="nav-link">
-          Über uns
-        </RouterLink>
+          <RouterLink to="/ueber-uns" class="nav-link">
+            Über uns
+          </RouterLink>
+        </nav>
 
-        <BaseButton variant="secondary" size="sm" to="/kontakt">
-          Kontakt
-        </BaseButton>
-
-        <!-- Light/dark mode (not functional yet) -->
-        <ThemeToggle />
-      </nav>
+        <div class="header-actions">
+          <BaseButton variant="secondary" size="sm" to="/kontakt">
+            Kontakt
+          </BaseButton>
+          <!-- The light/dark toggle (ThemeToggle.vue) is hidden until dark mode exists -->
+        </div>
+      </div>
 
     </div>
   </header>
@@ -67,34 +69,47 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
 }
 
 /* Same container as BaseSection, so logo and content line up.
-   Mobile first: logo above a centred, wrapping navigation; one row from 64rem */
+   Phones: logo left, Kontakt right, one row (links are in the bottom bar).
+   From 48rem: logo above a centred, wrapping navigation; one row from 64rem */
 .header-inner {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-xs);
+  justify-content: space-between;
+  gap: var(--space-sm);
   max-width: var(--container-width);
   margin: 0 auto;
-  padding: var(--space-sm) var(--container-padding) var(--space-xs);
+  padding: var(--space-xs) var(--container-padding);
 }
 
+/* 160px is the logo's minimum width; the flex basis lets it shrink on very small phones
+   rather than push Kontakt off the screen */
 .brand {
-  flex-shrink: 0;
+  flex: 0 1 160px;
+  min-width: 0;
 }
 
 .brand-wordmark {
   display: block;
-  width: 180px;
+  width: 100%;
   height: auto;
 }
 
-/* Navigation */
-.navigation {
+.header-menu {
   display: flex;
-  flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  gap: 0 var(--space-sm);
+  gap: var(--space-sm);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Navigation: hidden on phones, where AppBottomNav takes over */
+.navigation {
+  display: none;
 }
 
 /* Each link is a full 44px tap area; the underline sits right below the text */
@@ -139,14 +154,38 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
   }
 }
 
-/* Tablet: larger logo, more air between the links */
+/* Tablet: logo above the navigation and actions, both centred and wrapping */
 @media (min-width: 48rem) {
+  .header-inner {
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--container-padding) var(--space-xs);
+  }
+
+  .brand {
+    flex: none;
+  }
+
   .brand-wordmark {
     width: 220px;
   }
 
-  .navigation {
+  .header-menu {
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0 var(--space-md);
+  }
+
+  .navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 var(--space-md);
+  }
+
+  .header-actions {
+    gap: var(--space-sm);
   }
 }
 
@@ -163,6 +202,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
     width: 200px;
   }
 
+  .header-menu,
   .navigation {
     flex-wrap: nowrap;
     gap: var(--space-sm);
