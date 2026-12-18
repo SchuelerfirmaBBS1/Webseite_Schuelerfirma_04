@@ -95,8 +95,10 @@ public class AuthApiFactory : ApiFactory
                 ["Bootstrap:AdminUsername"] = AdminUsername,
                 ["Bootstrap:AdminEmail"] = AdminEmail,
                 ["Bootstrap:AdminPassword"] = AdminPassword,
-                // The login tests log in far more often than the real limit allows; RateLimitingTests check the limit.
+                // The tests log in and send the contact form far more often than the real limits allow;
+                // RateLimitingTests and the contact form tests check the limits.
                 ["RateLimiting:Auth:PermitLimit"] = "10000",
+                ["RateLimiting:Contact:PermitLimit"] = "10000",
             }));
         builder.ConfigureLogging(logging => logging.AddProvider(Logs));
         builder.ConfigureServices(services =>

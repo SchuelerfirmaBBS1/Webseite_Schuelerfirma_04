@@ -28,12 +28,22 @@ public sealed class EmailApiFactory : AuthApiFactory
         builder.ConfigureServices(services => services.AddSingleton<IEmailSender>(Mails));
     }
 
-    /// <summary>Submits a contact request the way the public endpoint of #15 will.</summary>
+    /// <summary>Submits a contact request through the public contact form, as a visitor, and returns its id.</summary>
     public async Task<int> SubmitAsync(string email = "erika@example.test")
     {
-        using var scope = Services.CreateScope();
-        return await scope.ServiceProvider.GetRequiredService<ContactRequestService>()
-            .SubmitAsync(new ContactRequestInput("Erika", "Mustermann", email, "Frage zum Kiosk", "Habt ihr morgen geöffnet?"));
+        var response = await this.CreateHttpsClient().PostAsJsonAsync("/api/public/contact-requests", new
+        {
+            firstName = "Erika",
+            lastName = "Mustermann",
+            email,
+            subject = "Frage zum Kiosk",
+            message = "Habt ihr morgen geöffnet?",
+        });
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+
+        // The answer carries no id: the newest stored request is this one (the tests submit one after the other).
+        var newest = await Services.GetRequiredService<IContactRequestRepository>().ListAsync(null, 0, 1);
+        return Assert.Single(newest.Items).ContactRequestId;
     }
 
     public IContactRequestEmailRepository Emails => Services.GetRequiredService<IContactRequestEmailRepository>();
@@ -180,6 +190,14 @@ public sealed class ContactRequestEmailApiTests : IDisposable
 
         var state = await factory.WaitForStatusAsync(id, ContactRequestEmailStatus.Failed);
         Assert.Equal("TimeoutException: Mailserver nicht erreichbar", state.LastError);
+        // The dispatcher logs right after saving the state, so the entry may follow a moment later.
+        var until = DateTime.UtcNow.AddSeconds(5);
+        while (!factory.Logs.Entries.Any(e => e.Level == LogLevel.Error && e.Message.Contains($"contact request {id} failed"))
+               && DateTime.UtcNow < until)
+        {
+            await Task.Delay(20);
+        }
+
         Assert.Contains(factory.Logs.Entries, e => e.Level == LogLevel.Error && e.Message.Contains($"contact request {id} failed"));
     }
 
