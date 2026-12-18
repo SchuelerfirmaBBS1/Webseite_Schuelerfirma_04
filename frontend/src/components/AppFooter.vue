@@ -1,3 +1,11 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n({ useScope: 'global' })
+
+const showMap = ref(false)
+</script>
 
 <template>
   <footer class="site-footer">
@@ -11,19 +19,17 @@
           <RouterLink to="/" class="footer-logo">
             <img
               src="/images/white_logo.png"
-              alt="PRINT&BITE – ein Schülerunternehmen der BBS I Lüneburg"
+              :alt="`PRINT&BITE – ${t('footer.subtitle')}`"
             />
           </RouterLink>
 
           <div class="footer-brand-text">
             <p class="footer-subtitle">
-              SCHÜLERUNTERNEHMEN · BBS I LÜNEBURG
+              {{ t('footer.subtitle') }}
             </p>
 
             <p class="footer-description">
-              Kreative Ideen. Nachhaltige Produkte. Echter Genuss.
-              Wir verbinden moderne Technik, kreatives Handwerk
-              und gemeinsames Engagement.
+              {{ t('footer.description') }}
             </p>
           </div>
         </div>
@@ -31,9 +37,9 @@
         <!-- Location -->
         <div class="footer-location">
           <div class="location-info">
-            <h3>HIER FINDEST DU UNS</h3>
+            <h3>{{ t('footer.locationTitle') }}</h3>
 
-            <p class="footer-school-name">BBS I Lüneburg</p>
+            <p class="footer-school-name">{{ t('footer.school') }}</p>
             <p>Spillbrunnenweg 1</p>
             <p>21337 Lüneburg</p>
 
@@ -43,26 +49,54 @@
               rel="noopener noreferrer"
               class="route-link"
             >
-              Route planen <span aria-hidden="true">↗</span>
+              {{ t('footer.route') }} <span aria-hidden="true">↗</span>
             </a>
           </div>
 
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=BBS+I+L%C3%BCneburg%2C+Spillbrunnenweg+1%2C+21337+L%C3%BCneburg"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="footer-map"
-            aria-label="BBS I Lüneburg auf Google Maps öffnen"
-          >
-            <iframe
-              src="https://maps.google.com/maps?q=BBS%20I%20L%C3%BCneburg%2C%20Spillbrunnenweg%201%2C%2021337%20L%C3%BCneburg&t=&z=15&ie=UTF8&iwloc=&output=embed"
-              title="Standort der BBS I Lüneburg auf Google Maps"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              tabindex="-1"
-            ></iframe>
-            <span class="map-overlay">In Google Maps öffnen ↗</span>
-          </a>
+          <!-- Map: erst nach Zustimmung laden -->
+          <div class="footer-map">
+
+            <div v-if="!showMap" class="map-consent">
+              <span class="map-icon" aria-hidden="true">⌖</span>
+
+              <p class="map-consent-title">
+                {{ t('footer.mapTitle') }}
+              </p>
+
+              <p class="map-consent-text">
+                {{ t('footer.mapDescription') }}
+              </p>
+
+              <button
+                type="button"
+                class="map-consent-button"
+                @click="showMap = true"
+              >
+                {{ t('footer.showMap') }}
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+
+            <template v-else>
+              <iframe
+                src="https://maps.google.com/maps?q=BBS%20I%20L%C3%BCneburg%2C%20Spillbrunnenweg%201%2C%2021337%20L%C3%BCneburg&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                :title="`${t('footer.school')} – Google Maps`"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                tabindex="-1"
+              ></iframe>
+
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=BBS+I+L%C3%BCneburg%2C+Spillbrunnenweg+1%2C+21337+L%C3%BCneburg"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="map-overlay"
+              >
+                {{ t('footer.openMap') }} ↗
+              </a>
+            </template>
+
+          </div>
         </div>
 
       </div>
@@ -71,23 +105,23 @@
       <div class="footer-links">
 
         <div class="footer-link-group">
-          <h3>ENTDECKEN</h3>
+          <h3>{{ t('footer.explore') }}</h3>
 
-          <nav class="footer-nav" aria-label="Footer-Navigation">
-            <RouterLink to="/">Startseite</RouterLink>
-            <a href="/#produkte">Produkte</a>
-            <RouterLink to="/termine">Termine</RouterLink>
-            <RouterLink to="/archiv">Archiv</RouterLink>
-            <a href="/#kontakt">Kontakt</a>
+          <nav class="footer-nav" :aria-label="t('footer.explore')">
+            <RouterLink to="/">{{ t('footer.home') }}</RouterLink>
+            <a href="/produkte">{{ t('footer.products') }}</a>
+            <RouterLink to="/termine">{{ t('footer.dates') }}</RouterLink>
+            <RouterLink to="/archiv">{{ t('footer.archive') }}</RouterLink>
+            <a href="/#kontakt">{{ t('footer.contact') }}</a>
           </nav>
         </div>
 
         <div class="footer-link-group">
-          <h3>RECHTLICHES</h3>
+          <h3>{{ t('footer.legal') }}</h3>
 
-          <nav class="footer-nav" aria-label="Rechtliche Informationen">
-            <RouterLink to="/impressum">Impressum</RouterLink>
-            <RouterLink to="/datenschutz">Datenschutz</RouterLink>
+          <nav class="footer-nav" :aria-label="t('footer.legal')">
+            <RouterLink to="/impressum">{{ t('footer.imprint') }}</RouterLink>
+            <RouterLink to="/datenschutz">{{ t('footer.privacy') }}</RouterLink>
           </nav>
         </div>
 
@@ -96,7 +130,7 @@
       <!-- Copyright -->
       <div class="footer-bottom">
         <p>© 2026 PRINT&BITE · HA26B</p>
-        <p>Ein Schülerunternehmen der BBS I Lüneburg</p>
+        <p>{{ t('footer.copyright') }}</p>
       </div>
 
     </div>
@@ -134,7 +168,7 @@
 .footer-logo {
   display: block;
   flex-shrink: 0;
-  width: 1px;
+  width: 150px;
 }
 
 .footer-logo img {
@@ -220,9 +254,11 @@
 /* Map */
 .footer-map {
   position: relative;
-  display: block;
+  display: flex;
   height: 165px;
   overflow: hidden;
+  align-items: center;
+  justify-content: center;
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 12px;
   background: #394b64;
@@ -234,7 +270,67 @@
   height: 100%;
   border: 0;
   filter: grayscale(25%);
-  pointer-events: none;
+}
+
+/* Map consent */
+.map-consent {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+}
+
+.map-icon {
+  margin-bottom: 0.2rem;
+  color: #d9a477;
+  font-size: 1.5rem;
+}
+
+.map-consent-title {
+  margin: 0 0 0.35rem;
+  color: #ffffff;
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.map-consent-text {
+  max-width: 260px;
+  margin: 0 0 0.7rem;
+  color: #c5cbd2;
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.map-consent-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #d9a477;
+  border-radius: 5px;
+  background: #d9a477;
+  color: #1e222c;
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.map-consent-button:hover {
+  background: transparent;
+  color: #ffffff;
+}
+
+.map-consent-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .map-overlay {
@@ -248,12 +344,13 @@
   font-family: "Trebuchet MS", sans-serif;
   font-size: 0.75rem;
   text-align: center;
+  text-decoration: none;
   opacity: 0;
   transition: opacity 0.2s ease;
 }
 
 .footer-map:hover .map-overlay,
-.footer-map:focus-visible .map-overlay {
+.footer-map:focus-within .map-overlay {
   opacity: 1;
 }
 

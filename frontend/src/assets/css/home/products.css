@@ -237,6 +237,10 @@
   font-weight: 800;
   letter-spacing: -0.08em;
 }
+.products-teaser-card {
+  text-decoration: none;
+  color: inherit;
+}
 
 /* Responsive */
 @media (max-width: 850px) {

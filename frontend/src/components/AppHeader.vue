@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-const { t, locale } = useI18n()
+const { t, locale } = useI18n({ useScope: 'global' })
 
 function toggleLanguage() {
   const newLanguage = locale.value === 'de' ? 'en' : 'de'
@@ -39,7 +39,7 @@ function toggleLanguage() {
           {{ t('navigation.home') }}
         </RouterLink>
 
-        <a href="/#produkte" class="nav-link">
+        <a href="/produkte" class="nav-link">
           {{ t('navigation.products') }}
         </a>
 

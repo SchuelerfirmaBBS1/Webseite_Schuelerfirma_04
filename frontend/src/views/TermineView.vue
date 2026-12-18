@@ -1,16 +1,16 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { events } from '../data/events'
 
-/* Convert a date in DD.MM.YYYY format into a Date object */
+const { t, locale } = useI18n({ useScope: 'global' })
+
 function datumUmwandeln(datum: string): Date {
   const [tag, monat, jahr] = datum.split('.').map(Number)
 
   if (
-    tag === undefined ||
-    monat === undefined ||
-    jahr === undefined ||
+    !tag || !monat || !jahr ||
     !Number.isFinite(tag) ||
     !Number.isFinite(monat) ||
     !Number.isFinite(jahr)
@@ -21,26 +21,23 @@ function datumUmwandeln(datum: string): Date {
   return new Date(jahr, monat - 1, tag)
 }
 
-/* Create today's date without a time */
 function heutigesDatumErstellen(): Date {
   const heute = new Date()
 
   return new Date(
     heute.getFullYear(),
     heute.getMonth(),
-    heute.getDate()
+    heute.getDate(),
   )
 }
 
-/* Filter past events and sort the remaining events chronologically */
 const kommendeTermine = computed(() => {
   const heute = heutigesDatumErstellen()
 
   return events
     .filter((event) => {
-      const veranstaltungsDatum = datumUmwandeln(event.startDate)
-
-      return veranstaltungsDatum >= heute
+      const datum = datumUmwandeln(event.startDate)
+      return !Number.isNaN(datum.getTime()) && datum >= heute
     })
     .sort((a, b) => {
       return (
@@ -49,82 +46,110 @@ const kommendeTermine = computed(() => {
       )
     })
 })
+
+function datumFormatieren(datum: string) {
+  const localeCode = locale.value === 'en' ? 'en-GB' : 'de-DE'
+
+  return datumUmwandeln(datum).toLocaleDateString(localeCode, {
+    month: 'long',
+  })
+}
+
+function datumJahr(datum: string) {
+  return datumUmwandeln(datum).getFullYear()
+}
 </script>
 
 <template>
-  <main class="termine-seite">
-    <div class="termine-container">
-      <header class="seitenkopf">
-        <div class="kopf-text">
-          <span class="bereich-label">
-            <span class="label-linie"></span>
-            BBS I · SCHÜLERFIRMA
-          </span>
+  <main id="top" class="termine-seite">
 
-          <h1>Unsere <span>Termine.</span></h1>
-        </div>
+    <!-- Heller Kopfbereich -->
+    <header class="termine-intro">
+      <div class="intro-container">
+        <span class="intro-label">
+          <span class="intro-line"></span>
+          {{ t('datesPage.introLabel') }}
+        </span>
 
-        <p class="beschreibung">
-          Ob Märkte, Aktionen oder besondere Veranstaltungen –
-          hier erfahrt ihr, wann und wo ihr PRINT&amp;BITE treffen könnt.
+        <h1>
+          <span>{{ t('datesPage.titleFirst') }}</span>
+          <span>{{ t('datesPage.titleSecond') }}</span>
+        </h1>
+
+        <p class="intro-description">
+          {{ t('datesPage.introDescription') }}
         </p>
-      </header>
+      </div>
+    </header>
 
-      <section class="termine-bereich" aria-labelledby="termine-titel">
+    <!-- Dunkler Terminbereich -->
+    <section class="termine-bereich" aria-labelledby="termine-titel">
+      <div class="bereich-container">
+
         <div class="bereich-kopf">
-          <div>
-            <span class="bereich-label">AUF EINEN BLICK</span>
-            <h2 id="termine-titel">Wo ihr uns findet</h2>
+          <div class="bereich-titel">
+            <div class="bereich-nummer">01</div>
+
+            <div>
+              <span class="bereich-kicker">
+                {{ t('datesPage.sectionKicker') }}
+              </span>
+              <h2 id="termine-titel">
+                {{ t('datesPage.sectionTitle') }}
+              </h2>
+            </div>
           </div>
 
           <span class="termine-anzahl" aria-live="polite">
             {{ kommendeTermine.length }}
-            {{ kommendeTermine.length === 1 ? 'Termin' : 'Termine' }}
+            {{ kommendeTermine.length === 1
+              ? t('datesPage.appointment')
+              : t('datesPage.appointments') }}
           </span>
         </div>
 
+        <!-- Vorhandene Termine -->
         <div v-if="kommendeTermine.length > 0" class="termine-liste">
           <article
             v-for="(event, index) in kommendeTermine"
             :key="event.startDate + event.name"
-            class="termin-eintrag"
+            class="termin-karte"
           >
             <div class="termin-kartenkopf">
               <span class="termin-index">
-                TERMIN {{ String(index + 1).padStart(2, '0') }}
+                {{ t('datesPage.eventLabel') }}
+                {{ String(index + 1).padStart(2, '0') }}
               </span>
 
-              <span class="termin-markierung" aria-hidden="true">✳</span>
+              <span class="termin-symbol" aria-hidden="true">✳</span>
             </div>
 
             <div class="termin-inhalt">
+
+              <!-- Datum -->
               <div class="termin-datum">
                 <span class="datum-tag">
                   {{ event.startDate.split('.')[0] }}
                 </span>
 
                 <span class="datum-monat">
-                  {{
-                    datumUmwandeln(event.startDate)
-                      .toLocaleDateString('de-DE', { month: 'short' })
-                      .replace('.', '')
-                      .toUpperCase()
-                  }}
+                  {{ datumFormatieren(event.startDate) }}
                 </span>
 
                 <span class="datum-jahr">
-                  {{ datumUmwandeln(event.startDate).getFullYear() }}
+                  {{ datumJahr(event.startDate) }}
                 </span>
               </div>
 
+              <!-- Informationen -->
               <div class="termin-details">
                 <h3>{{ event.name }}</h3>
 
                 <div class="termin-meta">
                   <span v-if="event.startTime" class="meta-element">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9"></circle>
-                      <path d="M12 7v5l3 2"></path>
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
                     </svg>
 
                     <span>
@@ -138,15 +163,18 @@ const kommendeTermine = computed(() => {
 
                   <span class="meta-element">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
-                      <circle cx="12" cy="10" r="2.5"></circle>
+                      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                      <circle cx="12" cy="10" r="2.5" />
                     </svg>
 
                     <span>{{ event.location }}</span>
                   </span>
                 </div>
 
-                <p v-if="event.description" class="termin-beschreibung">
+                <p
+                  v-if="event.description"
+                  class="termin-beschreibung"
+                >
                   {{ event.description }}
                 </p>
               </div>
@@ -154,118 +182,178 @@ const kommendeTermine = computed(() => {
 
             <div class="termin-kartenfuss">
               <span>PRINT&amp;BITE · BBS I</span>
-              <span aria-hidden="true">↗</span>
+              <span class="kartenpfeil" aria-hidden="true">↗</span>
             </div>
           </article>
         </div>
 
+        <!-- Keine Termine -->
         <div v-else class="keine-termine">
           <div class="leer-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-              <path d="M16 3v4M8 3v4M3 10h18"></path>
-              <path d="m9 15 2 2 4-4"></path>
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M16 3v4M8 3v4M3 10h18" />
+              <path d="m9 15 2 2 4-4" />
             </svg>
           </div>
 
-          <h3>Im Moment ist es ruhig.</h3>
+          <span class="leer-kicker">
+            {{ t('datesPage.noEventsLabel') }}
+          </span>
+
+          <h3>{{ t('datesPage.noEventsTitle') }}</h3>
+
           <p>
-            Aktuell sind keine Termine geplant. Schaut bald wieder vorbei!
+            {{ t('datesPage.noEventsDescription') }}
           </p>
         </div>
-      </section>
 
-      <aside class="archiv-hinweis">
+      </div>
+    </section>
+
+    <!-- Archiv-Hinweis -->
+    <section class="archiv-bereich">
+      <div class="archiv-hinweis">
         <div class="archiv-copy">
-          <span class="archiv-label">UNSERE ERINNERUNGEN</span>
+          <span class="archiv-label">
+            {{ t('datesPage.archiveLabel') }}
+          </span>
 
-          <h2>Blick zurück. Neues entdecken.</h2>
+          <h2>
+            {{ t('datesPage.archiveTitle') }}<br />
+            {{ t('datesPage.archiveTitleSecond') }}
+          </h2>
 
           <p>
-            Stöbere durch vergangene Veranstaltungen und entdecke,
-            was PRINT&BITE bereits erlebt hat.
+            {{ t('datesPage.archiveDescription') }}
           </p>
         </div>
-        <RouterLink to="/archiv" class="archiv-decoration">
-          Archiv entdecken
+
+        <RouterLink to="/archiv" class="archiv-link">
+          {{ t('datesPage.archiveLink') }}
           <span aria-hidden="true">↗</span>
         </RouterLink>
-      </aside>
+
+        <span class="archiv-deko" aria-hidden="true">✳</span>
+      </div>
+    </section>
+
+    <!-- Zurück nach oben -->
+    <div class="back-to-top">
+      <a href="#top">
+        {{ t('datesPage.backToTop') }}
+        <span>↑</span>
+      </a>
     </div>
+
   </main>
 </template>
 
+
 <style scoped>
+/* Farbvariablen und Grundeinstellungen */
+
 .termine-seite {
-  min-height: 100vh;
-  padding: 3rem 7% 5rem;
-  background: #f5f4ef;
-  color: #1e222c;
+  --pb-dark: #1e222c;
+  --pb-blue: #4d648a;
+  --pb-olive: #777659;
+  --pb-gray: #8b949b;
+  --pb-accent: #d9a477;
+  --pb-paper: #f5f4ef;
+  --pb-white: #f8f7f3;
+
+  width: 100%;
+  overflow-x: clip;
+  background: var(--pb-paper);
+  color: var(--pb-dark);
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
 }
 
-.termine-container {
+.termine-seite *,
+.termine-seite *::before,
+.termine-seite *::after {
+  box-sizing: border-box;
+}
+
+.termine-seite button,
+.termine-seite a {
+  font: inherit;
+}
+
+.termine-seite a:focus-visible {
+  outline: 3px solid var(--pb-accent);
+  outline-offset: 5px;
+}
+
+/* Heller Kopfbereich – wie auf der Archivseite */
+
+.termine-intro {
+  padding: 3.5rem 7% 3rem;
+  background: var(--pb-paper);
+}
+
+.intro-container {
   width: 100%;
   max-width: 1250px;
   margin: 0 auto;
 }
 
-/* Page introduction */
-
-.seitenkopf {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 3rem;
-  margin-bottom: 3rem;
-}
-
-.kopf-text {
-  max-width: 650px;
-}
-
-.bereich-label {
+.intro-label {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #777659;
+  color: var(--pb-olive);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.13em;
 }
 
-.label-linie {
+.intro-line {
   width: 25px;
   height: 2px;
-  background: #b98559;
+  background: var(--pb-accent);
 }
 
-.seitenkopf h1 {
-  margin: 1rem 0 0;
-  color: #1e222c;
-  font-size: clamp(3.2rem, 5vw, 5rem);
+.intro-container h1 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em;
+  margin: 1.2rem 0 1rem;
+  font-size: clamp(3rem, 5vw, 4.7rem);
   font-weight: 800;
   letter-spacing: -0.075em;
   line-height: 0.98;
 }
 
-.seitenkopf h1 span {
-  display: inline;
-  color: #4d648a;
+.intro-container h1 span:first-child {
+  color: var(--pb-dark);
 }
 
-.beschreibung {
-  max-width: 490px;
-  margin: 0 0 0.3rem;
-  color: #68717c;
-  font-size: 0.9rem;
-  line-height: 1.8;
+.intro-container h1 span:last-child {
+  color: var(--pb-blue);
 }
 
-/* Section heading */
+.intro-description {
+  max-width: 520px;
+  margin: 1.5rem 0 0;
+  color: #656b73;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* Dunkler Terminbereich */
 
 .termine-bereich {
-  padding-top: 1.5rem;
-  border-top: 1px solid #e3e1d9;
+  padding: 3rem 7% 4rem;
+  background: var(--pb-dark);
+  color: white;
+}
+
+.bereich-container {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
 }
 
 .bereich-kopf {
@@ -273,30 +361,59 @@ const kommendeTermine = computed(() => {
   align-items: flex-end;
   justify-content: space-between;
   gap: 2rem;
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid rgb(255 255 255 / 18%);
+}
+
+.bereich-titel {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.bereich-nummer {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pb-accent);
+  color: var(--pb-dark);
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.bereich-kicker {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--pb-accent);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.13em;
 }
 
 .bereich-kopf h2 {
-  margin: 0.7rem 0 0;
-  color: #1e222c;
-  font-size: clamp(2rem, 3.5vw, 3rem);
+  margin: 0;
+  color: white;
+  font-size: clamp(2rem, 4vw, 3.2rem);
   font-weight: 800;
   letter-spacing: -0.065em;
-  line-height: 1.05;
+  line-height: 1;
 }
 
 .termine-anzahl {
   flex-shrink: 0;
-  padding: 9px 15px;
-  border: 1px solid #e3e1d9;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 25%);
   border-radius: 30px;
-  background: #fff;
-  color: #4d648a;
+  color: var(--pb-accent);
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
-/* Event list */
+/* Terminkarten als Liste */
 
 .termine-liste {
   display: flex;
@@ -304,84 +421,90 @@ const kommendeTermine = computed(() => {
   gap: 1.2rem;
 }
 
-.termin-eintrag {
+.termin-karte {
   min-width: 0;
-  padding: 1.2rem 1.5rem 1.3rem;
-  border: 1px solid #e0dfd7;
-  border-radius: 20px 20px 20px 5px;
-  background: #fff;
+  padding: 1.3rem 1.4rem 1.1rem;
+  border: 1px solid rgb(30 34 44 / 8%);
+  border-radius: 25px 8px 25px 8px;
+  background: var(--pb-white);
+  color: var(--pb-dark);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.termin-eintrag:nth-child(even) {
-  border-radius: 20px 5px 20px 20px;
+.termin-karte:nth-child(even) {
+  border-radius: 8px 25px 8px 25px;
 }
 
-.termin-eintrag:hover {
+.termin-karte:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 25px rgb(30 34 44 / 9%);
+  box-shadow: 0 14px 30px rgb(0 0 0 / 22%);
 }
-
-/* Card header */
 
 .termin-kartenkopf {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 0.8rem;
-  border-bottom: 1px solid #e9e8e2;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #e6e4dd;
 }
 
 .termin-index {
-  color: #8b949b;
+  color: var(--pb-gray);
   font-size: 0.65rem;
-  font-weight: 700;
+  font-weight: 900;
   letter-spacing: 0.12em;
 }
 
-.termin-markierung {
-  color: #d9a477;
-  font-size: 1.25rem;
+.termin-symbol {
+  color: var(--pb-accent);
+  font-size: 1.4rem;
 }
 
-/* Event content */
+/* Datum und Inhalt */
 
 .termin-inhalt {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 2rem;
-  align-items: center;
-  padding: 1.3rem 0;
+  grid-template-columns: 105px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.3rem;
+  padding: 1.5rem 0;
 }
 
 .termin-datum {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.65rem;
-  justify-self: start;
-  padding: 0.65rem 0.85rem;
-  border-radius: 12px 12px 12px 3px;
+  justify-content: center;
+  min-height: 105px;
+  padding: 0.8rem 0.5rem;
+  border-radius: 15px 15px 15px 4px;
   background: #e8e5dc;
-  color: #4d648a;
+  color: var(--pb-dark);
   transform: rotate(-2deg);
 }
 
 .datum-tag {
   font-size: 2.8rem;
-  font-weight: 800;
-  letter-spacing: -0.08em;
+  font-weight: 900;
+  letter-spacing: -0.09em;
   line-height: 1;
 }
 
 .datum-monat {
-  color: #777659;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  margin-top: 0.25rem;
+  color: var(--pb-olive);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .datum-jahr {
-  display: none;
+  margin-top: 0.2rem;
+  color: #737782;
+  font-size: 0.65rem;
+  font-weight: 700;
 }
 
 .termin-details {
@@ -390,27 +513,25 @@ const kommendeTermine = computed(() => {
 
 .termin-details h3 {
   margin: 0 0 0.8rem;
-  color: #1e222c;
-  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
-  font-weight: 800;
+  color: var(--pb-dark);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-weight: 900;
   letter-spacing: -0.045em;
   line-height: 1.2;
   overflow-wrap: anywhere;
   transition: color 0.2s ease;
 }
 
-.termin-eintrag:hover .termin-details h3 {
-  color: #4d648a;
+.termin-karte:hover .termin-details h3 {
+  color: var(--pb-blue);
 }
-
-/* Event details */
 
 .termin-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem 1.8rem;
+  flex-direction: column;
+  gap: 0.65rem;
   color: #68717c;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   line-height: 1.5;
 }
 
@@ -427,88 +548,99 @@ const kommendeTermine = computed(() => {
   flex-shrink: 0;
   margin-top: 1px;
   fill: none;
-  stroke: #777659;
+  stroke: var(--pb-olive);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .termin-beschreibung {
-  max-width: 700px;
-  margin: 0.8rem 0 0;
+  margin: 0.9rem 0 0;
   color: #68717c;
-  font-size: 0.9rem;
-  line-height: 1.75;
+  font-size: 0.86rem;
+  line-height: 1.7;
 }
 
-/* Card footer */
+/* Kartenabschluss */
 
 .termin-kartenfuss {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 1rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid #e9e8e2;
-  color: #8b949b;
+  padding-top: 0.9rem;
+  border-top: 1px solid #e6e4dd;
+  color: var(--pb-gray);
   font-size: 0.62rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.1em;
 }
 
-.termin-kartenfuss span:last-child {
-  color: #4d648a;
-  font-size: 1rem;
+.kartenpfeil {
+  color: var(--pb-blue);
+  font-size: 1.2rem;
 }
 
-/* No events */
+/* Leerer Zustand */
 
 .keine-termine {
-  padding: 3rem 2rem;
-  border: 1px solid #e0dfd7;
-  border-radius: 20px;
-  background: #fff;
+  padding: 3.5rem 2rem;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 25px 8px 25px 8px;
+  background: #292e3a;
   text-align: center;
 }
 
 .leer-icon {
   display: grid;
-  width: 54px;
-  height: 54px;
+  width: 60px;
+  height: 60px;
   place-items: center;
-  margin: 0 auto 1rem;
-  border-radius: 45% 55% 50% 50%;
-  background: #e8eaf0;
-  color: #4d648a;
+  margin: 0 auto 1.2rem;
+  border-radius: 18px 5px 18px 5px;
+  background: var(--pb-accent);
+  color: var(--pb-dark);
 }
 
 .leer-icon svg {
-  width: 25px;
-  height: 25px;
+  width: 27px;
+  height: 27px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
+.leer-kicker {
+  color: var(--pb-accent);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+}
+
 .keine-termine h3 {
-  margin: 1.2rem 0 0.5rem;
-  color: #1e222c;
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  margin: 0.7rem 0;
+  color: white;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
 }
 
 .keine-termine p {
-  max-width: 420px;
+  max-width: 440px;
   margin: 0 auto;
-  color: #68717c;
+  color: #c1c4cb;
   font-size: 0.9rem;
   line-height: 1.7;
 }
 
-/* Archive callout */
+/* Archiv-Hinweis */
+
+.archiv-bereich {
+  padding: 3rem 7%;
+  background: #f5f4ef;
+}
 
 .archiv-hinweis {
   position: relative;
@@ -516,183 +648,247 @@ const kommendeTermine = computed(() => {
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  max-width: 1350px;
-  margin: 5rem auto 0;
-  padding: 2.5rem 3rem;
-  overflow: hidden;
-  border: none;
-  border-radius: 35px 12px 35px 12px;
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 2.2rem 2.5rem;
+  border-radius: 25px 8px 25px 8px;
   background: #e8e5dc;
-  color: #1e222c;
-  box-shadow: 8px 8px 0 #4d648a;
+  box-shadow: 7px 7px 0 var(--pb-accent);
 }
 
 .archiv-copy {
   position: relative;
   z-index: 1;
-  max-width: 750px;
+  max-width: 650px;
 }
 
 .archiv-label {
-  display: block;
-  margin-bottom: 0.8rem;
-  color: #777659;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  color: var(--pb-olive);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .archiv-copy h2 {
-  margin: 0;
-  font-size: clamp(1.6rem, 2.5vw, 2rem);
+  margin: 0 0 0.7rem;
+  color: var(--pb-dark);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
   font-weight: 800;
-  letter-spacing: -0.065em;
-  line-height: 1.1;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
 }
 
 .archiv-copy p {
-  max-width: 620px;
-  margin: 0.8rem 0 0;
-  color: #626b78;
-  font-size: 0.88rem;
+  max-width: 600px;
+  margin: 0;
+  color: #555e69;
+  font-size: 1rem;
   line-height: 1.8;
 }
 
 .archiv-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid #777659;
-  color: #1e222c;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: gap 0.2s ease;
-}
-
-.archiv-link:hover {
-  gap: 2.2rem;
-}
-
-.archiv-decoration {
   position: relative;
   z-index: 1;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 0.8rem;
-  min-height: 48px;
-  padding: 0.65rem 1.1rem;
-  border: 2px solid #1e222c;
-  border-radius: 8px 18px 8px 18px;
-  background: #d9a477;
-  color: #1e222c;
+  gap: 1rem;
+  padding: 1rem 1.4rem;
+  border: none;
+  border-radius: 5px 15px 5px 15px;
+  background: var(--pb-dark);
+  color: #fff;
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.archiv-decoration:hover {
+.archiv-link:hover {
+  background: var(--pb-blue);
   transform: translateY(-3px);
-  box-shadow: 4px 4px 0 #4d648a;
 }
 
-.archiv-decoration span {
-  font-size: 1.3rem;
+.archiv-link span {
+  font-size: 1.2rem;
   transition: transform 0.2s ease;
 }
 
-.archiv-decoration:hover span {
+.archiv-link:hover span {
   transform: translate(3px, -3px);
 }
 
-.archiv-decoration:focus-visible {
-  outline: 3px solid #4d648a;
-  outline-offset: 4px;
+.archiv-deko {
+  display: none;
+}
+/* Zur�ck nach oben */
+
+.back-to-top {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1.8rem 7%;
+  background: var(--pb-paper);
 }
 
-/* Responsive layout */
+.back-to-top a {
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--pb-accent);
+  color: var(--pb-blue);
+  font-weight: 800;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
 
-@media (max-width: 850px) {
-  .seitenkopf {
+.back-to-top a:hover {
+  color: var(--pb-olive);
+}
+
+.back-to-top a span {
+  display: inline-block;
+  margin-left: 0.3rem;
+  transition: transform 180ms ease;
+}
+
+.back-to-top a:hover span {
+  transform: translateY(-3px);
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .archiv-hinweis {
     align-items: flex-start;
     flex-direction: column;
-    gap: 1.5rem;
-    margin-bottom: 2.5rem;
-  }
-
-  .beschreibung {
-    max-width: 550px;
   }
 }
 
+/* Smartphone */
+
 @media (max-width: 700px) {
-  .termine-seite {
-    padding: 2.5rem 1.25rem 3.5rem;
+  .termine-intro {
+    padding: 2.5rem 7% 2rem;
   }
 
-  .seitenkopf h1 {
+  .intro-container h1 {
     font-size: clamp(2.8rem, 11vw, 4rem);
+  }
+
+  .intro-description {
+    font-size: 0.95rem;
+  }
+
+  .termine-bereich {
+    padding: 2.8rem 7% 3.5rem;
   }
 
   .bereich-kopf {
     align-items: flex-start;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
   }
 
-  .termin-eintrag {
-    padding: 1rem 1rem 1.1rem;
+  .bereich-titel {
+    gap: 0.8rem;
+  }
+
+  .bereich-nummer {
+    width: 40px;
+    height: 40px;
+    font-size: 0.8rem;
+  }
+
+  .bereich-kopf h2 {
+    font-size: 2.3rem;
+  }
+
+  .termin-karte {
+    padding: 1.1rem 1rem;
   }
 
   .termin-inhalt {
-    grid-template-columns: 1fr;
-    gap: 1.2rem;
-    align-items: start;
-    padding: 1.2rem 0;
+    grid-template-columns: 85px minmax(0, 1fr);
+    gap: 1rem;
   }
 
   .termin-datum {
-    margin-left: 0.1rem;
+    min-height: 90px;
   }
 
   .datum-tag {
     font-size: 2.4rem;
   }
 
-  .termin-meta {
-    flex-direction: column;
-    gap: 0.6rem;
+  .termin-details h3 {
+    font-size: 1.2rem;
   }
 
-  .archiv-hinweis {
-    align-items: flex-start;
-    flex-direction: column-reverse;
-    gap: 1rem;
-    margin-top: 2.5rem;
-    padding: 1.8rem 1.5rem;
-    box-shadow: 5px 5px 0 #4d648a;
-  }
+.archiv-bereich {
+  padding: 2.5rem 7%;
+}
 
-  .archiv-decoration {
-    width: 75px;
-    height: 75px;
-  }
+.archiv-hinweis {
+  gap: 1.5rem;
+  padding: 1.7rem;
+}
 
-  .archiv-decoration span {
-    font-size: 2.5rem;
+.archiv-copy p {
+  font-size: 0.95rem;
+}
+
+  .back-to-top {
+    padding: 1.8rem 7%;
   }
 }
 
+@media (max-width: 380px) {
+  .termin-inhalt {
+    grid-template-columns: 1fr;
+  }
+
+  .termin-datum {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    width: fit-content;
+    min-height: auto;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .datum-tag {
+    font-size: 2rem;
+  }
+
+  .datum-monat {
+    margin-top: 0;
+  }
+
+  .datum-jahr {
+    margin-top: 0;
+  }
+}
+
+/* Barrierefreiheit */
+
 @media (prefers-reduced-motion: reduce) {
-  .termin-eintrag,
-  .termin-details h3,
-  .archiv-link {
-    transition: none;
+  .termine-seite *,
+  .termine-seite *::before,
+  .termine-seite *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .archiv-link:focus-visible,
+  .back-to-top a:focus-visible {
+    outline: 3px solid Highlight;
   }
 }
 </style>
