@@ -14,7 +14,10 @@ public sealed record Repositories(
     IImageRepository Images,
     IProductImageRepository ProductImages,
     IEventRepository Events,
-    IEventImageRepository EventImages);
+    IEventImageRepository EventImages,
+    IContactRequestRepository ContactRequests,
+    IContactRequestEmailRepository ContactRequestEmails,
+    IApplicationSettingsRepository Settings);
 
 /// <summary>
 /// Base class of all repository contract tests. Every storage implementation (in-memory now, EF Core / MySQL
@@ -136,6 +139,24 @@ public abstract class RepositoryContractTests
         added.IsPrimary = isPrimary;
         Assert.True(await repos.EventImages.UpdateAsync(added));
         return added;
+    }
+
+    /// <summary>Stores a new contact request (with its pending mail, due at <paramref name="dueAt"/> or <see cref="Now"/>).</summary>
+    protected static async Task<ContactRequest> AddContactRequestAsync(
+        Repositories repos, string email = "besucher@example.test", DateTime? dueAt = null)
+    {
+        var request = new ContactRequest
+        {
+            FirstName = "Erika",
+            LastName = "Mustermann",
+            Email = email,
+            Subject = "Frage zum Kiosk",
+            Message = "Hallo,\nhabt ihr morgen geöffnet?",
+            CreatedAt = Now,
+            Status = ContactRequestStatus.New,
+        };
+        await repos.ContactRequests.AddAsync(request, dueAt ?? Now);
+        return request;
     }
 
     protected static Image NewImage(int number, long length) => new()

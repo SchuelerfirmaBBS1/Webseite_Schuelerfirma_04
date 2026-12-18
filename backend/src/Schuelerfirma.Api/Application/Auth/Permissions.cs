@@ -48,6 +48,12 @@ public static class Permissions
     /// <summary>Delete contact requests.</summary>
     public const string ContactRequestsDelete = "contact-requests.delete";
 
+    /// <summary>See the delivery state of the contact request mails and send them again.</summary>
+    public const string EmailsManage = "emails.manage";
+
+    /// <summary>Erase everything stored about a visitor's e-mail address (right to erasure).</summary>
+    public const string PersonalDataErase = "personal-data.erase";
+
     /// <summary>Change application settings such as the contact e-mail address.</summary>
     public const string SettingsManage = "settings.manage";
 
@@ -63,6 +69,7 @@ public static class Permissions
             ImagesUpload, ImagesUpdate, ImagesDelete,
             ProductsRead, ProductsManage, ProductsTogglePriceVisibility,
             ContactRequestsRead, ContactRequestsUpdate, ContactRequestsDelete,
+            EmailsManage, PersonalDataErase,
             SettingsManage, UsersManage,
         }.Order(StringComparer.Ordinal),
     ];
