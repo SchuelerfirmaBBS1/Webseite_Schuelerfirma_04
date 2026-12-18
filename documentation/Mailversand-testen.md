@@ -2,7 +2,7 @@
 
 Diese Anleitung testet den Versand der Benachrichtigungsmails zu Kontaktanfragen (#16) gegen einen echten, aber lokalen Mailserver. [Mailpit](https://mailpit.axllent.org/) nimmt jede Mail an, stellt sie aber nie zu, sondern zeigt sie im Browser unter http://localhost:8025 an.
 
-Du kopierst nur Befehle ins Terminal und klickst dich dann durch die Swagger UI und durch Mailpit. Kontaktanfragen entstehen per SQL-Befehl, solange es den öffentlichen Endpunkt aus #15 noch nicht gibt. Der Befehl legt dieselben zwei Zeilen an, die der Endpunkt später anlegt: die Anfrage und ihre wartende Mail.
+Du kopierst nur Befehle ins Terminal und klickst dich dann durch die Swagger UI und durch Mailpit. Kontaktanfragen schickst du wie ein Besucher über den öffentlichen Endpunkt des Kontaktformulars ab (#15): mit dem Hilfsbefehl `neue_anfrage` oder in der Swagger UI über `POST /api/public/contact-requests`.
 
 **Zwei Varianten** (in Schritt 2 und 3 auswählen):
 
@@ -28,11 +28,18 @@ dotnet ef database update --project backend/src/Schuelerfirma.Api
 
 ```bash
 sfsql() { podman exec -i webseite_schuelerfirma_04-mysql-1 mysql --default-character-set=utf8mb4 --table -u schuelerfirma_app -pdevelopment-password schuelerfirma -e "$1"; }
-neue_anfrage() { sfsql "INSERT INTO ContactRequests (FirstName, LastName, Email, Subject, Message, CreatedAt, Status) VALUES ('Erika', 'Mustermann', 'erika@example.test', '${1:-Frage zum Kiosk}', 'Habt ihr morgen geöffnet?\nViele Grüße aus Lüneburg', UTC_TIMESTAMP(6), 'New'); INSERT INTO ContactRequestEmails (ContactRequestId, Status, AttemptCount, NextAttemptAt) VALUES (LAST_INSERT_ID(), 'Pending', 0, UTC_TIMESTAMP(6)); SELECT LAST_INSERT_ID() AS neue_id;"; }
+neue_anfrage() {
+  local jar=$(mktemp) api=https://localhost:7205
+  curl -sk -c "$jar" -o /dev/null "$api/api/auth/csrf"
+  curl -sk -b "$jar" -o /dev/null -w "HTTP %{http_code}\n" -X POST "$api/api/public/contact-requests" \
+    -H "Content-Type: application/json" -H "X-XSRF-TOKEN: $(awk '$6 == "XSRF-TOKEN" { print $7 }' "$jar")" \
+    --data "{\"firstName\": \"Erika\", \"lastName\": \"Mustermann\", \"email\": \"erika@example.test\", \"subject\": \"${1:-Frage zum Kiosk}\", \"message\": \"Habt ihr morgen geöffnet?\\nViele Grüße aus Lüneburg\", \"website\": \"\"}"
+  rm -f "$jar"
+}
 mailstatus() { sfsql "SELECT ContactRequestId AS id, Status, AttemptCount AS versuche, NextAttemptAt AS naechster_versuch_utc, LastError FROM ContactRequestEmails ORDER BY ContactRequestId;"; }
 ```
 
-- `neue_anfrage` legt eine Kontaktanfrage samt wartender Mail an, `neue_anfrage "Eigener Betreff"` mit eigenem Betreff.
+- `neue_anfrage` schickt eine Kontaktanfrage ab wie ein Besucher (erst CSRF-Token holen, dann absenden) und zeigt `HTTP 202`; `neue_anfrage "Eigener Betreff"` mit eigenem Betreff. Die API muss dafür laufen (Schritt 4). `-k`, weil curl das Entwicklungszertifikat der API nicht kennt.
 - `mailstatus` zeigt den Versandstatus aller Mails, wie `GET /api/admin/contact-request-emails` in der Swagger UI.
 - Die Warnung `Using a password on the command line interface can be insecure` ist hier egal: Es ist das Entwicklungspasswort aus `compose.yaml`.
 - Heißt dein MySQL-Container anders, zeigt `podman ps` den Namen; dann `webseite_schuelerfirma_04-mysql-1` in `sfsql` ersetzen.
@@ -83,6 +90,8 @@ dotnet user-secrets set "Smtp:From" "webseite@schuelerfirma.test"
 dotnet user-secrets set "Email:Outbox:PollInterval" "00:00:05"
 dotnet user-secrets set "Email:Outbox:RetryDelay" "00:00:10"
 dotnet user-secrets set "Email:Outbox:MaxAttempts" "3"
+# Mehr als die 10 Anfragen in 10 Minuten, die das Kontaktformular sonst pro IP annimmt
+dotnet user-secrets set "RateLimiting:Contact:PermitLimit" "100"
 ```
 
 Dann **eine** der beiden Varianten:
@@ -108,7 +117,7 @@ Die API liest diese Werte nur beim Start. Nach jeder Änderung die API neu start
 dotnet run          # weiterhin in backend/src/Schuelerfirma.Api
 ```
 
-Das Terminal zeigt ab jetzt das Log der API. Für die SQL-Befehle ein **zweites Terminal** öffnen, dort in den Repo-Root wechseln und die Hilfsbefehle aus Schritt 1 erneut einfügen.
+Das Terminal zeigt ab jetzt das Log der API. Für die Hilfsbefehle ein **zweites Terminal** öffnen, dort in den Repo-Root wechseln und die Hilfsbefehle aus Schritt 1 erneut einfügen.
 
 In der Swagger UI unter https://localhost:7205/swagger, jeweils über **Try it out** → **Execute**:
 
@@ -154,7 +163,7 @@ Variante B: Dass die Mail überhaupt angekommen ist, beweist schon Verschlüssel
 neue_anfrage "Zweite Anfrage"
 ```
 
-**Erwartung:** Nach höchstens 5 Sekunden ist die Mail in Mailpit, `mailstatus` zeigt `Sent`. Über das Formular wäre es sofort, weil der Endpunkt den Versand direkt anstößt; der SQL-Befehl kann das nicht.
+**Erwartung:** Die Mail ist praktisch sofort in Mailpit, `mailstatus` zeigt `Sent`: Der Endpunkt weckt den Versand direkt, ohne auf das nächste Nachsehen zu warten.
 
 ### T5: Ungültige Kontaktadresse wird abgelehnt
 
@@ -248,13 +257,37 @@ Swagger: `POST /api/admin/personal-data/erase` mit `{ "email": "erika@example.te
 
 **Erwartung:** `200` mit der Zahl der gelöschten Anfragen; `mailstatus` zeigt keine Zeilen dieser Anfragen mehr. Die Mails in Mailpit bleiben: Was einmal verschickt ist, liegt im Postfach und muss dort gelöscht werden.
 
+### T12: Das Kontaktformular prüft die Eingaben
+
+Swagger: `POST /api/public/contact-requests` nacheinander mit
+
+1. `{ "firstName": "", "lastName": "Muster\nmann", "email": "erika@", "subject": "Frage", "message": "Hallo" }`
+2. `{ "firstName": "Bot", "lastName": "Bot", "email": "bot@example.test", "subject": "Spam", "message": "Spam", "website": "https://spam.example" }`
+
+**Erwartung:** Beim ersten `400` mit deutschen Meldungen an `FirstName`, `LastName` und `Email`. Beim zweiten `202` wie bei einem Menschen, aber `mailstatus` zeigt keine neue Zeile und in Mailpit kommt nichts an (Honeypot). Im API-Log steht `Discarded a contact request with filled honeypot field`, ohne Inhalte.
+
+### T13: Anfragen im Verwaltungsbereich
+
+```bash
+neue_anfrage "Für die Verwaltung"
+```
+
+Swagger:
+
+1. `GET /api/admin/contact-requests` → `200` mit `items` (neueste zuerst, ohne Nachricht), `page`, `pageSize`, `totalCount`.
+2. `GET /api/admin/contact-requests/{id}` mit der ID der neuesten Anfrage → mit `message`.
+3. `PUT /api/admin/contact-requests/{id}/status` mit `{ "status": "InProgress" }` → `204`; danach zeigt `GET /api/admin/contact-requests?status=InProgress` genau diese Anfrage. Mit `{ "status": "Archiviert" }` kommt `400`.
+4. `DELETE /api/admin/contact-requests/{id}` → `204`; die Anfrage ist weg, und `mailstatus` zeigt ihre Zeile nicht mehr. Ein zweites `DELETE` gibt `404`.
+
+Im API-Log steht zu jedem Schritt `User … contact request …` mit der ID, ohne Namen oder Text.
+
 ## 6. Aufräumen
 
 ```bash
 podman rm -f mailpit
 cd backend/src/Schuelerfirma.Api
 for key in Smtp:Host Smtp:Port Smtp:Security Smtp:From Smtp:Username Smtp:Password \
-           Email:Outbox:PollInterval Email:Outbox:RetryDelay Email:Outbox:MaxAttempts; do
+           Email:Outbox:PollInterval Email:Outbox:RetryDelay Email:Outbox:MaxAttempts RateLimiting:Contact:PermitLimit; do
   dotnet user-secrets remove "$key"
 done
 cd -
@@ -275,4 +308,6 @@ Ohne `Smtp:Host` schreibt die API in Development die Mails wieder nur ins Log.
 | Swagger antwortet `401` | Nach einem Neustart der API neu anmelden (Schritt 4). |
 | Variante B: `SslHandshakeException`, obwohl das Zertifikat eingetragen ist | `sudo update-ca-trust` vergessen oder API nicht neu gestartet. |
 | Variante A: Mails scheitern, obwohl Mailpit läuft | Mailpit läuft noch in Variante B (verlangt STARTTLS und Anmeldung); Mailpit mit dem Befehl aus Variante A neu starten. |
-| Umlaute kaputt in Mailpit (`Ã¶`) | Die Anfrage wurde ohne `--default-character-set=utf8mb4` angelegt; die Hilfsbefehle aus Schritt 1 verwenden. |
+| `neue_anfrage` zeigt `HTTP 000` | Die API läuft nicht (Schritt 4) oder unter einem anderen Port; dann `api=` in `neue_anfrage` anpassen. |
+| `neue_anfrage` zeigt `HTTP 429` | Zu viele Anfragen: `RateLimiting:Contact:PermitLimit` aus Schritt 3 setzen und die API neu starten. |
+| `neue_anfrage` zeigt `HTTP 400` | Hilfsbefehle aus Schritt 1 erneut einfügen; ein eigener Betreff darf keine Anführungszeichen enthalten. |

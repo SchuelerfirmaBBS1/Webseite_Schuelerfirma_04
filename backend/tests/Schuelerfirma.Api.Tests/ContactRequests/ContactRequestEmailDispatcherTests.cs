@@ -42,6 +42,7 @@ public sealed class ContactRequestEmailDispatcherTests : IDisposable
             services.GetRequiredService<ILogger<ContactRequestEmailDispatcher>>());
         contactRequests = new ContactRequestService(
             services.GetRequiredService<IContactRequestRepository>(),
+            new MailAddressRules(),
             signal,
             time,
             services.GetRequiredService<ILogger<ContactRequestService>>());
@@ -54,8 +55,9 @@ public sealed class ContactRequestEmailDispatcherTests : IDisposable
     private Task SetContactEmailAsync(string? address) =>
         services.GetRequiredService<IApplicationSettingsRepository>().SaveAsync(new ApplicationSettings { ContactEmail = address });
 
-    private Task<int> SubmitAsync(string email = VisitorEmail) =>
-        contactRequests.SubmitAsync(new ContactRequestInput("Erika", "Mustermann", email, "Frage zum Kiosk", "Habt ihr morgen geöffnet?"));
+    private async Task<int> SubmitAsync(string email = VisitorEmail) =>
+        (await contactRequests.SubmitAsync(
+            new ContactRequestInput("Erika", "Mustermann", email, "Frage zum Kiosk", "Habt ihr morgen geöffnet?"))).ContactRequestId!.Value;
 
     [Fact]
     public async Task ANewRequest_SendsExactlyOneMail_ToTheContactAddress_WithTheVisitorOnlyAsReplyTo()
@@ -227,10 +229,10 @@ public sealed class ContactRequestEmailDispatcherTests : IDisposable
         var localDispatcher = new ContactRequestEmailDispatcher(
             provider.GetRequiredService<IServiceScopeFactory>(), mailServer, signal, time, Options.Create(options),
             provider.GetRequiredService<ILogger<ContactRequestEmailDispatcher>>());
-        var id = await new ContactRequestService(
-                provider.GetRequiredService<IContactRequestRepository>(), signal, time,
+        var id = (await new ContactRequestService(
+                provider.GetRequiredService<IContactRequestRepository>(), new MailAddressRules(), signal, time,
                 provider.GetRequiredService<ILogger<ContactRequestService>>())
-            .SubmitAsync(new ContactRequestInput("Erika", "Mustermann", VisitorEmail, "Frage", "Text"));
+            .SubmitAsync(new ContactRequestInput("Erika", "Mustermann", VisitorEmail, "Frage", "Text"))).ContactRequestId!.Value;
 
         await localDispatcher.DeliverDueAsync(shutdown.Token); // the application stops right after the mail went out
         await localDispatcher.DeliverDueAsync();               // after the restart
