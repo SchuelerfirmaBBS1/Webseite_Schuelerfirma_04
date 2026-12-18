@@ -23,9 +23,6 @@
   gap: 0;
 }
 
-.hero-visual {
-  padding-bottom: var(--space-sm);
-}
 
 /* =========================================
    LEFT SIDE
@@ -98,16 +95,39 @@
    RIGHT SIDE - IMAGE & ORGANIC SHAPES
 ========================================= */
 
+.hero-visual {
+  position: relative;
+  min-width: 0;
+  min-height: 30rem;
+  padding-bottom: var(--space-sm);
+}
+
+.hero-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Big white shape behind the image (BaseShape solid) */
 .hero-shape-main {
   position: absolute;
   z-index: 0;
   width: 95%;
   height: 100%;
-  right: -5%;
-  bottom: 0;
-  /* Shape and colour come from BaseShape solid */
-  transform: rotate(-15deg) translateX(120%);
+  right: 10%;
+  bottom: -5%;
+  transform: rotate(15deg);
+}
 
+/* Small terracotta accent at the image's top left (BaseShape solid terracotta) */
+.hero-shape-orange {
+  position: absolute;
+  z-index: 1;
+  width: 11.25rem;
+  height: 10.25rem;
+  left: -10%;
+  top: -10%;
+  transform: rotate(-200deg);
 }
 
 .hero-image {
@@ -115,16 +135,14 @@
   z-index: 2;
   right: 0;
   bottom: 0;
+  display: block;
 
-  width: 125%;
+  width: 100%;
   height: 100%;
-  max-width: none;
+  max-width: 100%;
 
   object-fit: contain;
-  object-position: right bottom;
-
-  transform: translateX(120%);
-  display: block;
+  object-position: center bottom;
 }
 
 /* =========================================
@@ -137,7 +155,8 @@
   }
 
   .hero-content {
-    grid-template-columns: 0.9fr 1.1fr;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
     gap: var(--space-sm);
     min-height: 0;
   }
@@ -146,21 +165,13 @@
     padding: 0 0 var(--space-xl);
   }
 
-  .hero-heading {
-  }
-
   .hero-visual {
-    min-height: 0;
+    min-height: 22.5rem;
   }
 
-  .hero-shape-small {
-    width: 170px;
-    height: 160px;
-  }
-
-  .hero-shape-accent {
-    width: 110px;
-    height: 110px;
+  .hero-shape-main {
+    width: 100%;
+    height: 95%;
   }
 }
 
@@ -205,16 +216,6 @@
 
   .hero-visual {
     display: none;
-  }
-}
-
-/* =========================================
-   SMALL MOBILE
-========================================= */
-
-@media (max-width: 480px) {
-
-  .hero-heading {
   }
 }
 

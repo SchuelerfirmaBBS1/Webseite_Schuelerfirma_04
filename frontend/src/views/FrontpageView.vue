@@ -63,34 +63,36 @@ function openQuiz() {
 
     <!-- LEFT SIDE -->
     <div class="hero-copy">
-    <div class="hero-heading-row">
-      <!-- The page title (was a div, so the front page had no h1) -->
-      <h1 class="hero-heading">
-        <span class="headline-one">GUTE</span>
-        <span class="headline-two">IDEEN.</span>
-        <span class="headline-three">SELBST</span>
-        <span class="headline-four">GEMACHT.</span>
-      </h1>
-    </div>
+      <div class="hero-heading-row">
+        <!-- The page title (was a div, so the front page had no h1) -->
+        <h1 class="hero-heading">
+          <span class="headline-one">GUTE</span>
+          <span class="headline-two">IDEEN.</span>
+          <span class="headline-three">SELBST</span>
+          <span class="headline-four">GEMACHT.</span>
+        </h1>
+      </div>
       <div class="hero-actions">
         <!-- Styleguide: one primary per area, the second action secondary; primary never has an arrow -->
-        <BaseButton variant="primary" href="#produkte">Unsere Produkte entdecken</BaseButton>
+        <BaseButton variant="primary" to="/produkte">Unsere Produkte entdecken</BaseButton>
         <BaseButton variant="secondary" href="#ueber-uns">Unser Team kennenlernen</BaseButton>
       </div>
+    </div>
 
-      <div class="hero-visual">
-        <div class="hero-shapes">
-          <BaseShape variant="solid" color="white" class="hero-shape hero-shape-main" />
+    <!-- RIGHT SIDE: own grid column (Micky's redesign; it used to sit inside the copy, pushed off screen) -->
+    <div class="hero-visual">
+      <div class="hero-shapes" aria-hidden="true">
+        <BaseShape variant="solid" color="white" class="hero-shape hero-shape-main" />
+        <BaseShape variant="solid" color="terracotta" class="hero-shape hero-shape-orange" />
       </div>
 
       <img
         src="/images/hero_image.png"
         alt="Produkte von PRINT&BITE"
         class="hero-image"
-     />
+      />
     </div>
 
-    </div>
   </div>
 </section>
 
@@ -106,12 +108,6 @@ function openQuiz() {
           <span>Handgemacht & durchdacht.</span>
         </h2>
       </div>
-
-      <p>
-        Von nachhaltigen 3D-Druck-Produkten bis zu handgefertigten
-        Holzarbeiten - bei uns treffen verschiedene Ideen und
-        Fähigkeiten aufeinander.
-      </p>
     </div>
 
     <div class="products-teaser-grid">
@@ -133,7 +129,8 @@ function openQuiz() {
 
         <div class="teaser-info">
           <div>
-            <h3>Aus Ideen wird etwas Greifbares.</h3>
+            <!-- The whole card links to the product page via this stretched title link -->
+            <h3><RouterLink to="/produkte" class="teaser-link">Aus Ideen wird etwas Greifbares.</RouterLink></h3>
             <p>
               Wir verwandeln recycelten Kunststoff in neue,
               praktische und kreative 3D-Druck-Produkte.
@@ -160,7 +157,7 @@ function openQuiz() {
 
         <div class="teaser-info">
           <div>
-            <h3>Mit Liebe zum Detail gefertigt.</h3>
+            <h3><RouterLink to="/produkte" class="teaser-link">Mit Liebe zum Detail gefertigt.</RouterLink></h3>
             <p>
               Gemeinsam mit der BBS II bieten wir handgefertigte
               Holzprodukte an, bei denen Kreativität und

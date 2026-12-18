@@ -5,9 +5,11 @@ import { computed, ref } from 'vue'
 import { mainPhoto, photoAlt, photosOf } from '@/utils/eventPhotos'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
+import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseLightbox from '@/components/base/BaseLightbox.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
 import BasePolaroid from '@/components/base/BasePolaroid.vue'
+import BaseSection from '@/components/base/BaseSection.vue'
 import EventInfo from '@/components/events/EventInfo.vue'
 import EventMeta from '@/components/events/EventMeta.vue'
 
@@ -39,84 +41,75 @@ function openLabel(event: PublicEvent): string {
 </script>
 
 <template>
-  <main class="termine-seite">
-    <div class="termine-container">
-      <header class="seitenkopf">
-        <div class="kopf-text">
-          <span class="bereich-label">
-            <span class="label-linie"></span>
-            BBS I · SCHÜLERFIRMA
-          </span>
-
-          <h1>Unsere <span>Termine.</span></h1>
-        </div>
-
-        <p class="beschreibung">
-          Ob Märkte, Aktionen oder besondere Veranstaltungen –
-          hier erfahrt ihr, wann und wo ihr PRINT&amp;BITE treffen könnt.
+  <!-- Layout from Micky's redesign: light page head, dark band with the events, the archive note
+       on cream below (never dark last: it would merge with the footer). Built on BaseSection, so all
+       edges match the header and the other pages -->
+  <main id="top" class="termine-seite">
+    <BaseSection as="header" tone="cream">
+      <BaseHeading :level="1" eyebrow="Unsere Veranstaltungen" title="Unsere" highlight="Termine.">
+        <p>
+          Ob Märkte, Aktionen oder besondere Veranstaltungen – hier erfahrt ihr,
+          wann und wo ihr PRINT&amp;BITE treffen könnt.
         </p>
-      </header>
+      </BaseHeading>
+    </BaseSection>
 
-      <section class="termine-bereich" aria-labelledby="termine-titel">
-        <div class="bereich-kopf">
-          <div>
-            <h2 id="termine-titel">Wo ihr uns findet</h2>
-          </div>
-        </div>
+    <BaseSection tone="dark" class="termine-bereich" aria-label="Kommende Termine">
+      <div class="bereich-kopf">
+        <span class="bereich-nummer" aria-hidden="true">01</span>
+        <BaseHeading inverse eyebrow="Auf einen Blick" title="Wo ihr uns findet" />
+      </div>
 
-        <p v-if="loading" class="termine-status" role="status">Termine werden geladen …</p>
+      <p v-if="loading" class="termine-status" role="status">Termine werden geladen …</p>
 
-        <div v-else-if="failed" class="termine-status">
-          <BaseNotice tone="error">Die Termine konnten gerade nicht geladen werden.</BaseNotice>
-          <BaseButton variant="secondary" size="sm" @click="load">Erneut versuchen</BaseButton>
-        </div>
+      <div v-else-if="failed" class="termine-status">
+        <BaseNotice tone="error">Die Termine konnten gerade nicht geladen werden.</BaseNotice>
+        <BaseButton variant="secondary" size="sm" @click="load">Erneut versuchen</BaseButton>
+      </div>
 
-        <!-- Polaroids like on the front page: a click shows the photos (if any) and the full text -->
-        <div v-else-if="kommendeTermine.length > 0" class="termine-liste">
-          <BasePolaroid
-            v-for="(event, i) in kommendeTermine"
-            :key="event.id"
-            :title="event.name"
-            :date="event.startDate"
-            :description="event.description ?? undefined"
-            :src="mainPhoto(event)?.url"
-            :alt="mainPhoto(event) ? photoAlt(mainPhoto(event)!, event, 0) : ''"
-            :photo-count="event.images.length"
-            :tilt="i % 2 === 0 ? 'left' : 'right'"
-            :open-label="openLabel(event)"
-            @open="terminZeigen(event)"
-          >
-            <EventMeta :event="event" />
-          </BasePolaroid>
-        </div>
+      <!-- Polaroids like on the front page: a click shows the photos (if any) and the full text -->
+      <div v-else-if="kommendeTermine.length > 0" class="termine-liste">
+        <BasePolaroid
+          v-for="(event, i) in kommendeTermine"
+          :key="event.id"
+          :title="event.name"
+          :date="event.startDate"
+          :description="event.description ?? undefined"
+          :src="mainPhoto(event)?.url"
+          :alt="mainPhoto(event) ? photoAlt(mainPhoto(event)!, event, 0) : ''"
+          :photo-count="event.images.length"
+          :tilt="i % 2 === 0 ? 'left' : 'right'"
+          :open-label="openLabel(event)"
+          @open="terminZeigen(event)"
+        >
+          <EventMeta :event="event" />
+        </BasePolaroid>
+      </div>
 
-        <div v-else class="keine-termine">
-          <!-- The salt crumbs, as on the front page when no events are planned -->
-          <BaseDecor kind="salt" class="leer-krumen" />
+      <div v-else class="keine-termine">
+        <!-- The salt crumbs, as on the front page when no events are planned -->
+        <BaseDecor kind="salt" class="leer-krumen" />
 
-          <h3>Im Moment ist es ruhig.</h3>
-          <p>
-            Aktuell sind keine Termine geplant. Schaut bald wieder vorbei!
-          </p>
-        </div>
-      </section>
+        <h3>Im Moment ist es ruhig.</h3>
+        <p>
+          Aktuell sind keine Veranstaltungen geplant. Schaut bald wieder vorbei – neue Termine folgen!
+        </p>
+      </div>
+    </BaseSection>
 
+    <BaseSection tone="cream">
       <aside class="archiv-hinweis">
-        <div class="archiv-copy">
-          <span class="archiv-label">UNSERE ERINNERUNGEN</span>
-
-          <h2>Blick zurück. Neues entdecken.</h2>
-
+        <BaseHeading eyebrow="Unsere Erinnerungen" title="Blick zurück." highlight="Neues entdecken.">
           <p>
-            Stöbere durch vergangene Veranstaltungen und entdecke,
-            was PRINT&BITE bereits erlebt hat.
+            Was haben wir bereits erlebt? Stöbert durch vergangene Veranstaltungen
+            und entdeckt die Geschichte von PRINT&amp;BITE.
           </p>
-        </div>
-        <RouterLink to="/archiv" class="archiv-decoration">
-          Archiv entdecken
-        </RouterLink>
+        </BaseHeading>
+        <BaseButton variant="primary" to="/archiv" class="archiv-button">Archiv entdecken</BaseButton>
       </aside>
-    </div>
+
+      <BaseButton variant="text" href="#top" class="nach-oben">Zurück zum Anfang</BaseButton>
+    </BaseSection>
 
     <BaseLightbox v-model:open="lightboxOpen" :images="lightboxFotos" :title="lightboxTermin?.name ?? ''">
       <template v-if="lightboxTermin" #info>
@@ -127,6 +120,29 @@ function openLabel(event: PublicEvent): string {
 </template>
 
 <style scoped>
+/* Head of the dark band: round number badge beside the heading, a faint line below */
+.bereich-kopf {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-white) 15%, transparent);
+}
+
+.bereich-nummer {
+  display: grid;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
 /* Loading and error state in place of the list */
 .termine-status {
   display: flex;
@@ -134,91 +150,6 @@ function openLabel(event: PublicEvent): string {
   align-items: flex-start;
   gap: var(--space-sm);
 }
-
-.termine-seite {
-  min-height: 100vh;
-  padding: 3rem 7% 5rem;
-  background: var(--color-cream);
-  color: var(--color-ink);
-}
-
-.termine-container {
-  width: 100%;
-  max-width: 1250px;
-  margin: 0 auto;
-}
-
-/* Page introduction */
-
-/* Stacked like the other pages: eyebrow, title, intro text below (not beside) the title */
-.seitenkopf {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin-bottom: 3rem;
-}
-
-.kopf-text {
-  max-width: 650px;
-}
-
-.bereich-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
-.label-linie {
-  width: 25px;
-  height: 2px;
-  background: var(--color-terracotta);
-}
-
-.seitenkopf h1 {
-  margin: 1rem 0 0;
-  color: var(--color-ink);
-  font-size: var(--text-2xl);
-}
-
-.seitenkopf h1 span {
-  display: inline;
-  color: var(--color-blue);
-}
-
-.beschreibung {
-  max-width: 36rem;
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-md);
-  line-height: var(--leading-body);
-}
-
-/* Section heading */
-
-.termine-bereich {
-  padding-top: 1.5rem;
-}
-
-.bereich-kopf {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
-  margin-bottom: 2rem;
-}
-
-.bereich-kopf h2 {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-xl);
-}
-
-
-/* Event list */
 
 /* BasePolaroid cards, big: one per row on phones, two side by side from 48rem (user 2026-12-17);
    gap and padding leave room for the tilt and the sheet behind */
@@ -235,21 +166,13 @@ function openLabel(event: PublicEvent): string {
   }
 }
 
-/* Event content */
-
-/* With a photo: date | text | photo (on phones the photo goes on top, see below) */
-
-/* Body font like the front page date badges: Georgia's old-style figures sit too low here */
-
-/* Event details */
-
-/* No events */
-
+/* No events: a white note on the dark band */
 .keine-termine {
-  padding: 3rem 2rem;
+  padding: var(--space-xl) var(--space-lg);
   border: var(--border);
   border-radius: var(--radius-organic);
   background: var(--color-white);
+  color: var(--color-ink);
   text-align: center;
 }
 
@@ -262,146 +185,43 @@ function openLabel(event: PublicEvent): string {
 }
 
 .keine-termine h3 {
-  margin: 1.2rem 0 0.5rem;
-  color: var(--color-ink);
+  margin: 0 0 var(--space-xs);
   font-size: var(--text-lg);
 }
 
 .keine-termine p {
-  max-width: 420px;
+  max-width: 28rem;
   margin: 0 auto;
-  color: var(--color-ink);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
 }
 
-/* Archive callout */
-
+/* Archive note: white card with the offset shadow; text and button side by side from 48rem */
 .archiv-hinweis {
-  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  max-width: 1350px;
-  margin: 5rem auto 0;
-  padding: 2.5rem 3rem;
-  overflow: hidden;
-  border: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--border);
   border-radius: var(--radius-organic);
   background: var(--color-white);
-  color: var(--color-ink);
   box-shadow: var(--shadow-offset) var(--shadow-color);
 }
 
-.archiv-copy {
-  position: relative;
-  z-index: 1;
-  max-width: 750px;
-}
-
-.archiv-label {
-  display: block;
-  margin-bottom: 0.8rem;
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
-.archiv-copy h2 {
-  margin: 0;
-  font-size: var(--text-xl);
-}
-
-.archiv-copy p {
-  max-width: 620px;
-  margin: 0.8rem 0 0;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-}
-
-.archiv-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--color-grey);
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  text-decoration: none;
-  transition: gap 0.2s ease;
-}
-
-.archiv-link:hover {
-  gap: 2.2rem;
-}
-
-.archiv-decoration {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 0.8rem;
-  min-height: 48px;
-  padding: 0.65rem 1.1rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 8px 18px 8px 18px;
-  background: var(--color-terracotta);
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.archiv-decoration:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-offset-pressed) var(--shadow-color);
-}
-
-.archiv-decoration:focus-visible {
-  outline: 3px solid var(--color-blue);
-  outline-offset: 4px;
-}
-
-/* Responsive layout */
-
-@media (max-width: 700px) {
-  .termine-seite {
-    padding: 2.5rem 1.25rem 3.5rem;
-  }
-
-  .bereich-kopf {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
+@media (min-width: 48rem) {
   .archiv-hinweis {
-    align-items: flex-start;
-    flex-direction: column-reverse;
-    gap: 1rem;
-    margin-top: 2.5rem;
-    padding: 1.8rem 1.5rem;
-    box-shadow: var(--shadow-offset) var(--shadow-color);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .archiv-decoration {
-    width: 75px;
-    height: 75px;
+  .archiv-button {
+    flex-shrink: 0;
   }
-
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .archiv-link {
-    transition: none;
-  }
+.nach-oben {
+  margin-top: var(--space-lg);
 }
 </style>

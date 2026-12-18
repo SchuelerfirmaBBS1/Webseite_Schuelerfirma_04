@@ -6,10 +6,12 @@ import { useEventList } from '@/composables/useEventList'
 import { parseLocalDate } from '@/utils/eventDates'
 import { mainPhoto, photoAlt, photosOf } from '@/utils/eventPhotos'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseIcon from '@/components/base/BaseIcon.vue'
 import BaseLightbox from '@/components/base/BaseLightbox.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
 import BasePolaroid from '@/components/base/BasePolaroid.vue'
+import BaseSection from '@/components/base/BaseSection.vue'
 import EventInfo from '@/components/events/EventInfo.vue'
 import EventMeta from '@/components/events/EventMeta.vue'
 
@@ -82,117 +84,114 @@ function openLabel(event: PublicEvent): string {
 </script>
 
 <template>
-  <main class="archiv-seite">
-    <div class="archiv-container">
-      <header class="seitenkopf">
-        <div class="archiv-kopftext">
-          <span class="bereich-label">
-            <span class="label-linie"></span>
-            RÜCKBLICKE & VERANSTALTUNGEN
+  <!-- Layout from Micky's redesign, as on Termine: light page head, dark band with filter and
+       polaroids, the note to Termine on cream below. Built on BaseSection, so all edges match -->
+  <main id="top" class="archiv-seite">
+    <BaseSection as="header" tone="cream">
+      <BaseHeading :level="1" eyebrow="Rückblicke &amp; Veranstaltungen" title="Unser" highlight="Archiv.">
+        <p>Einblicke in unsere vergangenen Veranstaltungen und gemeinsamen Momente.</p>
+      </BaseHeading>
+    </BaseSection>
+
+    <BaseSection tone="dark" class="archiv-bereich" aria-label="Bildergalerie">
+      <div class="bereich-kopf">
+        <div class="bereich-titel">
+          <span class="bereich-nummer" aria-hidden="true">01</span>
+          <BaseHeading inverse eyebrow="Unsere Erinnerungen" title="Einblicke &amp; Rückblicke" />
+        </div>
+
+        <span v-if="!loading && !failed" class="ergebnis-anzahl" aria-live="polite">
+          {{ gefilterteTermine.length }}
+          {{ gefilterteTermine.length === 1 ? 'Beitrag gefunden' : 'Beiträge gefunden' }}
+        </span>
+      </div>
+
+      <div class="filter-bereich">
+        <label class="suchfeld">
+          <span class="filter-label">Archiv durchsuchen</span>
+
+          <span class="suchfeld-eingabe">
+            <BaseIcon :icon="Search" size="sm" />
+
+            <input
+              v-model="suche"
+              type="search"
+              placeholder="Suchbegriff eingeben"
+              aria-label="Archiv durchsuchen"
+            />
           </span>
+        </label>
 
-          <h1><span>Unser</span> <span>Archiv.</span></h1>
-        </div>
-      </header>
+        <label class="jahresfilter">
+          <span class="filter-label">Jahr auswählen</span>
 
-      <section class="archiv-bereich" aria-label="Bildergalerie">
-        <div class="bereich-kopf">
-          <span v-if="!loading && !failed" class="ergebnis-anzahl" aria-live="polite">
-            {{ gefilterteTermine.length }}
-            {{ gefilterteTermine.length === 1 ? 'Beitrag gefunden' : 'Beiträge gefunden' }}
-          </span>
-        </div>
+          <select v-model="ausgewaehltesJahr" aria-label="Nach Jahr filtern">
+            <option v-for="jahr in jahre" :key="jahr" :value="jahr">
+              {{ jahr === 'Alle' ? 'Alle Jahre' : jahr }}
+            </option>
+          </select>
+        </label>
+      </div>
 
-        <div class="filter-bereich">
-          <label class="suchfeld">
-            <span class="filter-label">Archiv durchsuchen</span>
+      <p v-if="loading" class="archiv-status" role="status">Archiv wird geladen …</p>
 
-            <span class="suchfeld-eingabe">
-              <BaseIcon :icon="Search" size="sm" />
+      <div v-else-if="failed" class="archiv-status">
+        <BaseNotice tone="error">Das Archiv konnte gerade nicht geladen werden.</BaseNotice>
+        <BaseButton variant="secondary" size="sm" @click="load">Erneut versuchen</BaseButton>
+      </div>
 
-              <input
-                v-model="suche"
-                type="search"
-                placeholder="Suchbegriff eingeben"
-                aria-label="Archiv durchsuchen"
-              />
-            </span>
-          </label>
+      <div v-else-if="vergangeneTermine.length === 0" class="leerzustand">
+        <h3>Noch keine Rückblicke</h3>
+        <p>Sobald unsere ersten Termine vorbei sind, findet ihr sie hier mit ihren Fotos.</p>
+      </div>
 
-          <label class="jahresfilter">
-            <span class="filter-label">Jahr auswählen</span>
+      <div v-else-if="gefilterteTermine.length" class="bilderraster">
+        <BasePolaroid
+          v-for="(event, i) in gefilterteTermine"
+          :key="event.id"
+          :title="event.name"
+          :date="event.startDate"
+          :description="event.description ?? undefined"
+          :src="mainPhoto(event)?.url"
+          :alt="mainPhoto(event) ? photoAlt(mainPhoto(event)!, event, 0) : ''"
+          :photo-count="event.images.length"
+          :tilt="i % 2 === 0 ? 'left' : 'right'"
+          :open-label="openLabel(event)"
+          @open="terminZeigen(event)"
+        >
+          <EventMeta :event="event" />
+        </BasePolaroid>
+      </div>
 
-            <select v-model="ausgewaehltesJahr" aria-label="Nach Jahr filtern">
-              <option v-for="jahr in jahre" :key="jahr" :value="jahr">
-                {{ jahr === 'Alle' ? 'Alle Jahre' : jahr }}
-              </option>
-            </select>
-          </label>
-        </div>
-
-        <p v-if="loading" class="archiv-status" role="status">Archiv wird geladen …</p>
-
-        <div v-else-if="failed" class="archiv-status">
-          <BaseNotice tone="error">Das Archiv konnte gerade nicht geladen werden.</BaseNotice>
-          <BaseButton variant="secondary" size="sm" @click="load">Erneut versuchen</BaseButton>
-        </div>
-
-        <div v-else-if="vergangeneTermine.length === 0" class="leerzustand">
-          <h3>Noch keine Rückblicke</h3>
-          <p>Sobald unsere ersten Termine vorbei sind, findet ihr sie hier mit ihren Fotos.</p>
+      <div v-else class="leerzustand">
+        <div class="leer-icon">
+          <BaseIcon :icon="Images" size="lg" />
         </div>
 
-        <div v-else-if="gefilterteTermine.length" class="bilderraster">
-          <BasePolaroid
-            v-for="(event, i) in gefilterteTermine"
-            :key="event.id"
-            :title="event.name"
-            :date="event.startDate"
-            :description="event.description ?? undefined"
-            :src="mainPhoto(event)?.url"
-            :alt="mainPhoto(event) ? photoAlt(mainPhoto(event)!, event, 0) : ''"
-            :photo-count="event.images.length"
-            :tilt="i % 2 === 0 ? 'left' : 'right'"
-            :open-label="openLabel(event)"
-            @open="terminZeigen(event)"
-          >
-            <EventMeta :event="event" />
-          </BasePolaroid>
-        </div>
+        <h3>Keine Beiträge gefunden</h3>
+        <p>Versuche es mit einem anderen Suchbegriff oder Jahr.</p>
 
-        <div v-else class="leerzustand">
-          <div class="leer-icon">
-            <BaseIcon :icon="Images" size="lg" />
-          </div>
+        <BaseButton
+          variant="secondary"
+          size="sm"
+          class="filter-zuruecksetzen"
+          @click="suche = ''; ausgewaehltesJahr = 'Alle'"
+        >
+          Filter zurücksetzen
+        </BaseButton>
+      </div>
+    </BaseSection>
 
-          <h3>Keine Beiträge gefunden</h3>
-          <p>Versuche es mit einem anderen Suchbegriff oder Jahr.</p>
-
-          <button
-            class="filter-zuruecksetzen"
-            type="button"
-            @click="suche = ''; ausgewaehltesJahr = 'Alle'"
-          >
-            Filter zurücksetzen
-          </button>
-        </div>
-      </section>
-
+    <BaseSection tone="cream">
       <aside class="archiv-hinweis">
-        <div class="hinweis-text">
-          <span class="bereich-label">AUSBLICK</span>
-          <h2>Und was kommt als Nächstes?</h2>
-          <p>
-            Entdecke unsere kommenden Veranstaltungen und erfahre,
-            wo du PRINT&amp;BITE als Nächstes treffen kannst.
-          </p>
-        </div>
-
-        <RouterLink to="/termine" class="hinweis-link">
-          Alle Termine ansehen
-        </RouterLink>
+        <BaseHeading eyebrow="Bleib auf dem Laufenden" title="Was steht als Nächstes an?">
+          <p>Entdecke unsere kommenden Termine und erfahre, wo du uns als Nächstes treffen kannst.</p>
+        </BaseHeading>
+        <BaseButton variant="primary" to="/termine" class="hinweis-button">Zu unseren Terminen</BaseButton>
       </aside>
-    </div>
+
+      <BaseButton variant="text" href="#top" class="nach-oben">Zurück zum Anfang</BaseButton>
+    </BaseSection>
 
     <BaseLightbox v-model:open="lightboxOpen" :images="lightboxFotos" :title="lightboxTermin?.name ?? ''">
       <template v-if="lightboxTermin" #info>
@@ -203,100 +202,67 @@ function openLabel(event: PublicEvent): string {
 </template>
 
 <style scoped>
-.archiv-seite {
-  min-height: 100vh;
-  padding: 3rem 7% 5rem;
-  background: var(--color-cream);
-  color: var(--color-ink);
-}
-
-.archiv-container {
-  width: 100%;
-  max-width: 1250px;
-  margin: 0 auto;
-}
-
-/* Page introduction */
-
-.seitenkopf h1 {
-  margin: 1rem 0 0;
-  color: var(--color-ink);
-  font-size: var(--text-2xl);
-}
-.seitenkopf h1 span:first-child {
-  color: var(--color-ink);
-}
-
-.seitenkopf h1 span:last-child {
-  color: var(--color-blue);
-}
-.archiv-kopftext {
-  max-width: 750px;
-}
-
-.bereich-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
-.label-linie {
-  width: 25px;
-  height: 2px;
-  background: var(--color-terracotta);
-}
-
-.seitenkopf h1 {
-  margin: 1rem 0 0;
-  color: var(--color-ink);
-  font-size: var(--text-2xl);
-}
-
-.seitenkopf h1 span {
-  color: var(--color-blue);
-}
-
-.kopf-beschreibung {
-  max-width: 370px;
-  margin: 0 0 0.3rem;
-  color: var(--color-ink);
-  font-size: var(--text-md);
-  line-height: var(--leading-body);
-}
-
-/* Gallery and result count */
-
-.archiv-bereich {
-  padding-top: 1.5rem;
-}
-
+/* Head of the dark band: round number badge beside the heading, the result count on the right,
+   a faint line below */
 .bereich-kopf {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 1.3rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-white) 15%, transparent);
 }
 
-.ergebnis-anzahl {
-  padding: 8px 13px;
-  border: 1px solid var(--color-grey);
-  border-radius: 30px;
-  color: var(--color-blue);
+.bereich-titel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.bereich-nummer {
+  display: grid;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-ink);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
 }
 
-/* Filters */
+.ergebnis-anzahl {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-highlight);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
 
+/* Filters: stacked on phones, search and year side by side from 48rem */
 .filter-bereich {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
-  gap: 20px;
-  margin-bottom: 2rem;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+@media (min-width: 48rem) {
+  .filter-bereich {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 16rem);
+    gap: var(--space-md);
+  }
+}
+
+.filter-label {
+  color: var(--color-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
 .suchfeld,
@@ -305,12 +271,6 @@ function openLabel(event: PublicEvent): string {
   min-width: 0;
   flex-direction: column;
   gap: 8px;
-}
-
-.filter-label {
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
 }
 
 .suchfeld-eingabe {
@@ -377,7 +337,15 @@ function openLabel(event: PublicEvent): string {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue) 18%, transparent);
 }
 
-/* Gallery cards */
+.leer-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 45% 55% 50% 50%;
+  background: var(--color-cream);
+  color: var(--color-blue);
+}
 
 /* BasePolaroid cards, big: one per row on phones, two side by side from 48rem (user 2026-12-17);
    gap and padding leave room for the tilt and the sheet behind */
@@ -394,124 +362,38 @@ function openLabel(event: PublicEvent): string {
   }
 }
 
-/* Event without photos yet: a calm area with a short note instead of an empty frame */
-
-/* Empty state */
-
+/* Empty state: a white note on the dark band */
 .leerzustand {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 65px 20px;
-  border: 1px dashed var(--color-grey);
+  padding: var(--space-xl) var(--space-lg);
+  border: var(--border);
   border-radius: var(--radius-organic);
   background: var(--color-white);
+  color: var(--color-ink);
   text-align: center;
-}
 
-.leer-icon {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border-radius: 45% 55% 50% 50%;
-  background: var(--color-cream);
-  color: var(--color-blue);
+  /* Light surface inside the dark band: outlined controls switch back to blue */
+  --color-fg: var(--color-ink);
+  --color-line: var(--color-blue);
+  --shadow-color: var(--color-blue);
 }
 
 .leerzustand h3 {
-  margin: 20px 0 8px;
+  margin: var(--space-sm) 0 var(--space-xs);
   font-size: var(--text-lg);
 }
 
 .leerzustand p {
   margin: 0;
-  color: var(--color-ink);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
 }
 
 .filter-zuruecksetzen {
-  min-height: 48px;
-  margin-top: 22px;
-  padding: 10px 18px;
-  border: 1px solid var(--color-blue);
-  border-radius: 8px 18px 8px 18px;
-  background: transparent;
-  color: var(--color-blue);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  cursor: pointer;
+  margin-top: var(--space-md);
 }
-
-.filter-zuruecksetzen:hover {
-  background: var(--color-blue);
-  color: var(--color-white);
-}
-
-.filter-zuruecksetzen:focus-visible,
-.hinweis-link:focus-visible {
-  outline: 3px solid var(--color-blue);
-  outline-offset: 4px;
-}
-
-/* Bottom callout */
-
-.archiv-hinweis {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  margin-top: 3.5rem;
-  padding: 2.2rem 2.4rem;
-  border: var(--border);
-  border-radius: var(--radius-organic);
-  background: var(--color-white);
-}
-
-.hinweis-text {
-  flex: 1;
-}
-
-.hinweis-text h2 {
-  margin: 0.7rem 0 0.5rem;
-  color: var(--color-ink);
-  font-size: var(--text-xl);
-}
-
-.hinweis-text p {
-  max-width: 500px;
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-}
-
-.hinweis-link {
-  display: inline-flex;
-  min-height: 50px;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-shrink: 0;
-  padding: 13px 20px;
-  border: 1px solid var(--color-blue);
-  border-radius: 8px 18px 8px 18px;
-  background: var(--color-blue);
-  color: var(--color-white);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  text-decoration: none;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.hinweis-link:hover {
-  background: var(--color-ink);
-  transform: translateY(-2px);
-}
-
-/* Lightbox */
 
 /* Loading and error state in place of the cards */
 .archiv-status {
@@ -521,72 +403,32 @@ function openLabel(event: PublicEvent): string {
   gap: var(--space-sm);
 }
 
-/* Responsive */
-
-@media (max-width: 850px) {
-  .archiv-seite {
-    padding: 3rem 6% 4rem;
-  }
-
-  .seitenkopf {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1rem;
-    margin-bottom: 2rem;
-  }
-
-  .kopf-beschreibung {
-    max-width: 550px;
-  }
-
-  .archiv-hinweis {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1.3rem;
-  }
+/* Note to Termine: white card with the offset shadow; text and button side by side from 48rem */
+.archiv-hinweis {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--border);
+  border-radius: var(--radius-organic);
+  background: var(--color-white);
+  box-shadow: var(--shadow-offset) var(--shadow-color);
 }
 
-@media (max-width: 600px) {
-  .archiv-seite {
-    padding: 2.5rem 1.25rem 3.5rem;
-  }
-
-  .seitenkopf {
-    margin-bottom: 1.8rem;
-  }
-
-  .kopf-beschreibung {
-    margin: 0;
-  }
-
-  .bereich-kopf {
+@media (min-width: 48rem) {
+  .archiv-hinweis {
+    flex-direction: row;
     align-items: center;
+    justify-content: space-between;
   }
 
-  .filter-bereich {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    margin-bottom: 1.5rem;
-  }
-
-  .archiv-hinweis {
-    margin-top: 2.5rem;
-    padding: 1.5rem 1.2rem;
-  }
-
-  .hinweis-link {
-    width: 100%;
+  .hinweis-button {
+    flex-shrink: 0;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .archiv-seite *,
-  .archiv-seite *::before,
-  .archiv-seite *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
+.nach-oben {
+  margin-top: var(--space-lg);
 }
 </style>
