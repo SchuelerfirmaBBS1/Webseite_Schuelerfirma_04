@@ -291,6 +291,61 @@ public class ProductsApiTests : IDisposable
         Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
     }
 
+    // Lengths count after trimming (#99): spaces at the edges must not push a valid text over the limit.
+    [Theory]
+    [InlineData("name", "Name", 200, "Der Name darf höchstens 200 Zeichen lang sein.")]
+    [InlineData("description", "Description", 4000, "Die Beschreibung darf höchstens 4000 Zeichen lang sein.")]
+    public async Task AProductText_OfMaximumLength_WithSpacesAtTheEdges_IsAccepted_ButOneMoreIs400AtTheField(
+        string property, string field, int maxLength, string message)
+    {
+        var admin = await AdminAsync();
+        var drinks = await CreateCategoryAsync(admin, "Getränke");
+        var text = new string('a', maxLength);
+        object Body(string value) => property == "name"
+            ? new { categoryId = drinks, name = value, description = "Beschreibung", isPriceVisible = true, isActive = true }
+            : new { categoryId = drinks, name = "Apfelsaft", description = value, isPriceVisible = true, isActive = true };
+
+        var created = await admin.PostAsJsonAsync("/api/admin/products", Body($"  {text}  "));
+        var tooLong = await admin.PostAsJsonAsync("/api/admin/products", Body(text + "a"));
+        var id = (await JsonAsync(created)).GetProperty("productId").GetInt32();
+        var updated = await admin.PutAsJsonAsync($"/api/admin/products/{id}", Body($" {text} "));
+        var updateTooLong = await admin.PutAsJsonAsync($"/api/admin/products/{id}", Body(text + "a"));
+
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+        Assert.Equal(text, (await JsonAsync(updated)).GetProperty(property).GetString());
+        foreach (var rejected in new[] { tooLong, updateTooLong })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+            Assert.Equal(message, (await JsonAsync(rejected)).GetProperty("errors").GetProperty(field)[0].GetString());
+        }
+    }
+
+    [Fact]
+    public async Task ACategoryName_OfMaximumLength_WithSpacesAtTheEdges_IsAccepted_ButOneMoreIs400AtTheField()
+    {
+        var admin = await AdminAsync();
+        var name = new string('a', 100);
+
+        var created = await admin.PostAsJsonAsync("/api/admin/categories", new { name = $"  {name}  ", isVisible = true });
+        var tooLong = await admin.PostAsJsonAsync("/api/admin/categories", new { name = name + "b", isVisible = true });
+        var createdJson = await JsonAsync(created);
+        var id = createdJson.GetProperty("categoryId").GetInt32();
+        var updated = await admin.PutAsJsonAsync($"/api/admin/categories/{id}", new { name = $" {name} ", isVisible = true });
+        var updateTooLong = await admin.PutAsJsonAsync($"/api/admin/categories/{id}", new { name = name + "b", isVisible = true });
+
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        Assert.Equal(name, createdJson.GetProperty("name").GetString());
+        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+        foreach (var rejected in new[] { tooLong, updateTooLong })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+            Assert.Equal(
+                "Der Name darf höchstens 100 Zeichen lang sein.",
+                (await JsonAsync(rejected)).GetProperty("errors").GetProperty("Name")[0].GetString());
+        }
+    }
+
     [Fact]
     public async Task UpdateAndDelete_OfAProduct()
     {
