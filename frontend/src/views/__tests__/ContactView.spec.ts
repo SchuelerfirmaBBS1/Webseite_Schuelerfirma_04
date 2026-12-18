@@ -24,12 +24,13 @@ async function mountContact() {
 type Wrapper = Awaited<ReturnType<typeof mountContact>>
 
 async function fillIn(wrapper: Wrapper) {
-  const inputs = wrapper.findAll('.contact-form input:not([name="website"])')
+  const inputs = wrapper.findAll('.contact-form input:not([name="website"]):not([type="checkbox"])')
   const values = ['Erika', 'Muster', 'erika@example.org', 'Frage zum Stand']
   for (const [index, value] of values.entries()) {
     await inputs[index]!.setValue(value)
   }
   await wrapper.find('textarea').setValue('  Hallo, habt ihr im März einen Stand?  ')
+  await wrapper.find('.contact-form input[type="checkbox"]').setValue(true)
 }
 
 function errorTexts(wrapper: Wrapper): string[] {
@@ -86,6 +87,29 @@ describe('ContactView', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(errorTexts(wrapper)).toEqual([expect.stringContaining('gültige E-Mail-Adresse')])
+  })
+
+  it('sends only after the privacy consent is checked', async () => {
+    const send = vi.spyOn(contactApi, 'sendContactRequest').mockResolvedValue({ ok: true })
+    const wrapper = await mountContact()
+    await fillIn(wrapper)
+    const consent = wrapper.find('.contact-form input[type="checkbox"]')
+    await consent.setValue(false)
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(send).not.toHaveBeenCalled()
+    expect(wrapper.find('.base-checkbox__error').text()).toBe('Bitte stimme der Speicherung deiner Angaben zu.')
+    expect(document.activeElement).toBe(consent.element)
+
+    await consent.setValue(true)
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(send).toHaveBeenCalledTimes(1)
+
+    await wrapper.find('.contact__sent button').trigger('click')
+    expect((wrapper.find('.contact-form input[type="checkbox"]').element as HTMLInputElement).checked).toBe(false)
+    expect(wrapper.find('.base-checkbox__error').exists()).toBe(false)
   })
 
   it('sends the trimmed form and thanks the visitor', async () => {
