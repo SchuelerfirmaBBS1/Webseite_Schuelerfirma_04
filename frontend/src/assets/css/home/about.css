@@ -101,10 +101,19 @@
   font-size: var(--text-md);
 }
 
+/* Even gaps between the paragraphs (the global reset removes p margins) */
+.about-intro-copy p + p {
+  margin-top: var(--space-sm);
+}
+
+/* "Der Name ist bei uns Programm:" leads into the next sentence, so no gap after it */
 .about-name {
-  margin-bottom: var(--space-xs);
   color: var(--color-ink) !important;
   font-weight: 800;
+}
+
+.about-intro-copy .about-name + p {
+  margin-top: 0;
 }
 
 /* Who we are */

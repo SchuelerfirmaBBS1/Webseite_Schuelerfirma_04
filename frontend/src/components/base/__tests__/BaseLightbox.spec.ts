@@ -66,4 +66,31 @@ describe('BaseLightbox', () => {
     expect(wrapper.find('.base-lightbox__prev').exists()).toBe(false)
     expect(wrapper.find('[aria-live]').exists()).toBe(false)
   })
+
+  it('shows the info below the photo and keeps the title out of the caption', async () => {
+    const wrapper = mount(BaseLightbox, {
+      props: { images, title: 'Messe', open: true, 'onUpdate:open': () => {} },
+      slots: { info: '<p class="text">Ganzer Text</p>' },
+      attachTo: document.body,
+    })
+    await nextTick()
+    expect(wrapper.get('dialog').classes()).toContain('base-lightbox--info')
+    expect(wrapper.get('.base-lightbox__info .text').text()).toBe('Ganzer Text')
+    expect(wrapper.get('.base-lightbox__caption strong').classes()).toContain('sr-only')
+    expect(wrapper.find('img').exists()).toBe(true)
+  })
+
+  it('shows only the info when there are no images', async () => {
+    const wrapper = mount(BaseLightbox, {
+      props: { images: [], title: 'Markt', open: true, 'onUpdate:open': () => {} },
+      slots: { info: '<p class="text">Fotos folgen</p>' },
+      attachTo: document.body,
+    })
+    await nextTick()
+    expect(wrapper.get('dialog').classes()).toContain('base-lightbox--info-only')
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.find('.base-lightbox__prev').exists()).toBe(false)
+    const labelId = wrapper.get('dialog').attributes('aria-labelledby')
+    expect(wrapper.get(`#${labelId}`).text()).toBe('Markt')
+  })
 })

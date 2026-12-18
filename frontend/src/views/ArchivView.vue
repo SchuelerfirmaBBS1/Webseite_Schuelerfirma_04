@@ -1,23 +1,28 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { ChevronLeft, ChevronRight, Images, Search, X } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import { Images, Search } from '@lucide/vue'
 import type { PublicEvent } from '@/api/events'
 import { useEventList } from '@/composables/useEventList'
-import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
+import { parseLocalDate } from '@/utils/eventDates'
 import { mainPhoto, photoAlt, photosOf } from '@/utils/eventPhotos'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseIcon from '@/components/base/BaseIcon.vue'
+import BaseLightbox from '@/components/base/BaseLightbox.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
+import BasePolaroid from '@/components/base/BasePolaroid.vue'
+import EventInfo from '@/components/events/EventInfo.vue'
+import EventMeta from '@/components/events/EventMeta.vue'
 
 /*
- * The archive: past events from the API (most recent first), one card per event with its main
- * photo. The lightbox shows all photos of the event. An event lands here by itself once it is over.
+ * The archive: past events from the API (most recent first), one polaroid per event with its main
+ * photo, like on Termine and the front page. A click shows all photos and the full text in the
+ * lightbox. An event lands here by itself once it is over.
  */
 const { events: vergangeneTermine, loading, failed, load } = useEventList('past')
 
 const tagUndMonat = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long' })
 
-/* "5. Dezember", for several days "5. Dezember bis 7. Dezember" */
+/* "5. Dezember", for several days "5. Dezember bis 7. Dezember" (for the search) */
 function datum(event: PublicEvent): string {
   const start = tagUndMonat.format(parseLocalDate(event.startDate))
   if (event.endDate === null || event.endDate === event.startDate) return start
@@ -26,15 +31,8 @@ function datum(event: PublicEvent): string {
 
 const jahr = (event: PublicEvent) => parseLocalDate(event.startDate).getFullYear()
 
-/* Main photo, all photos (main first) and alt texts: shared with the Termine page */
-const titelbild = mainPhoto
-const fotosVon = photosOf
-const altText = photoAlt
-
 const suche = ref('')
 const ausgewaehltesJahr = ref('Alle')
-const ausgewaehlterTermin = ref<PublicEvent | null>(null)
-const fotoIndex = ref(0)
 
 const jahre = computed(() => [
   'Alle',
@@ -59,45 +57,28 @@ const gefilterteTermine = computed(() => {
   })
 })
 
-const lightboxFotos = computed(() => (ausgewaehlterTermin.value ? fotosVon(ausgewaehlterTermin.value) : []))
-const aktuellesFoto = computed(() => lightboxFotos.value[fotoIndex.value] ?? null)
+/* The event in the lightbox: its photos (main photo first) and the full text below them */
+const lightboxOpen = ref(false)
+const lightboxTermin = ref<PublicEvent | null>(null)
+const lightboxFotos = computed(() =>
+  lightboxTermin.value
+    ? photosOf(lightboxTermin.value).map((image, index) => ({
+        src: image.url,
+        alt: photoAlt(image, lightboxTermin.value!, index),
+      }))
+    : [],
+)
 
-function lightboxOeffnen(event: PublicEvent) {
-  fotoIndex.value = 0
-  ausgewaehlterTermin.value = event
+function terminZeigen(event: PublicEvent) {
+  lightboxTermin.value = event
+  lightboxOpen.value = true
 }
 
-function lightboxSchliessen() {
-  ausgewaehlterTermin.value = null
+function openLabel(event: PublicEvent): string {
+  const count = event.images.length
+  if (count === 0) return `Infos zu ${event.name} ansehen`
+  return `${count === 1 ? 'Foto' : `${count} Fotos`} und Infos zu ${event.name} ansehen`
 }
-
-/* Next or previous photo, wrapping around like the sliders */
-function blaettern(schritt: -1 | 1) {
-  const anzahl = lightboxFotos.value.length
-  if (anzahl > 1) {
-    fotoIndex.value = (fotoIndex.value + schritt + anzahl) % anzahl
-  }
-}
-
-function tasteBehandeln(event: KeyboardEvent) {
-  if (!ausgewaehlterTermin.value) return
-  if (event.key === 'Escape') lightboxSchliessen()
-  if (event.key === 'ArrowLeft') blaettern(-1)
-  if (event.key === 'ArrowRight') blaettern(1)
-}
-
-watch(ausgewaehlterTermin, (termin) => {
-  document.body.style.overflow = termin ? 'hidden' : ''
-})
-
-onMounted(() => {
-  window.addEventListener('keydown', tasteBehandeln)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('keydown', tasteBehandeln)
-  document.body.style.overflow = ''
-})
 </script>
 
 <template>
@@ -162,46 +143,21 @@ onUnmounted(() => {
         </div>
 
         <div v-else-if="gefilterteTermine.length" class="bilderraster">
-          <button
-            v-for="(event, index) in gefilterteTermine"
+          <BasePolaroid
+            v-for="(event, i) in gefilterteTermine"
             :key="event.id"
-            class="galerie-karte"
-            :class="{ 'karte-hervorgehoben': index === 0 }"
-            type="button"
-            :aria-label="event.images.length > 0 ? `Fotos von ${event.name} ansehen` : `${event.name} ansehen`"
-            @click="lightboxOeffnen(event)"
+            :title="event.name"
+            :date="event.startDate"
+            :description="event.description ?? undefined"
+            :src="mainPhoto(event)?.url"
+            :alt="mainPhoto(event) ? photoAlt(mainPhoto(event)!, event, 0) : ''"
+            :photo-count="event.images.length"
+            :tilt="i % 2 === 0 ? 'left' : 'right'"
+            :open-label="openLabel(event)"
+            @open="terminZeigen(event)"
           >
-            <div class="bildbereich">
-              <img
-                v-if="titelbild(event)"
-                :src="titelbild(event)!.url"
-                :alt="altText(titelbild(event)!, event, 0)"
-                loading="lazy"
-              />
-              <span v-else class="bild-platzhalter">Noch keine Fotos</span>
-
-              <span v-if="index === 0" class="bild-markierung">
-                EINBLICK
-              </span>
-            </div>
-
-            <div class="karten-inhalt">
-              <div class="karten-meta">
-                <span>{{ datum(event) }}</span>
-                <span class="meta-punkt"></span>
-                <span>{{ jahr(event) }}</span>
-              </div>
-
-              <h3>{{ event.name }}</h3>
-              <p v-if="event.description">{{ event.description }}</p>
-
-              <span class="mehr-erfahren">
-                <template v-if="event.images.length > 1">{{ event.images.length }} Fotos ansehen</template>
-                <template v-else-if="event.images.length === 1">Foto ansehen</template>
-                <template v-else>Details ansehen</template>
-              </span>
-            </div>
-          </button>
+            <EventMeta :event="event" />
+          </BasePolaroid>
         </div>
 
         <div v-else class="leerzustand">
@@ -238,50 +194,11 @@ onUnmounted(() => {
       </aside>
     </div>
 
-    <Teleport to="body">
-      <div
-        v-if="ausgewaehlterTermin"
-        class="lightbox"
-        role="dialog"
-        aria-modal="true"
-        :aria-label="ausgewaehlterTermin.name"
-        @click.self="lightboxSchliessen"
-      >
-        <button
-          class="lightbox-schliessen"
-          type="button"
-          aria-label="Bildansicht schließen"
-          @click="lightboxSchliessen"
-        >
-          <BaseIcon :icon="X" />
-        </button>
-
-        <div class="lightbox-inhalt">
-          <img
-            v-if="aktuellesFoto"
-            :src="aktuellesFoto.url"
-            :alt="altText(aktuellesFoto, ausgewaehlterTermin, fotoIndex)"
-          />
-
-          <!-- Several photos: browse with the buttons or the arrow keys, wrapping around -->
-          <div v-if="lightboxFotos.length > 1" class="lightbox-navigation">
-            <BaseButton variant="secondary" size="sm" @click="blaettern(-1)">
-              <BaseIcon :icon="ChevronLeft" label="Vorheriges Foto" />
-            </BaseButton>
-            <span aria-live="polite">Foto {{ fotoIndex + 1 }} von {{ lightboxFotos.length }}</span>
-            <BaseButton variant="secondary" size="sm" @click="blaettern(1)">
-              <BaseIcon :icon="ChevronRight" label="Nächstes Foto" />
-            </BaseButton>
-          </div>
-
-          <div class="lightbox-text">
-            <span>{{ formatEventWhen(ausgewaehlterTermin) }} · {{ ausgewaehlterTermin.location }}</span>
-            <h2>{{ ausgewaehlterTermin.name }}</h2>
-            <p v-if="ausgewaehlterTermin.description">{{ ausgewaehlterTermin.description }}</p>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <BaseLightbox v-model:open="lightboxOpen" :images="lightboxFotos" :title="lightboxTermin?.name ?? ''">
+      <template v-if="lightboxTermin" #info>
+        <EventInfo :event="lightboxTermin" />
+      </template>
+    </BaseLightbox>
   </main>
 </template>
 
@@ -413,7 +330,6 @@ onUnmounted(() => {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue) 18%, transparent);
 }
 
-
 .suchfeld input {
   width: 100%;
   min-width: 0;
@@ -463,151 +379,22 @@ onUnmounted(() => {
 
 /* Gallery cards */
 
+/* BasePolaroid cards, big: one per row on phones, two side by side from 48rem (user 2026-12-17);
+   gap and padding leave room for the tilt and the sheet behind */
 .bilderraster {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  padding: var(--space-xs);
 }
 
-.galerie-karte {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-  border: var(--border);
-  border-radius: var(--radius-organic);
-  background: var(--color-white);
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.galerie-karte:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-offset) var(--shadow-color);
-}
-
-.karte-hervorgehoben {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 1.35fr 0.85fr;
-  align-items: center;
-  gap: 2rem;
-  padding: 1rem;
-}
-
-.karte-hervorgehoben .bildbereich {
-  border-radius: 18px 6px 18px 6px;
-}
-
-.bildbereich {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1.55 / 1;
-  overflow: hidden;
-  background: var(--color-cream);
+@media (min-width: 48rem) {
+  .bilderraster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Event without photos yet: a calm area with a short note instead of an empty frame */
-.bild-platzhalter {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  background: var(--color-cream);
-  font-size: var(--text-sm);
-}
-
-.bildbereich img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.55s ease;
-}
-
-.galerie-karte:hover .bildbereich img,
-.galerie-karte:focus-visible .bildbereich img {
-  transform: scale(1.045);
-}
-
-.bild-markierung {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  padding: 8px 12px;
-  border-radius: 4px;
-  background: var(--color-ink);
-  color: var(--color-white);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
-
-
-
-.karten-inhalt {
-  padding: 1.3rem 1.4rem 1.5rem;
-}
-
-.karte-hervorgehoben .karten-inhalt {
-  padding: 1.2rem;
-}
-
-.karten-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-}
-
-.meta-punkt {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--color-terracotta);
-}
-
-.karten-inhalt h3 {
-  margin: 12px 0 8px;
-  color: var(--color-ink);
-  font-size: var(--text-lg);
-}
-
-.karte-hervorgehoben .karten-inhalt h3 {
-  font-size: var(--text-xl);
-}
-
-.karten-inhalt p {
-  max-width: 440px;
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-}
-
-.mehr-erfahren {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 20px;
-  color: var(--color-blue);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-}
-
-
-
-.galerie-karte:focus-visible {
-  outline: 3px solid var(--color-blue);
-  outline-offset: 4px;
-}
 
 /* Empty state */
 
@@ -631,7 +418,6 @@ onUnmounted(() => {
   background: var(--color-cream);
   color: var(--color-blue);
 }
-
 
 .leerzustand h3 {
   margin: 20px 0 8px;
@@ -665,8 +451,7 @@ onUnmounted(() => {
 }
 
 .filter-zuruecksetzen:focus-visible,
-.hinweis-link:focus-visible,
-.lightbox-schliessen:focus-visible {
+.hinweis-link:focus-visible {
   outline: 3px solid var(--color-blue);
   outline-offset: 4px;
 }
@@ -726,48 +511,7 @@ onUnmounted(() => {
   transform: translateY(-2px);
 }
 
-
 /* Lightbox */
-
-.lightbox {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 40px 24px;
-  background: color-mix(in srgb, var(--color-ink) 92%, transparent);
-  backdrop-filter: blur(7px);
-}
-
-.lightbox-inhalt {
-  width: min(100%, 950px);
-  max-height: 90vh;
-  overflow: auto;
-  border-radius: var(--radius-organic);
-  background: var(--color-cream);
-}
-
-.lightbox-inhalt img {
-  display: block;
-  width: 100%;
-  max-height: 68vh;
-  object-fit: contain;
-  background: var(--color-ink);
-}
-
-.lightbox-text {
-  padding: 22px 28px 26px;
-}
-
-.lightbox-navigation {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md) 0;
-  font-size: var(--text-sm);
-}
 
 /* Loading and error state in place of the cards */
 .archiv-status {
@@ -776,41 +520,6 @@ onUnmounted(() => {
   align-items: flex-start;
   gap: var(--space-sm);
 }
-
-.lightbox-text span {
-  color: var(--color-blue);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-}
-
-.lightbox-text h2 {
-  margin: 8px 0;
-  color: var(--color-ink);
-  font-size: var(--text-xl);
-}
-
-.lightbox-text p {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-}
-
-.lightbox-schliessen {
-  position: absolute;
-  top: 24px;
-  right: 28px;
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--color-white) 55%, transparent);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-white);
-  cursor: pointer;
-}
-
 
 /* Responsive */
 
@@ -830,15 +539,6 @@ onUnmounted(() => {
     max-width: 550px;
   }
 
-  .karte-hervorgehoben {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .karte-hervorgehoben .karten-inhalt {
-    padding: 1.3rem 1rem 1rem;
-  }
-
   .archiv-hinweis {
     align-items: flex-start;
     flex-direction: column;
@@ -855,7 +555,6 @@ onUnmounted(() => {
     margin-bottom: 1.8rem;
   }
 
-
   .kopf-beschreibung {
     margin: 0;
   }
@@ -870,24 +569,6 @@ onUnmounted(() => {
     margin-bottom: 1.5rem;
   }
 
-  .bilderraster {
-    grid-template-columns: 1fr;
-    gap: 1.2rem;
-  }
-
-  .karte-hervorgehoben {
-    grid-column: auto;
-  }
-
-  .bildbereich {
-    aspect-ratio: 1.35 / 1;
-  }
-
-  .karten-inhalt {
-    padding: 1.1rem 1.2rem 1.3rem;
-  }
-
-
   .archiv-hinweis {
     margin-top: 2.5rem;
     padding: 1.5rem 1.2rem;
@@ -896,29 +577,12 @@ onUnmounted(() => {
   .hinweis-link {
     width: 100%;
   }
-
-  .lightbox {
-    padding: 70px 14px 20px;
-  }
-
-  .lightbox-schliessen {
-    top: 14px;
-    right: 16px;
-  }
-
-  .lightbox-text {
-    padding: 18px;
-  }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
   .archiv-seite *,
   .archiv-seite *::before,
-  .archiv-seite *::after,
-  .lightbox *,
-  .lightbox *::before,
-  .lightbox *::after {
+  .archiv-seite *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;

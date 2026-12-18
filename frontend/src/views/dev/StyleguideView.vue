@@ -3,7 +3,7 @@
  * Living style guide: every design token and base component in all variants.
  * Only available on the dev server (/styleguide), never in production builds.
  */
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
 import BaseField from '@/components/base/BaseField.vue'
@@ -30,6 +30,8 @@ import BaseEventList from '@/components/base/BaseEventList.vue'
 import BaseCardGrid from '@/components/base/BaseCardGrid.vue'
 import BaseSectionHead from '@/components/base/BaseSectionHead.vue'
 import BaseLightbox from '@/components/base/BaseLightbox.vue'
+import BasePolaroid from '@/components/base/BasePolaroid.vue'
+import BaseDateSticker from '@/components/base/BaseDateSticker.vue'
 import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSlider from '@/components/base/BaseSlider.vue'
 import BaseExpandButton from '@/components/base/BaseExpandButton.vue'
@@ -198,6 +200,63 @@ const sliderSamples = [1, 2, 3].map((n) => ({
 /** Demo state for BaseLightbox: opened from the zoomable slider at the clicked image */
 const lightboxOpen = ref(false)
 const lightboxStart = ref(0)
+
+/** Polaroid demo: sample events; the card opens its photos and the full text in the lightbox */
+interface PolaroidEvent {
+  title: string
+  date: string
+  location: string
+  description?: string
+  photos: number
+}
+
+const polaroidEvents: PolaroidEvent[] = [
+  {
+    title: 'Wirtschaft-Live-Messe',
+    date: '2026-03-12',
+    location: 'BBS I Lüneburg',
+    description:
+      'Zwei Tage Messe in der BBS I: Wir haben unsere 3D-Druck-Produkte gezeigt, Fragen zum Recycling beantwortet und die ersten Schlüsselanhänger live gedruckt. Am zweiten Tag kamen viele Klassen aus anderen Schulen vorbei, und am Ende war unser Filament fast aufgebraucht.',
+    photos: 1,
+  },
+  {
+    title: 'Summer-Sale',
+    date: '2026-06-10',
+    location: 'Schulhof BBS I',
+    description: 'Verkauf auf dem Schulhof mit Snacks aus der Bite-Ecke.',
+    photos: 2,
+  },
+  {
+    title: 'Tag der offenen Tür',
+    date: '2026-03-03',
+    location: 'BBS I Lüneburg',
+    description:
+      'Viele Besucherinnen und Besucher, ein volles Kuchenbuffet und am Ende waren fast alle Holzfiguren verkauft. Danke an alle, die vorbeigeschaut haben, und an die BBS II für die Zusammenarbeit beim Handwerk.',
+    photos: 6,
+  },
+  {
+    title: 'Noch ohne Fotos',
+    date: '2026-04-24',
+    location: 'Marktplatz Lüneburg',
+    description: 'Unser Stand auf dem Wochenmarkt. Die Fotos folgen bald.',
+    photos: 0,
+  },
+]
+
+const polaroidOpen = ref(false)
+const polaroidEvent = ref<PolaroidEvent | null>(null)
+/** The one sample photo, once per photo of the event */
+const polaroidImages = computed(() =>
+  Array.from({ length: polaroidEvent.value?.photos ?? 0 }, (_, n) => ({
+    src: samplePhoto,
+    alt: `${polaroidEvent.value?.title}, Foto ${n + 1}`,
+  })),
+)
+
+function openPolaroid(event: PolaroidEvent) {
+  polaroidEvent.value = event
+  polaroidOpen.value = true
+}
 
 function openLightbox(index: number) {
   lightboxStart.value = index
@@ -1130,6 +1189,53 @@ function fakeSubmit() {
         stehen immer in <code>BaseCardGrid</code> (<code>columns</code> auto/2/3, <code>as</code> div/ul/ol): auf dem
         Handy untereinander, ab 48rem eigener Breite nebeneinander, alle gleich hoch.
       </p>
+
+      <h3 id="polaroid" class="sub-title">Test: Polaroid-Karte (BasePolaroid)</h3>
+      <p class="note">
+        Entwurf für Archiv und Termine: Foto im weißen Rahmen mit breitem Rand unten, das Datum
+        (<code>date</code>) immer als Creme-Sticker mittig auf der Unterkante des Fotos, gegen die Karte
+        geneigt. Eine <code>description</code> wird nach drei Zeilen abgeschnitten; der ganze Text steht
+        in der <code>BaseLightbox</code> (Slot <code>info</code>) unter dem Foto und „Bild x von y“, weiß auf dem
+        dunklen Grund. Termine ohne Foto öffnen nur den Text. Hat ein Termin mehrere Fotos, liegt ein Blatt
+        dahinter (nie mehr, auch bei vielen Fotos); beim Hover fächert es sich auf. Ecken organisch wie
+        alle Karten, leicht und abwechselnd schräg wie die Karten auf der Startseite. Ein Klick öffnet alle Fotos
+        in der <code>BaseLightbox</code>.
+      </p>
+      <div class="polaroid-demo">
+        <BasePolaroid
+          v-for="(event, i) in polaroidEvents"
+          :key="event.title"
+          :title="event.title"
+          :date="event.date"
+          :description="event.description"
+          :src="event.photos > 0 ? samplePhoto : undefined"
+          :alt="event.photos > 0 ? `Foto von ${event.title}` : ''"
+          :photo-count="event.photos"
+          :tilt="i % 2 === 0 ? 'left' : 'right'"
+          :open-label="event.photos > 0 ? `${event.photos === 1 ? 'Foto' : `${event.photos} Fotos`} und Infos zu ${event.title} ansehen` : `Infos zu ${event.title} ansehen`"
+          @open="openPolaroid(event)"
+        >
+          <p class="polaroid-meta">
+            <BaseIcon :icon="event.photos > 1 ? Images : MapPin" size="sm" />
+            {{ event.photos > 1 ? `${event.photos} Fotos` : event.location }}
+          </p>
+        </BasePolaroid>
+      </div>
+
+      <BaseLightbox
+        v-model:open="polaroidOpen"
+        :images="polaroidImages"
+        :title="polaroidEvent?.title ?? ''"
+      >
+        <template v-if="polaroidEvent" #info>
+          <div class="event-info">
+            <BaseDateSticker :date="polaroidEvent.date" />
+            <h2 class="event-info__title">{{ polaroidEvent.title }}</h2>
+            <p class="polaroid-meta"><BaseIcon :icon="MapPin" size="sm" /> {{ polaroidEvent.location }}</p>
+            <p v-if="polaroidEvent.description">{{ polaroidEvent.description }}</p>
+          </div>
+        </template>
+      </BaseLightbox>
     </BaseSection>
 
     <!-- Info blocks -->
@@ -1945,5 +2051,33 @@ code {
   .intro__art {
     margin-right: 0;
   }
+}
+
+/* Polaroid test: room around the tilted cards and the sheets behind them */
+.polaroid-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-xl) var(--space-lg);
+  margin-block: var(--space-lg);
+  padding: var(--space-sm);
+}
+
+
+.polaroid-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Event info in the lightbox (prototype for Archiv) */
+.event-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.event-info__title {
+  font-size: var(--text-xl);
 }
 </style>

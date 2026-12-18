@@ -15,6 +15,9 @@ export interface LightboxImage {
  * Built on the native <dialog> like BaseModal: focus stays inside, Esc closes, the page behind is
  * inert. Arrow keys and a horizontal swipe browse; it wraps around at the ends. A click on the dark
  * area beside the photo closes it. Open and close it with v-model:open; `start` picks the first photo.
+ * Slot `info` adds text below the photo and the counter (e.g. date, place and the full text of an
+ * event), white on the dark layer in a readable column; the layer scrolls when it is long.
+ * Without images and with `info`, only the text shows, centred.
  */
 const props = withDefaults(
   defineProps<{
@@ -91,6 +94,7 @@ function onTouchEnd(event: TouchEvent) {
   <dialog
     ref="dialog"
     class="base-lightbox"
+    :class="{ 'base-lightbox--info': $slots.info, 'base-lightbox--info-only': $slots.info && count === 0 }"
     :aria-labelledby="titleId"
     @close="onClose"
     @click="onClick"
@@ -102,22 +106,33 @@ function onTouchEnd(event: TouchEvent) {
       <BaseIcon :icon="X" label="Schließen" />
     </button>
 
-    <div class="base-lightbox__stage">
-      <button v-if="count > 1" type="button" class="base-lightbox__button base-lightbox__prev" @click="go(-1)">
-        <BaseIcon :icon="ChevronLeft" label="Vorheriges Bild" />
-      </button>
+    <div v-if="count > 0" class="base-lightbox__media">
+      <div class="base-lightbox__stage">
+        <button v-if="count > 1" type="button" class="base-lightbox__button base-lightbox__prev" @click="go(-1)">
+          <BaseIcon :icon="ChevronLeft" label="Vorheriges Bild" />
+        </button>
 
-      <img v-if="image" :key="image.src" :src="image.src" :alt="image.alt" class="base-lightbox__image" />
+        <img v-if="image" :key="image.src" :src="image.src" :alt="image.alt" class="base-lightbox__image" />
 
-      <button v-if="count > 1" type="button" class="base-lightbox__button base-lightbox__next" @click="go(1)">
-        <BaseIcon :icon="ChevronRight" label="Nächstes Bild" />
-      </button>
+        <button v-if="count > 1" type="button" class="base-lightbox__button base-lightbox__next" @click="go(1)">
+          <BaseIcon :icon="ChevronRight" label="Nächstes Bild" />
+        </button>
+      </div>
+
+      <p class="base-lightbox__caption">
+        <!-- With info the title is in the info; here it only names the dialog -->
+        <strong :id="titleId" :class="{ 'sr-only': $slots.info }">{{ title }}</strong>
+        <span v-if="count > 1" aria-live="polite">Bild {{ current + 1 }} von {{ count }}</span>
+      </p>
     </div>
 
-    <p class="base-lightbox__caption">
-      <strong :id="titleId">{{ title }}</strong>
-      <span v-if="count > 1" aria-live="polite">Bild {{ current + 1 }} von {{ count }}</span>
-    </p>
+    <!-- Without images the title still names the dialog -->
+    <strong v-else :id="titleId" class="sr-only">{{ title }}</strong>
+
+    <!-- $slots in the template, not in a computed: slots are not reactive there -->
+    <section v-if="$slots.info" class="base-lightbox__info">
+      <slot name="info" />
+    </section>
   </dialog>
 </template>
 
@@ -139,8 +154,16 @@ function onTouchEnd(event: TouchEvent) {
 
 .base-lightbox[open] {
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+/* Photo and caption below it */
+.base-lightbox__media {
+  display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: var(--space-sm);
+  min-height: 0;
 }
 
 .base-lightbox::backdrop {
@@ -220,6 +243,71 @@ function onTouchEnd(event: TouchEvent) {
   .base-lightbox__stage {
     padding: 0 calc(var(--tap-min) + var(--space-md));
   }
+}
+
+/* Info below the photo: white text on the dark layer, in a readable column */
+.base-lightbox__info {
+  --color-fg: var(--color-white);
+  --color-bg: var(--color-ink);
+  --color-line: var(--color-white);
+  --color-highlight: var(--color-terracotta);
+  --shadow-color: var(--color-terracotta);
+
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  color: var(--color-white);
+}
+
+/* With info the layer scrolls: the photo keeps a fixed share of the screen, the text follows */
+/* With info: plain block flow (photo, counter, text one below the other) that scrolls. A grid row
+   here came out shorter than a big photo, so the text slid over the counter */
+.base-lightbox--info[open] {
+  display: block;
+  overflow-y: auto;
+}
+
+.base-lightbox--info .base-lightbox__media {
+  margin-bottom: var(--space-md);
+}
+
+/* The counter line keeps its height also with one photo, so the overlap below stays the same */
+.base-lightbox--info .base-lightbox__caption {
+  min-height: 1.5em;
+}
+
+/* The info moves up so its first element (the date sticker of an event) sits on the photo's
+   bottom edge, like on the polaroid card (user 2026-12-17: looks good, leaves more room for the
+   text). The counter stays centred beside it. Pulled up by: margin below the photo area, the
+   counter line, the gap above it, and half a sticker */
+.base-lightbox--info:not(.base-lightbox--info-only) .base-lightbox__info {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * (var(--space-md) + 1.5em + var(--space-sm) + 2.5rem));
+}
+
+/* The photo area is as tall as the photo (at most 60% of the screen), so the counter and the text
+   follow right below it instead of under an empty box. A flex column, not the grid of the plain
+   lightbox: there the 1fr row got shorter than a big photo and the counter slid under it */
+.base-lightbox--info .base-lightbox__media {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Never shorter than the photo (the plain lightbox lets the stage shrink with min-height: 0) */
+.base-lightbox--info .base-lightbox__stage {
+  flex-shrink: 0;
+}
+
+.base-lightbox--info .base-lightbox__image {
+  max-height: min(60dvh, 44rem);
+}
+
+/* Info without images: only the text, centred on the screen */
+.base-lightbox--info-only[open] {
+  display: grid;
+  grid-template-rows: auto;
+  align-content: center;
 }
 
 .base-lightbox__caption {

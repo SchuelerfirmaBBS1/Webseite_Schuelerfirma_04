@@ -2,25 +2,19 @@
 import type { PublicEvent } from '@/api/events'
 import { useEventList } from '@/composables/useEventList'
 import { computed, ref } from 'vue'
-import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
 import { mainPhoto, photoAlt, photosOf } from '@/utils/eventPhotos'
-import { CalendarDays, Clock, MapPin } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseIcon from '@/components/base/BaseIcon.vue'
+import BaseDecor from '@/components/base/BaseDecor.vue'
 import BaseLightbox from '@/components/base/BaseLightbox.vue'
 import BaseNotice from '@/components/base/BaseNotice.vue'
+import BasePolaroid from '@/components/base/BasePolaroid.vue'
+import EventInfo from '@/components/events/EventInfo.vue'
+import EventMeta from '@/components/events/EventMeta.vue'
 
 /* Upcoming events from the API: not over yet (running ones included), soonest first */
 const { events: kommendeTermine, loading, failed, load } = useEventList('upcoming')
 
-const monatKurz = new Intl.DateTimeFormat('de-DE', { month: 'short' })
-
-/* "DEZ" for the date block */
-function monat(event: PublicEvent): string {
-  return monatKurz.format(parseLocalDate(event.startDate)).replace('.', '').toUpperCase()
-}
-
-/* Photos in big: all photos of the clicked event, main photo first */
+/* The event in the lightbox: its photos (main photo first) and the full text below them */
 const lightboxOpen = ref(false)
 const lightboxTermin = ref<PublicEvent | null>(null)
 const lightboxFotos = computed(() =>
@@ -32,14 +26,15 @@ const lightboxFotos = computed(() =>
     : [],
 )
 
-function fotosZeigen(event: PublicEvent) {
+function terminZeigen(event: PublicEvent) {
   lightboxTermin.value = event
   lightboxOpen.value = true
 }
 
-/* Ends on a later day than it starts */
-function mehrtaegig(event: PublicEvent): boolean {
-  return event.endDate !== null && event.endDate !== event.startDate
+function openLabel(event: PublicEvent): string {
+  const count = event.images.length
+  if (count === 0) return `Infos zu ${event.name} ansehen`
+  return `${count === 1 ? 'Foto' : `${count} Fotos`} und Infos zu ${event.name} ansehen`
 }
 </script>
 
@@ -67,11 +62,6 @@ function mehrtaegig(event: PublicEvent): boolean {
           <div>
             <h2 id="termine-titel">Wo ihr uns findet</h2>
           </div>
-
-          <span v-if="!loading && !failed" class="termine-anzahl" aria-live="polite">
-            {{ kommendeTermine.length }}
-            {{ kommendeTermine.length === 1 ? 'Termin' : 'Termine' }}
-          </span>
         </div>
 
         <p v-if="loading" class="termine-status" role="status">Termine werden geladen …</p>
@@ -81,80 +71,28 @@ function mehrtaegig(event: PublicEvent): boolean {
           <BaseButton variant="secondary" size="sm" @click="load">Erneut versuchen</BaseButton>
         </div>
 
+        <!-- Polaroids like on the front page: a click shows the photos (if any) and the full text -->
         <div v-else-if="kommendeTermine.length > 0" class="termine-liste">
-          <article
-            v-for="event in kommendeTermine"
+          <BasePolaroid
+            v-for="(event, i) in kommendeTermine"
             :key="event.id"
-            class="termin-eintrag"
+            :title="event.name"
+            :date="event.startDate"
+            :description="event.description ?? undefined"
+            :src="mainPhoto(event)?.url"
+            :alt="mainPhoto(event) ? photoAlt(mainPhoto(event)!, event, 0) : ''"
+            :photo-count="event.images.length"
+            :tilt="i % 2 === 0 ? 'left' : 'right'"
+            :open-label="openLabel(event)"
+            @open="terminZeigen(event)"
           >
-            <div class="termin-inhalt" :class="{ 'termin-inhalt--foto': mainPhoto(event) }">
-              <div class="termin-datum">
-                <span class="datum-tag">
-                  {{ parseLocalDate(event.startDate).getDate() }}
-                </span>
-
-                <span class="datum-monat">
-                  {{ monat(event) }}
-                </span>
-
-                <span class="datum-jahr">
-                  {{ parseLocalDate(event.startDate).getFullYear() }}
-                </span>
-              </div>
-
-              <div class="termin-details">
-                <h3>{{ event.name }}</h3>
-
-                <div class="termin-meta">
-                  <!-- Several days: the whole span in one line, each time after its day -->
-                  <span v-if="mehrtaegig(event)" class="meta-element">
-                    <BaseIcon :icon="Clock" size="sm" />
-
-                    <span>{{ formatEventWhen(event) }}</span>
-                  </span>
-
-                  <span v-else-if="event.startTime" class="meta-element">
-                    <BaseIcon :icon="Clock" size="sm" />
-
-                    <span>
-                      {{ event.startTime }}
-                      <template v-if="event.endTime">
-                        – {{ event.endTime }}
-                      </template>
-                      Uhr
-                    </span>
-                  </span>
-
-                  <span class="meta-element">
-                    <BaseIcon :icon="MapPin" size="sm" />
-
-                    <span>{{ event.location }}</span>
-                  </span>
-                </div>
-
-                <p v-if="event.description" class="termin-beschreibung">
-                  {{ event.description }}
-                </p>
-              </div>
-
-              <!-- Main photo on the right (on phones on top); opens all photos in big -->
-              <button
-                v-if="mainPhoto(event)"
-                type="button"
-                class="termin-foto"
-                :aria-label="event.images.length > 1 ? `${event.images.length} Fotos von ${event.name} ansehen` : `Foto von ${event.name} ansehen`"
-                @click="fotosZeigen(event)"
-              >
-                <img :src="mainPhoto(event)!.url" :alt="photoAlt(mainPhoto(event)!, event, 0)" loading="lazy" />
-              </button>
-            </div>
-          </article>
+            <EventMeta :event="event" />
+          </BasePolaroid>
         </div>
 
         <div v-else class="keine-termine">
-          <div class="leer-icon">
-            <BaseIcon :icon="CalendarDays" size="lg" />
-          </div>
+          <!-- The salt crumbs, as on the front page when no events are planned -->
+          <BaseDecor kind="salt" class="leer-krumen" />
 
           <h3>Im Moment ist es ruhig.</h3>
           <p>
@@ -180,7 +118,11 @@ function mehrtaegig(event: PublicEvent): boolean {
       </aside>
     </div>
 
-    <BaseLightbox v-model:open="lightboxOpen" :images="lightboxFotos" :title="lightboxTermin?.name ?? ''" />
+    <BaseLightbox v-model:open="lightboxOpen" :images="lightboxFotos" :title="lightboxTermin?.name ?? ''">
+      <template v-if="lightboxTermin" #info>
+        <EventInfo :event="lightboxTermin" />
+      </template>
+    </BaseLightbox>
   </main>
 </template>
 
@@ -275,155 +217,31 @@ function mehrtaegig(event: PublicEvent): boolean {
   font-size: var(--text-xl);
 }
 
-.termine-anzahl {
-  flex-shrink: 0;
-  padding: 9px 15px;
-  border: 1px solid var(--color-grey);
-  border-radius: 30px;
-  background: var(--color-white);
-  color: var(--color-blue);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-}
 
 /* Event list */
 
+/* BasePolaroid cards, big: one per row on phones, two side by side from 48rem (user 2026-12-17);
+   gap and padding leave room for the tilt and the sheet behind */
 .termine-liste {
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  padding: var(--space-xs);
 }
 
-.termin-eintrag {
-  min-width: 0;
-  padding: var(--space-md);
-  border: var(--border);
-  border-radius: var(--radius-organic);
-  background: var(--color-white);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.termin-eintrag:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-offset) var(--shadow-color);
+@media (min-width: 48rem) {
+  .termine-liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Event content */
 
-.termin-inhalt {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 2rem;
-  align-items: center;
-}
-
 /* With a photo: date | text | photo (on phones the photo goes on top, see below) */
-.termin-inhalt--foto {
-  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 16rem);
-}
-
-.termin-foto {
-  display: block;
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-cream);
-  cursor: zoom-in;
-}
-
-.termin-foto img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  transition: transform var(--duration-normal) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .termin-foto:hover img {
-    transform: scale(1.03);
-  }
-}
-
-.termin-foto:focus-visible {
-  box-shadow: var(--focus-ring);
-}
-
-.termin-datum {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  justify-self: start;
-  padding: 0.65rem 0.85rem;
-  border-radius: 12px 12px 12px 3px;
-  background: var(--color-cream);
-  color: var(--color-blue);
-  transform: rotate(-2deg);
-}
 
 /* Body font like the front page date badges: Georgia's old-style figures sit too low here */
-.datum-tag {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-heading);
-  letter-spacing: var(--tracking-heading);
-  line-height: 1;
-}
-
-.datum-monat {
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-label);
-}
-
-.datum-jahr {
-  display: none;
-}
-
-.termin-details {
-  min-width: 0;
-}
-
-.termin-details h3 {
-  margin: 0 0 0.8rem;
-  color: var(--color-ink);
-  font-size: var(--text-lg);
-  overflow-wrap: anywhere;
-  transition: color 0.2s ease;
-}
-
-.termin-eintrag:hover .termin-details h3 {
-  color: var(--color-blue);
-}
 
 /* Event details */
-
-.termin-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem 1.8rem;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-}
-
-.meta-element {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  min-width: 0;
-}
-
-
-.termin-beschreibung {
-  max-width: 700px;
-  margin: 0.8rem 0 0;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-}
 
 /* No events */
 
@@ -435,17 +253,13 @@ function mehrtaegig(event: PublicEvent): boolean {
   text-align: center;
 }
 
-.leer-icon {
-  display: grid;
-  width: 54px;
-  height: 54px;
-  place-items: center;
-  margin: 0 auto 1rem;
-  border-radius: 45% 55% 50% 50%;
-  background: var(--color-cream);
-  color: var(--color-blue);
+/* Same size as on the front page (between BaseDecor sm and md on purpose, user 2026-12-16) */
+.leer-krumen {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto var(--space-sm);
 }
-
 
 .keine-termine h3 {
   margin: 1.2rem 0 0.5rem;
@@ -551,8 +365,6 @@ function mehrtaegig(event: PublicEvent): boolean {
   box-shadow: var(--shadow-offset-pressed) var(--shadow-color);
 }
 
-
-
 .archiv-decoration:focus-visible {
   outline: 3px solid var(--color-blue);
   outline-offset: 4px;
@@ -565,36 +377,10 @@ function mehrtaegig(event: PublicEvent): boolean {
     padding: 2.5rem 1.25rem 3.5rem;
   }
 
-
   .bereich-kopf {
     align-items: flex-start;
     flex-direction: column;
     gap: 1rem;
-  }
-
-  .termin-eintrag {
-    padding: var(--space-sm);
-  }
-
-  .termin-inhalt,
-  .termin-inhalt--foto {
-    grid-template-columns: 1fr;
-    gap: 1.2rem;
-    align-items: start;
-  }
-
-  .termin-foto {
-    order: -1;
-  }
-
-  .termin-datum {
-    margin-left: 0.1rem;
-  }
-
-
-  .termin-meta {
-    flex-direction: column;
-    gap: 0.6rem;
   }
 
   .archiv-hinweis {
@@ -614,8 +400,6 @@ function mehrtaegig(event: PublicEvent): boolean {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .termin-eintrag,
-  .termin-details h3,
   .archiv-link {
     transition: none;
   }

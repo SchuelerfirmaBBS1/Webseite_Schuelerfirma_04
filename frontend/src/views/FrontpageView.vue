@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from 'vue'
-import { Clock, MapPin } from '@lucide/vue'
+import { CalendarDays } from '@lucide/vue'
 import type { PublicEvent } from '@/api/events'
 import { useEventList } from '@/composables/useEventList'
-import { formatEventWhen, parseLocalDate } from '@/utils/eventDates'
+import { mainPhoto, photoAlt, photosOf } from '@/utils/eventPhotos'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseDecor from '@/components/base/BaseDecor.vue'
-import BaseIcon from '@/components/base/BaseIcon.vue'
+import BaseLightbox from '@/components/base/BaseLightbox.vue'
+import BasePolaroid from '@/components/base/BasePolaroid.vue'
+import EventInfo from '@/components/events/EventInfo.vue'
+import EventMeta from '@/components/events/EventMeta.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseShape from '@/components/base/BaseShape.vue'
@@ -14,17 +17,30 @@ import BaseSticker from '@/components/base/BaseSticker.vue'
 
 /* The next three events from the API (already sorted, soonest first) */
 const { events, loading, failed } = useEventList('upcoming')
-const upcomingEvents = computed(() => events.value.slice(0, 3))
+/* At most two: the third place is always the polaroid that links to all events */
+const upcomingEvents = computed(() => events.value.slice(0, 2))
 
-/* Day and short month for the event cards */
-function getDay(event: PublicEvent): number {
-  return parseLocalDate(event.startDate).getDate()
+/* The event shown in the lightbox: its photos (main photo first) and its full text */
+const shownEvent = ref<PublicEvent | null>(null)
+const eventOpen = ref(false)
+const eventImages = computed(() =>
+  shownEvent.value
+    ? photosOf(shownEvent.value).map((image, index) => ({
+        src: image.url,
+        alt: photoAlt(image, shownEvent.value!, index),
+      }))
+    : [],
+)
+
+function showEvent(event: PublicEvent) {
+  shownEvent.value = event
+  eventOpen.value = true
 }
 
-const MONTHS = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ']
-
-function getMonth(event: PublicEvent): string {
-  return MONTHS[parseLocalDate(event.startDate).getMonth()] ?? ''
+function openLabel(event: PublicEvent): string {
+  const count = event.images.length
+  if (count === 0) return `Infos zu ${event.name} ansehen`
+  return `${count === 1 ? 'Foto' : `${count} Fotos`} und Infos zu ${event.name} ansehen`
 }
 
 /* Water quiz in a full-screen modal; its code and questions load on the first opening */
@@ -273,65 +289,69 @@ function openQuiz() {
         Ob Verkaufsaktion, Messe oder besondere Veranstaltung –
         hier erfährst du, wo du PRINT&BITE als Nächstes treffen kannst.
       </p>
-
-      <!-- Standalone link below the intro: text link with the curl arrow (styleguide: curl only without border) -->
-      <BaseButton variant="text" curl to="/termine" class="all-events-link">Alle Termine entdecken</BaseButton>
     </div>
   </div>
 
   <!-- While loading, nothing; if the API fails, the section points to the Termine page instead of claiming there are none -->
   <div v-if="loading" class="events-preview-grid" aria-hidden="true"></div>
 
-  <div v-else-if="upcomingEvents.length > 0" class="events-preview-grid">
-    <article
-      v-for="event in upcomingEvents"
+  <!-- Polaroids like in the archive (at most two; a click shows the photos, if any, and the full
+       text), and always last one with a grey empty frame that links to all events -->
+  <div v-else class="events-preview-grid">
+    <BasePolaroid
+      v-for="(event, i) in upcomingEvents"
       :key="event.id"
-      class="event-preview-card"
+      :title="event.name"
+      :date="event.startDate"
+      :description="event.description ?? undefined"
+      :src="mainPhoto(event)?.url"
+      :alt="mainPhoto(event) ? photoAlt(mainPhoto(event)!, event, 0) : ''"
+      :photo-count="event.images.length"
+      :tilt="i % 2 === 0 ? 'left' : 'right'"
+      :open-label="openLabel(event)"
+      @open="showEvent(event)"
     >
-      <div class="event-date">
-        <span class="event-day">{{ getDay(event) }}</span>
-        <span class="event-month">{{ getMonth(event) }}</span>
-      </div>
+      <EventMeta :event="event" />
+    </BasePolaroid>
 
-      <div class="event-details">
-        <h3>{{ event.name }}</h3>
+    <!-- No events (or the API failed): a note in place of the cards; with nothing planned it takes
+         the whole row, since there is nothing to discover on the Termine page either -->
+    <div v-if="upcomingEvents.length === 0" class="no-events" :class="{ 'no-events--alone': !failed }">
+      <BaseDecor kind="salt" class="no-events-symbol" />
+      <template v-if="failed">
+        <p>Die Termine konnten gerade nicht geladen werden.</p>
+        <span>Alle Termine findest du in der Terminübersicht.</span>
+      </template>
+      <template v-else>
+        <p>Aktuell sind keine kommenden Termine geplant.</p>
+        <span>Schau gerne später wieder vorbei!</span>
+      </template>
+    </div>
 
-        <div class="event-meta">
-          <!-- Several days: the whole span, each time after its day -->
-          <span v-if="event.endDate !== null && event.endDate !== event.startDate">
-            <BaseIcon :icon="Clock" size="sm" class="event-meta-icon" />
-            {{ formatEventWhen(event) }}
-          </span>
-
-          <span v-else-if="event.startTime">
-            <BaseIcon :icon="Clock" size="sm" class="event-meta-icon" />
-            {{ event.startTime }}<template v-if="event.endTime"> – {{ event.endTime }}</template> Uhr
-          </span>
-
-          <span>
-            <BaseIcon :icon="MapPin" size="sm" class="event-meta-icon" />
-            {{ event.location }}
-          </span>
-        </div>
-
-        <p v-if="event.description" class="event-description">
-          {{ event.description }}
-        </p>
-      </div>
-    </article>
+    <BasePolaroid
+      v-if="upcomingEvents.length > 0 || failed"
+      title="Alle Termine entdecken"
+      to="/termine"
+      muted
+      :icon="CalendarDays"
+      :tilt="upcomingEvents.length % 2 === 0 ? 'left' : 'right'"
+      class="all-events-polaroid"
+    >
+      <!-- The salt crumbs, as in the note for "no events" -->
+      <template #placeholder>
+        <BaseDecor kind="salt" class="all-events-crumbs" />
+      </template>
+    </BasePolaroid>
   </div>
 
-  <div v-else-if="failed" class="no-events">
-    <BaseDecor kind="salt" class="no-events-symbol" />
-    <p>Die Termine konnten gerade nicht geladen werden.</p>
-    <span>Alle Termine findest du in der Terminübersicht.</span>
-  </div>
+  <BaseLightbox v-model:open="eventOpen" :images="eventImages" :title="shownEvent?.name ?? ''">
+    <template v-if="shownEvent" #info>
+      <EventInfo :event="shownEvent" />
+    </template>
+  </BaseLightbox>
 
-  <div v-else class="no-events">
-    <BaseDecor kind="salt" class="no-events-symbol" />
-    <p>Aktuell sind keine kommenden Termine geplant.</p>
-    <span>Schau gerne später wieder vorbei!</span>
-  </div>
+  <!-- Standalone link at the very bottom: text link with the curl arrow (styleguide: curl only without border) -->
+  <BaseButton variant="text" curl to="/archiv" class="archive-link">Vergangene Termine im Archiv</BaseButton>
 
 </section>
 
