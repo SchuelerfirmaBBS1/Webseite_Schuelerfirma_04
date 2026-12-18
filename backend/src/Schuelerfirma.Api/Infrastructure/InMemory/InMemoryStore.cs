@@ -84,6 +84,7 @@ public sealed class InMemoryStore
     {
         CategoryId = category.CategoryId,
         Name = category.Name,
+        Description = category.Description,
         IsVisible = category.IsVisible,
     };
 

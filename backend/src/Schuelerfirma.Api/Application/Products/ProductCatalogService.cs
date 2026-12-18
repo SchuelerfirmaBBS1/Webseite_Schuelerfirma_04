@@ -156,14 +156,15 @@ public sealed class ProductCatalogService(
 
     /// <summary>Creates a category with a unique name (case-insensitive).</summary>
     public async Task<CatalogResult<Category>> CreateCategoryAsync(
-        int actingUserId, string name, bool isVisible, CancellationToken cancellationToken = default)
+        int actingUserId, CategoryInput input, CancellationToken cancellationToken = default)
     {
-        if (ValidateCategoryName(name) is { } invalid)
+        ArgumentNullException.ThrowIfNull(input);
+        if (ValidateCategory(input) is { } invalid)
         {
             return invalid;
         }
 
-        var category = new Category { Name = name.Trim(), IsVisible = isVisible };
+        var category = ToCategory(input);
         try
         {
             await categories.AddAsync(category, cancellationToken);
@@ -179,21 +180,23 @@ public sealed class ProductCatalogService(
         return CatalogResult<Category>.Success(category);
     }
 
-    /// <summary>Renames a category and shows or hides it.</summary>
+    /// <summary>Replaces name, description and visibility of a category.</summary>
     public async Task<CatalogResult<Category>> UpdateCategoryAsync(
-        int actingUserId, int categoryId, string name, bool isVisible, CancellationToken cancellationToken = default)
+        int actingUserId, int categoryId, CategoryInput input, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(input);
         if (await categories.GetByIdAsync(categoryId, cancellationToken) is null)
         {
             return CatalogResult<Category>.NotFound;
         }
 
-        if (ValidateCategoryName(name) is { } invalid)
+        if (ValidateCategory(input) is { } invalid)
         {
             return invalid;
         }
 
-        var category = new Category { CategoryId = categoryId, Name = name.Trim(), IsVisible = isVisible };
+        var category = ToCategory(input);
+        category.CategoryId = categoryId;
         try
         {
             await categories.UpdateAsync(category, cancellationToken);
@@ -271,18 +274,33 @@ public sealed class ProductCatalogService(
         return null;
     }
 
-    private static CatalogResult<Category>? ValidateCategoryName(string name)
+    private static CatalogResult<Category>? ValidateCategory(CategoryInput input)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if (string.IsNullOrWhiteSpace(input.Name))
         {
-            return CatalogResult<Category>.Invalid(nameof(Category.Name), "Bitte einen Namen angeben.");
+            return CatalogResult<Category>.Invalid(nameof(CategoryInput.Name), "Bitte einen Namen angeben.");
         }
 
-        return name.Trim().Length > Category.NameMaxLength
+        if (input.Name.Trim().Length > Category.NameMaxLength)
+        {
+            return CatalogResult<Category>.Invalid(
+                nameof(CategoryInput.Name), $"Der Name darf höchstens {Category.NameMaxLength} Zeichen lang sein.");
+        }
+
+        // Checked after trimming, like the product description.
+        return ProductRules.NormalizeOptional(input.Description)?.Length > Category.DescriptionMaxLength
             ? CatalogResult<Category>.Invalid(
-                nameof(Category.Name), $"Der Name darf höchstens {Category.NameMaxLength} Zeichen lang sein.")
+                nameof(CategoryInput.Description),
+                $"Die Beschreibung darf höchstens {Category.DescriptionMaxLength} Zeichen lang sein.")
             : null;
     }
+
+    private static Category ToCategory(CategoryInput input) => new()
+    {
+        Name = input.Name.Trim(),
+        Description = ProductRules.NormalizeOptional(input.Description),
+        IsVisible = input.IsVisible,
+    };
 
     private static Product Apply(ProductInput input, Product product)
     {
