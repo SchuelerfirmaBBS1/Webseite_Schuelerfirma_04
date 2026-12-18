@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from 'vue'
-import { CalendarDays } from '@lucide/vue'
+import { CalendarDays, Lightbulb, Store, Users } from '@lucide/vue'
 import type { PublicEvent } from '@/api/events'
 import { useEventList } from '@/composables/useEventList'
 import { mainPhoto, photoAlt, photosOf } from '@/utils/eventPhotos'
@@ -12,6 +12,10 @@ import EventInfo from '@/components/events/EventInfo.vue'
 import EventMeta from '@/components/events/EventMeta.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
+import BaseHeading from '@/components/base/BaseHeading.vue'
+import BaseIcon from '@/components/base/BaseIcon.vue'
+import BaseImage from '@/components/base/BaseImage.vue'
+import BaseSection from '@/components/base/BaseSection.vue'
 import BaseShape from '@/components/base/BaseShape.vue'
 import BaseSticker from '@/components/base/BaseSticker.vue'
 
@@ -96,181 +100,102 @@ function openQuiz() {
   </div>
 </section>
 
-<!-- Product teaser -->
-<section id="produkte" class="products-section">
-  <div class="products-teaser-container">
-
-    <div class="products-teaser-heading">
-      <div>
-        <span class="eyebrow">Produkte</span>
-        <h2>
-          Kreative Ideen.
-          <span>Handgemacht & durchdacht.</span>
-        </h2>
-      </div>
-    </div>
-
-    <div class="products-teaser-grid">
-
-      <!-- PRINT -->
-      <article class="products-teaser-card print-teaser">
-        <div class="teaser-visual">
-          <img
-            class="teaser-image"
-            src="/images/3D-Druck.png"
-            alt="3D-gedrucktes Objekt neben einem 3D-Drucker"
-            loading="lazy"
-          />
-          <div class="teaser-image-overlay"></div>
-
-          <span class="teaser-word">PRINT</span>
-          <span class="teaser-tag">TECHNOLOGIE & NACHHALTIGKEIT</span>
-        </div>
-
-        <div class="teaser-info">
-          <div>
-            <!-- The whole card links to the product page via this stretched title link -->
-            <h3><RouterLink to="/produkte" class="teaser-link">Aus Ideen wird etwas Greifbares.</RouterLink></h3>
-            <p>
-              Wir verwandeln recycelten Kunststoff in neue,
-              praktische und kreative 3D-Druck-Produkte.
-            </p>
-          </div>
-          <span class="teaser-arrow" aria-hidden="true"></span>
-        </div>
-      </article>
-
-      <!-- HANDWERK -->
-      <article class="products-teaser-card handwerk-teaser">
-        <div class="teaser-visual">
-          <img
-            class="teaser-image"
-            src="/images/Handwerk.png"
-            alt="Handgefertigte Holzfiguren und Holzarbeiten"
-            loading="lazy"
-          />
-          <div class="teaser-image-overlay"></div>
-
-          <span class="teaser-word">HANDWERK</span>
-          <span class="teaser-tag">KOOPERATION MIT DER BBS II</span>
-        </div>
-
-        <div class="teaser-info">
-          <div>
-            <h3><RouterLink to="/produkte" class="teaser-link">Mit Liebe zum Detail gefertigt.</RouterLink></h3>
-            <p>
-              Gemeinsam mit der BBS II bieten wir handgefertigte
-              Holzprodukte an, bei denen Kreativität und
-              handwerkliches Können zusammenkommen.
-            </p>
-          </div>
-          <span class="teaser-arrow" aria-hidden="true"></span>
-        </div>
-      </article>
-
-    </div>
-
-    <!-- BITE -->
-    <div class="products-bite-note">
-
-      <div class="bite-note-copy">
-        <span class="bite-note-label">UND NATÜRLICH AUCH BITE</span>
+<!-- About us, part 1: the team on a dark band (Micky's redesign, rebuilt from the design system).
+     Not the last section of the page, so dark is fine here -->
+<BaseSection id="ueber-uns" tone="dark" class="about-team">
+  <div class="team-intro">
+    <div class="team-copy">
+      <BaseHeading inverse eyebrow="Das Team hinter Print&Bite" title="Wir sind" highlight="Print & Bite!">
         <p>
-          Neben unseren Produkten gibt es bei uns auch selbstgemachte
-          Snacks und Backwaren – frisch zubereitet und mit viel Freude
-          gemacht.
+          Eine Klasse, viele Ideen und ein gemeinsames Ziel: Wir machen aus Kreativität
+          echte Produkte. Lerne die Menschen und Ideen hinter unserer Schülerfirma kennen.
         </p>
-      </div>
+      </BaseHeading>
 
-      <span class="bite-note-word">BITE</span>
+      <!-- The one call-to-action of this area: accent (terracotta), no arrow (styleguide) -->
+      <BaseButton variant="accent" to="/ueber-uns" class="team-more">Mehr über uns</BaseButton>
     </div>
 
-  </div>
-</section>
-
-
-
-<!-- Sustainability section -->
-<section class="sustainability-section">
-  <BaseShape variant="outline" color="cream" class="sustainability-outline" />
-  <BaseShape variant="circle" color="blue" class="sustainability-circle" />
-  <div class="sustainability-layout">
-    <div class="sustainability-copy">
-      <p class="eyebrow eyebrow--inverse">Nachhaltigkeit</p>
-
-      <h2>
-        Aus Alt wird
-        <span>etwas Neues.</span>
-      </h2>
-
-      <p class="sustainability-lead">
-        Nachhaltigkeit beginnt bei den Materialien.
-      </p>
-
-      <p class="sustainability-description">
-        Für unsere PRINT-Produkte verwenden wir recyceltes
-        Kunststofffilament. So werden bereits verwendete
-        Kunststoffe zur Grundlage für neue kreative Ideen.
-      </p>
-
-      <p class="sustainability-description">
-        Wie aus Kunststoffresten wieder neues Filament entstehen
-        kann, zeigt die Recyclingfabrik aus
-        Braunschweig.
-      </p>
-
-      <!-- Standalone link: text variant with the curl arrow (styleguide example) -->
-      <BaseButton
-        variant="text"
-        curl
-        href="https://www.recyclingfabrik.com/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="sustainability-link"
-      >
-        Die Recyclingfabrik kennenlernen
-      </BaseButton>
-    </div>
-
-    <div class="recycling-process">
-
-      <!-- Styleguide cards without media (BaseCard); the tilts and stepped heights stay from the collage -->
-      <div class="process-grid">
-        <BaseCard tag="Sammeln" title="Kunststoffreste" class="process-card">
-          <p>Fehldrucke und andere Reste aus dem 3D-Druck werden gesammelt.</p>
-        </BaseCard>
-
-        <BaseCard tag="Aufbereiten" title="Neues Granulat" class="process-card">
-          <p>Das Material wird sortiert und zerkleinert, sodass es weiterverarbeitet werden kann.</p>
-        </BaseCard>
-
-        <BaseCard tag="Wiederverwenden" title="Neues Filament" class="process-card">
-          <p>Aus dem aufbereiteten Kunststoff wird neues Filament für den 3D-Druck hergestellt.</p>
-        </BaseCard>
-      </div>
+    <div class="team-photo">
+      <BaseImage
+        src="/images/artefakt/team-ha26b-gross.jpg"
+        alt="Die Klasse HA26B, das Team hinter PRINT&BITE"
+        ratio="4 / 3"
+        frame="organic"
+      />
+      <!-- Two stickers in clearly different colours, mirrored: "Unser Team" on the top right corner,
+           the caption on the bottom left corner; salt crumbs centred on the left edge -->
+      <BaseSticker tone="terracotta" tilt="right" class="team-photo-badge">Unser Team</BaseSticker>
+      <BaseSticker tone="cream" class="team-photo-caption">Team HA26B</BaseSticker>
+      <BaseDecor kind="salt" size="sm" color="cream" class="team-photo-salt" />
     </div>
   </div>
 
-  <!-- Styleguide card (BaseCard); the "?" blob stays as the section's playful accent -->
-  <BaseCard tag="Wissen entdecken" title="Plastik, Meer und du" class="sustainability-quiz">
-    <p>
-      Wir drucken mit recyceltem Kunststoff, weil Plastik nicht ins Meer gehört.
-      Wie viel weißt du darüber? Finde es im Wasser-Quiz heraus!
-    </p>
+  <ul class="team-facts">
+    <li class="team-fact">
+      <span class="team-fact-icon team-fact-icon--terracotta"><BaseIcon :icon="Users" /></span>
+      <div>
+        <h3>Eine Klasse.</h3>
+        <p>Gemeinsam als HA26B.</p>
+      </div>
+    </li>
+    <li class="team-fact">
+      <span class="team-fact-icon team-fact-icon--blue"><BaseIcon :icon="Store" /></span>
+      <div>
+        <h3>Ein Unternehmen.</h3>
+        <p>Von der Idee bis zum Verkauf.</p>
+      </div>
+    </li>
+    <li class="team-fact">
+      <span class="team-fact-icon team-fact-icon--cream"><BaseIcon :icon="Lightbulb" /></span>
+      <div>
+        <h3>Viele Ideen.</h3>
+        <p>Kreativität trifft Praxis.</p>
+      </div>
+    </li>
+  </ul>
 
-    <BaseButton variant="primary" class="quiz-start" @click="openQuiz">Quiz starten</BaseButton>
-
-    <div class="quiz-decoration" aria-hidden="true">
-      <span>?</span>
+  <!-- The three areas: light cards on the dark band, stepped like Micky's -->
+  <div class="team-areas">
+    <div class="team-areas-head">
+      <BaseHeading inverse eyebrow="Unsere Bereiche" title="Drei Bereiche." highlight="Eine gemeinsame Idee.">
+        <p>Unterschiedliche Produkte, kreative Ideen und ein gemeinsames Unternehmen.</p>
+      </BaseHeading>
+      <!-- Standalone link: text variant with the curl arrow (styleguide: curl only without border) -->
+      <BaseButton variant="text" curl to="/produkte" class="team-areas-link">Zu unseren Produkten</BaseButton>
     </div>
-  </BaseCard>
 
-  <!-- The quiz opens full screen in place; loaded only when it is opened the first time -->
-  <BaseModal v-model:open="quizOpen" size="full" eyebrow="Wissen entdecken" title="Wasserspiel-Quiz">
-    <WaterQuiz v-if="quizLoaded" />
-  </BaseModal>
-</section>
-
+    <ul class="team-area-grid">
+      <li class="team-area">
+        <div class="team-area-top">
+          <span>01 / Print</span>
+          <BaseDecor kind="salt" size="sm" color="terracotta" />
+        </div>
+        <h4>Print<span>.</span></h4>
+        <p class="team-area-subtitle">Technologie &amp; Nachhaltigkeit</p>
+        <p>Wir fertigen kreative Produkte im 3D-Druck und verwenden dafür ausschließlich recyceltes Plastik.</p>
+      </li>
+      <li class="team-area team-area--white">
+        <div class="team-area-top">
+          <span>02 / Bite</span>
+          <BaseDecor kind="salt" size="sm" color="blue" />
+        </div>
+        <h4>Bite<span>.</span></h4>
+        <p class="team-area-subtitle">Genuss aus eigener Herstellung</p>
+        <p>Wir backen frische Pizzaschnecken selbst und bieten leckere Brezeln für den kleinen Hunger an.</p>
+      </li>
+      <li class="team-area">
+        <div class="team-area-top">
+          <span>03 / Handwerk</span>
+          <BaseDecor kind="salt" size="sm" color="sage" />
+        </div>
+        <h4>Handwerk<span>.</span></h4>
+        <p class="team-area-subtitle">Handwerk &amp; Kooperation</p>
+        <p>Gemeinsam mit der BBS 2 vertreiben wir hochwertige, handwerklich gefertigte Holzprodukte.</p>
+      </li>
+    </ul>
+  </div>
+</BaseSection>
 
 
 <!-- Upcoming events section -->
@@ -354,138 +279,109 @@ function openQuiz() {
 
 
 
-<!-- About us section -->
-<section id="ueber-uns" class="about-section">
-  <div class="about-container">
+<!-- Sustainability section -->
+<section class="sustainability-section">
+  <BaseShape variant="outline" color="cream" class="sustainability-outline" />
+  <BaseShape variant="circle" color="blue" class="sustainability-circle" />
+  <div class="sustainability-layout">
+    <div class="sustainability-copy">
+      <p class="eyebrow eyebrow--inverse">Nachhaltigkeit</p>
 
-    <div class="about-intro">
-      <div class="about-photo">
-        <!-- Big swirl behind the photo's top left corner, peeking out -->
-        <BaseDecor kind="swirl" size="lg" class="about-photo-swirl" />
-        <!-- Same team photo as on the about page -->
-        <img
-          src="/images/artefakt/team-ha26b-gross.jpg"
-          alt="Die Klasse HA26B, das Team hinter PRINT&BITE"
-        />
-        <BaseSticker tilt="left" class="about-photo-caption">Das Team hinter Print & Bite</BaseSticker>
-      </div>
+      <h2>
+        Aus Alt wird
+        <span>etwas Neues.</span>
+      </h2>
 
-      <div class="about-intro-copy">
-        <span class="eyebrow">Über uns</span>
-        <h2>Wir sind <span>Print & Bite!</span></h2>
-
-        <p>
-          Die Schülerfirma der Klasse HA26B an der einjährigen
-          Berufsfachschule Wirtschaft mit dem Schwerpunkt Handel und IT
-          an der BBS 1 in Lüneburg.
-        </p>
-
-        <p class="about-name">
-          Der Name ist bei uns Programm:
-        </p>
-
-        <p>
-          Wir verbinden moderne Technologie mit leckerem Genuss und
-          handgemachter Qualität.
-        </p>
-
-        <!-- Standalone link: text link with the curl arrow (styleguide: curl only without border) -->
-        <BaseButton variant="text" curl to="/ueber-uns" class="about-more-link">Mehr über uns</BaseButton>
-      </div>
-    </div>
-
-    <div class="about-who">
-      <span class="eyebrow">WER WIR SIND</span>
-      <h3>Eine Klasse. Ein Unternehmen. Viele Ideen.</h3>
-
-      <p>
-        Hinter Print & Bite steht die gesamte Klasse HA26B. Als angehende
-        Spezialisten für Handel und IT lernen wir Wirtschaft nicht nur aus
-        Büchern, sondern führen unser eigenes reales Unternehmen. Von der
-        technischen Umsetzung im 3D-Druck über das Backen in der Küche bis
-        hin zum Verkauf und dem Marketing liegt alles komplett in unserer Hand.
+      <p class="sustainability-lead">
+        Nachhaltigkeit beginnt bei den Materialien.
       </p>
+
+      <p class="sustainability-description">
+        Für unsere PRINT-Produkte verwenden wir recyceltes
+        Kunststofffilament. So werden bereits verwendete
+        Kunststoffe zur Grundlage für neue kreative Ideen.
+      </p>
+
+      <p class="sustainability-description">
+        Wie aus Kunststoffresten wieder neues Filament entstehen
+        kann, zeigt die Recyclingfabrik aus
+        Braunschweig.
+      </p>
+
+      <!-- Standalone link: text variant with the curl arrow (styleguide example) -->
+      <BaseButton
+        variant="text"
+        curl
+        href="https://www.recyclingfabrik.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sustainability-link"
+      >
+        Die Recyclingfabrik kennenlernen
+      </BaseButton>
     </div>
 
-    <div class="about-areas">
-      <div class="about-areas-heading">
-        <span class="eyebrow">WAS WIR MACHEN</span>
-        <h3>Drei Bereiche, eine gemeinsame Idee.</h3>
-        <p>
-          Unsere Schülerfirma teilt sich in drei kreative und nachhaltige
-          Bereiche auf:
-        </p>
-      </div>
+    <div class="recycling-process">
 
-      <div class="about-area-grid">
-        <article class="about-area-card">
-          <span class="about-area-number">01</span>
-          <h4>Print</h4>
-          <span class="about-area-subtitle">Technologie & Nachhaltigkeit</span>
-          <p>
-            Wir fertigen moderne Produkte im 3D-Druck, für die wir
-            ausschließlich recyceltes Plastik verwenden. Nachhaltigkeit
-            steht bei uns im Fokus!
-          </p>
-        </article>
+      <!-- Styleguide cards without media (BaseCard); the tilts and stepped heights stay from the collage -->
+      <div class="process-grid">
+        <BaseCard tag="Sammeln" title="Kunststoffreste." class="process-card">
+          <p>Fehldrucke und andere Reste aus dem 3D-Druck werden gesammelt.</p>
+        </BaseCard>
 
-        <article class="about-area-card">
-          <span class="about-area-number">02</span>
-          <h4>Bite</h4>
-          <span class="about-area-subtitle">Genuss aus eigener Herstellung</span>
-          <p>
-            Für den perfekten Snack zwischendurch backen wir frische
-            Pizzaschnecken selbst und bieten leckere Brezeln an.
-          </p>
-        </article>
+        <BaseCard tag="Aufbereiten" title="Neues Granulat." class="process-card">
+          <p>Das Material wird sortiert und zerkleinert, sodass es weiterverarbeitet werden kann.</p>
+        </BaseCard>
 
-        <article class="about-area-card">
-          <span class="about-area-number">03</span>
-          <h4>Kooperation & Handwerk</h4>
-          <span class="about-area-subtitle">Gemeinsam etwas schaffen</span>
-          <p>
-            In enger Zusammenarbeit mit der BBS 2 vertreiben wir außerdem
-            hochwertige handwerklich Holzprodukte.
-          </p>
-        </article>
+        <BaseCard tag="Wiederverwenden" title="Neues Filament." class="process-card">
+          <p>Aus dem aufbereiteten Kunststoff wird neues Filament für den 3D-Druck hergestellt.</p>
+        </BaseCard>
       </div>
     </div>
-
-    <div class="about-why">
-      <div class="about-why-heading">
-        <span class="eyebrow eyebrow--inverse">WARUM WIR DAS MACHEN</span>
-        <h3>Mehr als nur Unterricht.</h3>
-      </div>
-
-      <div class="about-why-copy">
-        <p>
-          Durch den Schwerpunkt Handel und IT verbinden wir kaufmännisches
-          Wissen mit digitaler Praxis. Wir lernen, wie man Produkte
-          kalkuliert, Kunden begeistert und nachhaltige Prozesse umsetzt.
-          Die Schülerfirma ist für uns als Klasse HA26B der perfekte Start
-          in die berufliche Zukunft, bei dem wir als Team zusammenwachsen
-          und echte Verantwortung übernehmen.
-        </p>
-
-        <p class="about-closing">
-          Unterstützt unsere Schülerfirma und probiert unsere Produkte –
-          wir freuen uns auf euch!
-        </p>
-      </div>
-    </div>
-
   </div>
+
+  <!-- Styleguide card (BaseCard); the "?" blob stays as the section's playful accent -->
+  <BaseCard tag="Wissen entdecken" title="Plastik, Meer und du." class="sustainability-quiz">
+    <p>
+      Wir drucken mit recyceltem Kunststoff, weil Plastik nicht ins Meer gehört.
+      Wie viel weißt du darüber? Finde es im Wasser-Quiz heraus!
+    </p>
+
+    <BaseButton variant="primary" class="quiz-start" @click="openQuiz">Quiz starten</BaseButton>
+
+    <div class="quiz-decoration" aria-hidden="true">
+      <span>?</span>
+    </div>
+  </BaseCard>
+
+  <!-- The quiz opens full screen in place; loaded only when it is opened the first time -->
+  <BaseModal v-model:open="quizOpen" size="full" eyebrow="Wissen entdecken" title="Wasserspiel-Quiz">
+    <WaterQuiz v-if="quizLoaded" />
+  </BaseModal>
 </section>
+
+<!-- Contact call-to-action. Own cream section, since the last section before the footer is never
+     dark (it would merge with the footer); a white card like the notes on Termine/Archiv -->
+<BaseSection tone="cream" class="contact-cta">
+  <div class="contact-card">
+    <BaseHeading eyebrow="Kontakt" title="Noch Fragen?" highlight="Kontaktiere uns.">
+      <p>
+        Ob zu unseren Produkten, Terminen oder unserer Schülerfirma:
+        Schreib uns einfach, wir melden uns bei dir.
+      </p>
+    </BaseHeading>
+    <BaseButton variant="primary" to="/kontakt" class="contact-button">Zum Kontaktformular</BaseButton>
+  </div>
+</BaseSection>
   </main>
 </template>
 
 
 <style scoped src="../assets/css/home/home.css"></style>
 <style scoped src="../assets/css/home/hero.css"></style>
-<style scoped src="../assets/css/home/products.css"></style>
 <style scoped src="../assets/css/home/sustainability.css"></style>
 <style scoped src="../assets/css/home/events.css"></style>
-<style scoped src="../assets/css/home/about.css"></style>
+<style scoped src="../assets/css/home/team.css"></style>
 
 <style scoped>
 /* Page-specific responsive rules (the rest lives in assets/css/home/) */

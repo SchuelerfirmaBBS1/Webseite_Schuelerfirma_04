@@ -97,7 +97,7 @@ function openLabel(event: PublicEvent): string {
       <div class="bereich-kopf">
         <div class="bereich-titel">
           <span class="bereich-nummer" aria-hidden="true">01</span>
-          <BaseHeading inverse eyebrow="Unsere Erinnerungen" title="Einblicke &amp; Rückblicke" />
+          <BaseHeading inverse eyebrow="Unsere Erinnerungen" title="Einblicke &amp; Rückblicke." />
         </div>
 
         <span v-if="!loading && !failed" class="ergebnis-anzahl" aria-live="polite">
@@ -141,7 +141,7 @@ function openLabel(event: PublicEvent): string {
       </div>
 
       <div v-else-if="vergangeneTermine.length === 0" class="leerzustand">
-        <h3>Noch keine Rückblicke</h3>
+        <h3>Noch keine Rückblicke.</h3>
         <p>Sobald unsere ersten Termine vorbei sind, findet ihr sie hier mit ihren Fotos.</p>
       </div>
 
@@ -168,7 +168,7 @@ function openLabel(event: PublicEvent): string {
           <BaseIcon :icon="Images" size="lg" />
         </div>
 
-        <h3>Keine Beiträge gefunden</h3>
+        <h3>Keine Beiträge gefunden.</h3>
         <p>Versuche es mit einem anderen Suchbegriff oder Jahr.</p>
 
         <BaseButton

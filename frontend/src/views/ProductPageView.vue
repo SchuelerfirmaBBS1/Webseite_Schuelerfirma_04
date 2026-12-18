@@ -146,7 +146,7 @@ onMounted(load)
     <BaseSection as="header" tone="cream">
       <div class="hero">
         <div class="hero__copy enter">
-          <BaseHeading eyebrow="Unsere Produkte" title="Unsere Produkte" :level="1">
+          <BaseHeading eyebrow="Unsere Produkte" title="Unsere Produkte." :level="1">
             <p>Alles, was wir in der Schülerfirma drucken, backen und bauen.</p>
           </BaseHeading>
           <!-- Like the front page hero: one primary (presses in on hover), one secondary -->
@@ -168,10 +168,11 @@ onMounted(load)
             tilt="right"
             class="hero__frame-main"
           />
-          <!-- Cut-out on white (assets/bite), padded so the circle never cuts the snail -->
+          <!-- Stock photo (Pexels, Hert Niks, free licence) until we have our own; square crop around
+               the plate, so the circle shows all the snails -->
           <BaseFrame
-            src="/images/artefakt/produkte-pizzaschnecke.jpg"
-            alt="Eine selbst gebackene Pizzaschnecke"
+            src="/images/artefakt/produkte-pizzaschnecken.jpg"
+            alt="Pizzaschnecken auf einem dunklen Teller"
             plate="terracotta"
             label="selbst gemacht"
             label-tone="blue"

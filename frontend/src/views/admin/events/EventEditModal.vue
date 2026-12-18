@@ -17,6 +17,7 @@ import AdminImagesEditor from '@/components/admin/AdminImagesEditor.vue'
 import { useAdminErrors } from '@/components/admin/useAdminErrors'
 import { useAuthStore } from '@/stores/auth'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
 import BaseField from '@/components/base/BaseField.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
@@ -75,6 +76,24 @@ const imagesEditor = useTemplateRef<InstanceType<typeof AdminImagesEditor>>('ima
 const session = ref(0)
 
 const hasStartTime = computed(() => form.startTime !== '')
+
+/* Times and the last day only show when asked for, so a simple all-day event is just one date.
+   Set from the loaded event; unticking clears the hidden values, so nothing invisible is saved */
+const withTime = ref(false)
+const multiDay = ref(false)
+/** The options appear once there is a date (or when they already hold values) */
+const showDateOptions = computed(() => form.startDate !== '' || withTime.value || multiDay.value)
+
+watch(withTime, (checked) => {
+  if (!checked) {
+    form.startTime = ''
+    form.endTime = ''
+  }
+})
+
+watch(multiDay, (checked) => {
+  if (!checked) form.endDate = ''
+})
 const descriptionHint = computed(() => {
   const left = EVENT_DESCRIPTION_MAX - form.description.trim().length
   const count = left >= 0 ? `noch ${left}` : `${-left} zu viel`
@@ -123,6 +142,8 @@ function fill(event: AdminEvent | null) {
   form.startTime = event?.startTime ?? ''
   form.endDate = event?.endDate ?? ''
   form.endTime = event?.endTime ?? ''
+  withTime.value = form.startTime !== ''
+  multiDay.value = form.endDate !== ''
   clearErrors()
 }
 
@@ -235,35 +256,53 @@ function imagesChanged(images: AdminImage[]) {
       <BaseNotice v-if="savedNotice">{{ savedNotice }}</BaseNotice>
 
       <form :id="formId" class="event-edit__form" @submit.prevent="save">
-        <BaseField label="Name" required :error="errors.name">
-          <BaseInput v-model="form.name" :maxlength="EVENT_NAME_MAX" autocomplete="off" />
-        </BaseField>
-
-        <BaseField label="Ort" required :error="errors.location" hint="Zum Beispiel BBS I Lüneburg, Pausenhalle.">
-          <BaseInput v-model="form.location" :maxlength="EVENT_LOCATION_MAX" autocomplete="off" />
-        </BaseField>
-
+        <!-- What and where -->
         <div class="event-edit__pair">
-          <BaseField label="Startdatum" required :error="errors.startDate">
-            <BaseInput v-model="form.startDate" type="date" />
+          <BaseField label="Name" required :error="errors.name">
+            <BaseInput v-model="form.name" :maxlength="EVENT_NAME_MAX" autocomplete="off" />
           </BaseField>
-          <BaseField label="Beginn" :error="errors.startTime" hint="Leer lassen für einen ganztägigen Termin.">
-            <BaseInput v-model="form.startTime" type="time" />
+
+          <!-- No hints inside the side-by-side pairs: a hint pushes its input down, out of line with the
+               neighbour. The example goes into the placeholder instead -->
+          <BaseField label="Ort" required :error="errors.location">
+            <BaseInput
+              v-model="form.location"
+              :maxlength="EVENT_LOCATION_MAX"
+              autocomplete="off"
+              placeholder="z. B. BBS I Lüneburg, Pausenhalle"
+            />
           </BaseField>
         </div>
 
-        <div class="event-edit__pair">
-          <BaseField label="Enddatum" :error="errors.endDate" hint="Nur bei mehrtägigen Terminen.">
-            <BaseInput v-model="form.endDate" type="date" :min="form.startDate || undefined" />
-          </BaseField>
-          <BaseField
-            label="Ende"
-            :error="errors.endTime"
-            :hint="hasStartTime ? 'Optional.' : 'Erst möglich, wenn ein Beginn eingetragen ist.'"
-          >
-            <BaseInput v-model="form.endTime" type="time" :disabled="!hasStartTime" />
-          </BaseField>
-        </div>
+        <!-- When: one date by default; times and the last day only on request -->
+        <fieldset class="event-edit__group">
+          <legend class="event-edit__legend">Wann?</legend>
+
+          <div class="event-edit__pair">
+            <BaseField :label="multiDay ? 'Erster Tag' : 'Datum'" required :error="errors.startDate">
+              <BaseInput v-model="form.startDate" type="date" />
+            </BaseField>
+
+            <BaseField v-if="multiDay" label="Letzter Tag" required :error="errors.endDate">
+              <BaseInput v-model="form.endDate" type="date" :min="form.startDate || undefined" required />
+            </BaseField>
+          </div>
+
+          <div v-if="showDateOptions" class="event-edit__options">
+            <BaseCheckbox v-model="withTime">Mit Uhrzeit (sonst ganztägig)</BaseCheckbox>
+            <BaseCheckbox v-model="multiDay">Geht über mehrere Tage</BaseCheckbox>
+          </div>
+
+          <div v-if="withTime" class="event-edit__pair">
+            <BaseField label="Beginn" required :error="errors.startTime">
+              <BaseInput v-model="form.startTime" type="time" required />
+            </BaseField>
+            <!-- The backend allows an end time only together with a start time -->
+            <BaseField v-if="hasStartTime" label="Ende (optional)" :error="errors.endTime">
+              <BaseInput v-model="form.endTime" type="time" />
+            </BaseField>
+          </div>
+        </fieldset>
 
         <BaseField label="Beschreibung" :error="errors.description" :hint="descriptionHint">
           <BaseTextarea v-model="form.description" :rows="4" :maxlength="EVENT_DESCRIPTION_MAX" />
@@ -323,12 +362,52 @@ function imagesChanged(images: AdminImage[]) {
   gap: var(--space-md);
 }
 
-/* Date and time side by side as soon as both fit */
+/* The form is the container for the pairs below */
+.event-edit__form {
+  container-type: inline-size;
+}
+
+/* One column on narrow screens; two fixed columns once the form is 30rem wide. Fixed columns keep
+   a single field (date without a last day, start without an end) half wide and in line */
 .event-edit__pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   align-items: start;
+}
+
+/* "Wann?": a quiet group with a thin line on top, no box */
+.event-edit__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-md) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-grey);
+}
+
+.event-edit__legend {
+  /* float takes the legend out of the border line, so it sits inside the group like a heading */
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-family: var(--font-display), serif;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heading);
+}
+
+.event-edit__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+@container (min-width: 30rem) {
+  .event-edit__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .event-edit__hint {

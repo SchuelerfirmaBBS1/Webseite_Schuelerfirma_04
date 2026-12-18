@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { type DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h } from 'vue'
@@ -111,6 +111,13 @@ async function mountView(): Promise<VueWrapper> {
 const button = (wrapper: VueWrapper, text: string) =>
   wrapper.findAll('button').find((candidate) => candidate.text().startsWith(text))!
 
+/** The control of the field (or checkbox) whose label starts with `label` */
+function control(modal: Pick<DOMWrapper<Element>, 'findAll' | 'get'>, label: string) {
+  const match = modal.findAll('label').find((candidate) => candidate.text().startsWith(label))
+  if (!match) throw new Error(`No field labelled ${label}`)
+  return modal.get(`[id="${match.attributes('for')}"]`)
+}
+
 async function openEdit(wrapper: VueWrapper, index: number) {
   await wrapper.findAll('button').filter((b) => b.text().startsWith('Bearbeiten'))[index]!.trigger('click')
   await flushPromises()
@@ -158,13 +165,12 @@ describe('EventsView', () => {
     await button(wrapper, 'Termin anlegen').trigger('click')
     await flushPromises()
     const modal = wrapper.getComponent(EventEditModal)
-    const inputs = modal.findAll('input')
-    await inputs[0]!.setValue('Weihnachtsmarkt')
-    await inputs[1]!.setValue('BBS I Lüneburg')
-    await inputs[2]!.setValue('2026-12-05')
-    await inputs[3]!.setValue('14:00')
-    await inputs[4]!.setValue('2026-12-05')
-    await inputs[5]!.setValue('18:00')
+    await control(modal, 'Name').setValue('Weihnachtsmarkt')
+    await control(modal, 'Ort').setValue('BBS I Lüneburg')
+    await control(modal, 'Datum').setValue('2026-12-05')
+    await control(modal, 'Mit Uhrzeit').setValue(true)
+    await control(modal, 'Beginn').setValue('14:00')
+    await control(modal, 'Ende').setValue('18:00')
     await modal.get('form').trigger('submit')
     await flushPromises()
 
@@ -183,16 +189,42 @@ describe('EventsView', () => {
     wrapper.unmount()
   })
 
-  it('clears and locks the end time without a start time', async () => {
+  it('shows only the date at first; times and the last day on request', async () => {
+    mockApi()
+    const wrapper = await mountView()
+    await button(wrapper, 'Termin anlegen').trigger('click')
+    await flushPromises()
+    const modal = wrapper.getComponent(EventEditModal)
+    const labels = () => modal.findAll('label').map((label) => label.text().replace('*', '').trim())
+
+    expect(labels()).not.toContain('Mit Uhrzeit (sonst ganztägig)')
+    await control(modal, 'Datum').setValue('2026-12-05')
+    expect(labels()).toContain('Mit Uhrzeit (sonst ganztägig)')
+    expect(labels()).not.toContain('Beginn')
+
+    await control(modal, 'Mit Uhrzeit').setValue(true)
+    expect(labels()).toContain('Beginn')
+    expect(labels()).not.toContain('Ende (optional)')
+    await control(modal, 'Beginn').setValue('10:00')
+    expect(labels()).toContain('Ende (optional)')
+
+    await control(modal, 'Geht über mehrere Tage').setValue(true)
+    expect(labels()).toEqual(expect.arrayContaining(['Erster Tag', 'Letzter Tag']))
+    wrapper.unmount()
+  })
+
+  it('opens an event with times ticked and clears them when unticked', async () => {
     mockApi()
     const wrapper = await mountView()
     const modal = await openEdit(wrapper, 0)
-    const [, , , startTime, , endTime] = modal.findAll('input')
 
-    expect((endTime!.element as HTMLInputElement).value).toBe('18:00')
-    await startTime!.setValue('')
-    expect((endTime!.element as HTMLInputElement).value).toBe('')
-    expect(endTime!.attributes('disabled')).toBeDefined()
+    expect((control(modal, 'Mit Uhrzeit').element as HTMLInputElement).checked).toBe(true)
+    expect((control(modal, 'Ende').element as HTMLInputElement).value).toBe('18:00')
+    await control(modal, 'Mit Uhrzeit').setValue(false)
+    expect(modal.findAll('label').some((label) => label.text().startsWith('Beginn'))).toBe(false)
+
+    await control(modal, 'Mit Uhrzeit').setValue(true)
+    expect((control(modal, 'Beginn').element as HTMLInputElement).value).toBe('')
     wrapper.unmount()
   })
 

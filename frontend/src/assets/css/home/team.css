@@ -1,0 +1,250 @@
+/* =========================================
+   ABOUT US, PART 1: THE TEAM (dark band)
+   Micky's redesign, built from the design system: BaseSection dark, BaseHeading,
+   BaseButton accent, BaseImage organic, BaseSticker, BaseDecor. Mobile first.
+========================================= */
+
+/* Text first, photo below on phones; side by side from 64rem */
+.team-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 64rem) {
+  .team-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+
+.team-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+/* Photo flush with the content edges (same edges as the fact cards below) */
+.team-photo {
+  position: relative;
+}
+
+/* "Unser Team" sticker on the photo's top right corner: centred on it vertically; to the right it sticks
+   out at most as far as the page margin allows, so it is never cut off on phones */
+.team-photo-badge {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: calc(min(2.25rem, var(--container-padding)) * -1);
+  /* translate, not transform: BaseSticker owns transform (tilt and hover), so the offset stays */
+  translate: 0 -50%;
+}
+
+/* Caption sticker: the mirror of the top one, centred on the bottom left corner vertically and
+   sticking out to the left as far as the top one does to the right */
+.team-photo-caption {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: calc(min(2.25rem, var(--container-padding)) * -1);
+  translate: 0 50%;
+}
+
+/* Salt crumbs (1.5rem), centred on the photo's left edge in the upper third; half of it fits into
+   the smallest page margin */
+.team-photo-salt {
+  position: absolute;
+  z-index: 2;
+  top: 30%;
+  left: 0;
+  translate: -50% -50%;
+}
+
+/* =========================================
+   FACTS: three short points below
+========================================= */
+
+.team-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  margin: var(--space-xl) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .team-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+}
+
+/* Outlined card on the dark band: line like the footer's, organic corners */
+.team-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid color-mix(in srgb, var(--color-white) 15%, transparent);
+  border-radius: var(--radius-organic);
+}
+
+.team-fact h3 {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-white);
+  font-size: var(--text-lg);
+}
+
+.team-fact p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+/* Icon badge (decorative, BaseIcon is aria-hidden), same size as the "01" badges on Termine and
+   Archiv; three core colours */
+.team-fact-icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-ink);
+}
+
+.team-fact-icon--blue {
+  background: var(--color-blue);
+  color: var(--color-white);
+}
+
+.team-fact-icon--cream {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+/* =========================================
+   THE THREE AREAS: light cards on the dark band
+========================================= */
+
+.team-areas {
+  margin-top: var(--space-xl);
+}
+
+/* Heading with its intro below, then the link to the products */
+.team-areas-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.team-area-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Three in a row from 48rem, stepped downwards like Micky's (second and third card lower) */
+@media (min-width: 48rem) {
+  .team-area-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .team-area:nth-child(2) {
+    margin-top: var(--space-md);
+  }
+
+  .team-area:nth-child(3) {
+    margin-top: calc(var(--space-md) * 2);
+  }
+}
+
+/* Cream card (white for the middle one), organic corners mirrored on the middle card */
+.team-area {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-organic);
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.team-area--white {
+  border-radius: 8px 24px 8px 24px;
+  background: var(--color-white);
+}
+
+.team-area-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.team-area h4 {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--text-xl);
+}
+
+/* The full stop after the title as a small terracotta accent */
+.team-area h4 span {
+  color: var(--color-terracotta);
+}
+
+.team-area-subtitle {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.team-area p:last-child {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+/* =========================================
+   CONTACT CALL-TO-ACTION: white card on cream, text and button side by side from 48rem
+========================================= */
+
+.contact-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--border);
+  border-radius: var(--radius-organic);
+  background: var(--color-white);
+  box-shadow: var(--shadow-offset) var(--shadow-color);
+}
+
+@media (min-width: 48rem) {
+  .contact-card {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .contact-button {
+    flex-shrink: 0;
+  }
+}
+

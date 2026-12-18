@@ -112,7 +112,7 @@ function writeAnother() {
     <BaseSection as="header" tone="cream">
       <div class="contact">
         <div class="contact__intro">
-          <BaseHeading :level="1" eyebrow="Kontakt" title="Schreib uns">
+          <BaseHeading :level="1" eyebrow="Kontakt" title="Schreib uns.">
             <p>
               Du hast eine Frage zu unseren Produkten, möchtest etwas bestellen oder uns an deinen Stand
               einladen? Schick uns eine Nachricht, wir melden uns per E-Mail bei dir.

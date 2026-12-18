@@ -83,7 +83,10 @@ withDefaults(
   }
 }
 
+/* Always a blue shadow, also on dark sections (where --shadow-color is terracotta): the sticker
+   never has face and shadow in the same colour (like the accent button) */
 .base-sticker--terracotta {
+  --sticker-shadow: var(--color-blue);
   --sticker-bg: var(--color-terracotta);
 
   color: var(--color-ink);

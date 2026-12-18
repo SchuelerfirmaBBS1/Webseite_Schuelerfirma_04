@@ -57,7 +57,7 @@ function openLabel(event: PublicEvent): string {
     <BaseSection tone="dark" class="termine-bereich" aria-label="Kommende Termine">
       <div class="bereich-kopf">
         <span class="bereich-nummer" aria-hidden="true">01</span>
-        <BaseHeading inverse eyebrow="Auf einen Blick" title="Wo ihr uns findet" />
+        <BaseHeading inverse eyebrow="Auf einen Blick" title="Wo ihr uns findet." />
       </div>
 
       <p v-if="loading" class="termine-status" role="status">Termine werden geladen …</p>

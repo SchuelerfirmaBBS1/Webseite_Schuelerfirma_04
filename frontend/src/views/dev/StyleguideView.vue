@@ -75,6 +75,8 @@ import {
   Trash2,
   UserPlus,
   Users,
+  Store,
+  Lightbulb,
   X,
 } from '@lucide/vue'
 
@@ -176,7 +178,9 @@ const iconSet = [
   { icon: Package, name: 'Package', use: 'Admin: Produkte; Produktkarte ohne Foto (andere Kategorien)' },
   { icon: Inbox, name: 'Inbox', use: 'Admin: Kontaktanfragen' },
   { icon: Settings, name: 'Settings', use: 'Admin: Einstellungen' },
-  { icon: Users, name: 'Users', use: 'Admin: Benutzer' },
+  { icon: Users, name: 'Users', use: 'Admin: Benutzer; Startseite: eine Klasse (Team)' },
+  { icon: Store, name: 'Store', use: 'Startseite: ein Unternehmen (Verkauf)' },
+  { icon: Lightbulb, name: 'Lightbulb', use: 'Startseite: viele Ideen' },
   { icon: KeyRound, name: 'KeyRound', use: 'Admin: Passwort ändern' },
   { icon: LogOut, name: 'LogOut', use: 'Admin: Abmelden' },
   { icon: UserPlus, name: 'UserPlus', use: 'Admin: Benutzer anlegen' },
@@ -1391,8 +1395,9 @@ function fakeSubmit() {
 
       <h3 class="sub-title">BaseSticker</h3>
       <p class="note">
-        Drei Farben, sonst keine: <code>terracotta</code> (Standard), <code>blue</code> (weiße Schrift,
-        Terrakotta-Schatten, auch auf Dunkel), <code>cream</code>. Immer Überschriftenschrift, fett, leicht
+        Drei Farben, sonst keine: <code>terracotta</code> (Standard, immer blauer Schatten, auch auf
+        Dunkel), <code>blue</code> (weiße Schrift, Terrakotta-Schatten, auch auf Dunkel), <code>cream</code>.
+        Fläche und Schatten haben nie dieselbe Farbe. Immer Überschriftenschrift, fett, leicht
         schräg (<code>tilt</code> left/right). Gleiche Komponente für kurze Notizen, Hinweise im Text
         („Bald hier“) und das Label von <code>BaseFrame</code>.
       </p>

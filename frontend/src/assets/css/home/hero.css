@@ -18,9 +18,11 @@
   margin: 0;
 
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  /* The text column takes exactly the width of the headline (and buttons), the image gets the
+     rest: a fixed ratio let the wide words run into the image on large screens */
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: stretch;
-  gap: 0;
+  column-gap: var(--space-lg);
 }
 
 
@@ -65,18 +67,19 @@
 }
 
 .headline-two {
-  margin-left: 9%;
+  /* Offsets in em (relative to the headline size), not %: the column width now comes from the text */
+  margin-left: 0.6em;
   color: var(--color-blue);
   transform: rotate(-2deg);
 }
 
 .headline-three {
-  margin-left: 2%;
+  margin-left: 0.15em;
   color: var(--color-ink);
 }
 
 .headline-four {
-  margin-left: 9%;
+  margin-left: 0.6em;
   color: var(--color-ink);
 }
 
@@ -155,9 +158,9 @@
   }
 
   .hero-content {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: max-content minmax(0, 1fr);
     align-items: center;
-    gap: var(--space-sm);
+    column-gap: var(--space-lg);
     min-height: 0;
   }
 
