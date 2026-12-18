@@ -186,7 +186,7 @@ Etwa 5 Sekunden warten, dann `mailstatus` ausführen.
 podman start mailpit
 ```
 
-**Erwartung:** Beim nächsten Versuch (nach 10 bzw. 40 Sekunden) kommt die Mail in Mailpit an, `mailstatus` zeigt `Sent`. Hat es länger als etwa 50 Sekunden gedauert, steht sie auf `Failed`, dann weiter mit T7.
+**Erwartung:** Beim nächsten Versuch (nach 10 bzw. 40 Sekunden) kommt die Mail in Mailpit an, `mailstatus` zeigt `Sent`. Hat es länger als etwa 50 Sekunden gedauert, steht sie auf `Failed`, dann weiter mit T7. Ohne auf den nächsten Versuch zu warten: in Swagger `POST /api/admin/contact-requests/{id}/email` oder `POST /api/admin/contact-request-emails/retry-failed`, dann geht die wartende Mail sofort raus.
 
 ### T7: Fehlgeschlagene Mails neu starten
 
