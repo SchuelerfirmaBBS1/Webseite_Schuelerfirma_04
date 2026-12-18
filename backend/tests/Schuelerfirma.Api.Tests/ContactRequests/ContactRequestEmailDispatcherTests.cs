@@ -259,6 +259,111 @@ public sealed class ContactRequestEmailDispatcherTests : IDisposable
         Assert.Equal(ContactRequestEmail.LastErrorMaxLength, text.Length);
         Assert.StartsWith("InvalidOperationException: Zeile 1  Zeile 2", text);
     }
+
+    /// <summary>Settings that run a callback after every read, to let an "admin" act while a round is running.</summary>
+    private sealed class ObservedSettings(IApplicationSettingsRepository inner, Func<int, Task> afterRead) : IApplicationSettingsRepository
+    {
+        private int reads;
+
+        public async Task<ApplicationSettings> GetAsync(CancellationToken cancellationToken = default)
+        {
+            var settings = await inner.GetAsync(cancellationToken);
+            await afterRead(Interlocked.Increment(ref reads));
+            return settings; // the value as it was read, even if the callback changed the stored one
+        }
+
+        public Task SaveAsync(ApplicationSettings settings, CancellationToken cancellationToken = default) =>
+            inner.SaveAsync(settings, cancellationToken);
+    }
+
+    /// <summary>A dispatcher over its own store whose settings reads are observed by <paramref name="afterRead"/>.</summary>
+    private (ServiceProvider Provider, ContactRequestEmailDispatcher Dispatcher, ContactRequestService Requests, EmailDeliverySignal Signal)
+        CreateObserved(Func<IServiceProvider, int, Task> afterRead)
+    {
+        IServiceProvider? root = null;
+        var provider = new ServiceCollection()
+            .AddLogging(logging => logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace))
+            .AddSingleton<InMemoryStore>()
+            .AddSingleton<IApplicationSettingsRepository>(sp => new ObservedSettings(
+                new InMemoryApplicationSettingsRepository(sp.GetRequiredService<InMemoryStore>()),
+                reads => afterRead(root!, reads)))
+            .AddInMemoryPersistence()
+            .BuildServiceProvider();
+        root = provider;
+        var signal = new EmailDeliverySignal();
+        var observedDispatcher = new ContactRequestEmailDispatcher(
+            provider.GetRequiredService<IServiceScopeFactory>(), sender, signal, time, Options.Create(options),
+            provider.GetRequiredService<ILogger<ContactRequestEmailDispatcher>>());
+        var requests = new ContactRequestService(
+            provider.GetRequiredService<IContactRequestRepository>(), new MailAddressRules(), signal, time,
+            provider.GetRequiredService<ILogger<ContactRequestService>>());
+        return (provider, observedDispatcher, requests, signal);
+    }
+
+    private static async Task<int> SubmitWithAsync(ContactRequestService requests, string email = VisitorEmail) =>
+        (await requests.SubmitAsync(new ContactRequestInput("Erika", "Mustermann", email, "Frage", "Text"))).ContactRequestId!.Value;
+
+    [Fact]
+    public async Task AFirstContactAddressSavedWhileARoundRuns_StillReachesTheMailTheRoundMarksFailed()
+    {
+        var adminActed = false;
+        var (provider, observed, requests, signal) = CreateObserved(async (root, reads) =>
+        {
+            if (reads != 1)
+            {
+                return;
+            }
+
+            // Right after the delivery read "no address": the admin saves one, and saving queues the waiting mails.
+            // The mail is still pending, so this finds nothing.
+            await root.GetRequiredService<IApplicationSettingsRepository>()
+                .SaveAsync(new ApplicationSettings { ContactEmail = ContactEmail });
+            var requeuedBySaving = await root.GetRequiredService<IContactRequestEmailRepository>()
+                .RequeueFailedAsync(time.GetUtcNow().UtcDateTime, ContactRequestEmailService.NoContactEmailError);
+            Assert.Empty(requeuedBySaving);
+            adminActed = true;
+        });
+        using var _ = provider;
+        var id = await SubmitWithAsync(requests);
+        // Consume the signal of the submission (returns at once when one is there).
+        Assert.True(await signal.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, CancellationToken.None));
+
+        await observed.DeliverDueAsync();
+
+        Assert.True(adminActed);
+        var emails = provider.GetRequiredService<IContactRequestEmailRepository>();
+        Assert.Equal(ContactRequestEmailStatus.Pending, (await emails.GetAsync(id))!.Status);
+        // The dispatcher woke itself, so the next round starts at once.
+        Assert.True(await signal.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, CancellationToken.None));
+        Assert.Contains("A contact e-mail address was set meanwhile", logs.AllText);
+
+        await observed.DeliverDueAsync();
+
+        Assert.Equal(ContactRequestEmailStatus.Sent, (await emails.GetAsync(id))!.Status);
+        Assert.Equal(ContactEmail, Assert.Single(sender.Sent).To);
+    }
+
+    [Fact]
+    public async Task AnAddressChangedDuringARound_IsUsedForTheRemainingMailsOfThatRound()
+    {
+        var (provider, observed, requests, _) = CreateObserved(async (root, reads) =>
+        {
+            if (reads == 1)
+            {
+                await root.GetRequiredService<IApplicationSettingsRepository>()
+                    .SaveAsync(new ApplicationSettings { ContactEmail = "neu@schuelerfirma.example" });
+            }
+        });
+        using var _ = provider;
+        await provider.GetRequiredService<IApplicationSettingsRepository>()
+            .SaveAsync(new ApplicationSettings { ContactEmail = "alt@schuelerfirma.example" });
+        await SubmitWithAsync(requests, "a@example.test");
+        await SubmitWithAsync(requests, "b@example.test");
+
+        await observed.DeliverDueAsync();
+
+        Assert.Equal(["alt@schuelerfirma.example", "neu@schuelerfirma.example"], sender.Sent.Select(m => m.To));
+    }
 }
 
 /// <summary>Passes everything through, but like a database refuses to record "sent" once the token is cancelled.</summary>

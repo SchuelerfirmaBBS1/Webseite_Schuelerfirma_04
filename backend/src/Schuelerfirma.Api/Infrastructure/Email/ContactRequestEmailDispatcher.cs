@@ -71,19 +71,12 @@ public sealed class ContactRequestEmailDispatcher(
     {
         using var scope = scopes.CreateScope();
         var emails = scope.ServiceProvider.GetRequiredService<IContactRequestEmailRepository>();
+        var applicationSettings = scope.ServiceProvider.GetRequiredService<IApplicationSettingsRepository>();
         var due = await emails.GetDueAsync(Now, settings.BatchSize, cancellationToken);
-        if (due.Count == 0)
-        {
-            return 0;
-        }
-
-        // Read once per round: the recipient is the address valid when the mail goes out.
-        var contactEmail = (await scope.ServiceProvider.GetRequiredService<IApplicationSettingsRepository>()
-            .GetAsync(cancellationToken)).ContactEmail;
 
         foreach (var email in due)
         {
-            await DeliverAsync(emails, email, contactEmail, settings, cancellationToken);
+            await DeliverAsync(emails, applicationSettings, email, settings, cancellationToken);
         }
 
         return due.Count;
@@ -91,18 +84,23 @@ public sealed class ContactRequestEmailDispatcher(
 
     private async Task DeliverAsync(
         IContactRequestEmailRepository emails,
+        IApplicationSettingsRepository applicationSettings,
         ContactRequestEmail email,
-        string? contactEmail,
         EmailOutboxOptions settings,
         CancellationToken cancellationToken)
     {
         var id = email.ContactRequestId;
+
+        // Read for every mail, not once per round: the recipient is the address valid when this mail goes out, even if
+        // an admin changes it while a long round (e.g. with a slow mail server) is running.
+        var contactEmail = (await applicationSettings.GetAsync(cancellationToken)).ContactEmail;
         if (string.IsNullOrWhiteSpace(contactEmail))
         {
-            // Nothing to retry until an admin sets the address; then "send failed mails again" picks these up.
+            // Nothing to retry until an admin sets the address; saving it queues these mails again.
             await emails.MarkFailedAsync(id, email.AttemptCount, Now, ContactRequestEmailService.NoContactEmailError, cancellationToken);
             logger.LogWarning(
                 "Mail of contact request {ContactRequestId} not sent: no contact e-mail address is set in the settings", id);
+            await RequeueIfContactEmailWasSetAsync(emails, applicationSettings, cancellationToken);
             return;
         }
 
@@ -139,6 +137,32 @@ public sealed class ContactRequestEmailDispatcher(
         if (await emails.MarkSentAsync(id, Now, CancellationToken.None))
         {
             logger.LogInformation("Mail of contact request {ContactRequestId} sent", id);
+        }
+    }
+
+    /// <summary>
+    /// Closes the gap between reading the address and marking the mail failed: saving the first address queues only
+    /// mails that are already failed, so a mail this round marked failed just after the save would wait forever. Saving
+    /// happens before its requeue, and the requeue either sees the mail failed or ran before this check, which then sees
+    /// the address.
+    /// </summary>
+    private async Task RequeueIfContactEmailWasSetAsync(
+        IContactRequestEmailRepository emails,
+        IApplicationSettingsRepository applicationSettings,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace((await applicationSettings.GetAsync(cancellationToken)).ContactEmail))
+        {
+            return;
+        }
+
+        var ids = await emails.RequeueFailedAsync(Now, ContactRequestEmailService.NoContactEmailError, cancellationToken);
+        if (ids.Count > 0)
+        {
+            signal.Notify();
+            logger.LogInformation(
+                "A contact e-mail address was set meanwhile; {Count} mail(s) queued again (contact requests {ContactRequestIds})",
+                ids.Count, string.Join(", ", ids));
         }
     }
 
