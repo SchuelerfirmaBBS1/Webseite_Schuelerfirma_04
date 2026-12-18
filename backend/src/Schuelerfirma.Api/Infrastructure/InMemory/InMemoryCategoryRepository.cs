@@ -49,6 +49,7 @@ public sealed class InMemoryCategoryRepository(InMemoryStore store) : ICategoryR
             EnsureNameIsFree(category.Name, exceptId: category.CategoryId);
 
             stored.Name = category.Name;
+            stored.Description = category.Description;
             stored.IsVisible = category.IsVisible;
             return Task.CompletedTask;
         }

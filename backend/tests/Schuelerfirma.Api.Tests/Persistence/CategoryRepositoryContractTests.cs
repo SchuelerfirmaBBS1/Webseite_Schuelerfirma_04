@@ -84,6 +84,37 @@ public abstract class CategoryRepositoryContractTests : RepositoryContractTests
     }
 
     [Fact]
+    public async Task Add_StoresTheDescription_WithoutOneItIsNull()
+    {
+        var repos = CreateRepositories();
+        // The longest allowed description, with umlauts: must fit into the column (characters, not bytes).
+        var longest = string.Concat(Enumerable.Repeat("ä", Category.DescriptionMaxLength));
+        var described = new Category { Name = "Getränke", Description = longest, IsVisible = true };
+        await repos.Categories.AddAsync(described);
+        var plain = await AddCategoryAsync(repos, "Snacks");
+
+        Assert.Equal(longest, (await repos.Categories.GetByIdAsync(described.CategoryId))?.Description);
+        Assert.Null((await repos.Categories.GetByIdAsync(plain.CategoryId))?.Description);
+        Assert.Equal(longest, (await repos.Categories.GetVisibleAsync()).Single(c => c.Name == "Getränke").Description);
+    }
+
+    [Fact]
+    public async Task Update_ReplacesTheDescription_AndNullRemovesIt()
+    {
+        var repos = CreateRepositories();
+        var category = new Category { Name = "Getränke", Description = "Alt", IsVisible = true };
+        await repos.Categories.AddAsync(category);
+
+        await repos.Categories.UpdateAsync(
+            new Category { CategoryId = category.CategoryId, Name = "Getränke", Description = "Neu", IsVisible = true });
+        Assert.Equal("Neu", (await repos.Categories.GetByIdAsync(category.CategoryId))?.Description);
+
+        await repos.Categories.UpdateAsync(
+            new Category { CategoryId = category.CategoryId, Name = "Getränke", Description = null, IsVisible = true });
+        Assert.Null((await repos.Categories.GetByIdAsync(category.CategoryId))?.Description);
+    }
+
+    [Fact]
     public async Task Update_KeepingTheOwnName_InOtherCase_IsAllowed()
     {
         var repos = CreateRepositories();

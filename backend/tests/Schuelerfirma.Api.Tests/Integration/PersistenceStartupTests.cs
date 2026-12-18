@@ -28,7 +28,8 @@ public class PersistenceStartupTests(ApiFactory factory) : IClassFixture<ApiFact
     [Fact]
     public void Production_WithoutRegisteredRepositories_RefusesToStart()
     {
-        using var production = factory.WithWebHostBuilder(b => b.UseEnvironment("Production"));
+        // With a mail server configured, only the missing persistence can stop the start.
+        using var production = factory.WithWebHostBuilder(b => b.UseEnvironment("Production").UseUnreachableMailServer());
 
         var exception = Assert.ThrowsAny<Exception>(() => production.CreateHttpsClient());
 

@@ -183,6 +183,7 @@ public partial class ApiTestUiTests(ApiFactory factory) : IClassFixture<ApiFacto
     private WebApplicationFactory<Program> CreateProductionFactory() => factory.WithWebHostBuilder(builder =>
     {
         builder.UseEnvironment("Production");
+        builder.UseUnreachableMailServer();
         // Production has no storage yet; these tests are about the test UI, not about data.
         builder.ConfigureServices(services => services.AddInMemoryPersistence());
     });

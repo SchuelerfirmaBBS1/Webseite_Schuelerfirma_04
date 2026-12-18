@@ -30,7 +30,7 @@ public class SecurityProbeController : ControllerBase
     [HttpPost("no-csrf")]
     public IActionResult NoCsrf() => Ok();
 
-    /// <summary>Stands in for the contact form (#15), which will use the same policy.</summary>
+    /// <summary>Uses the policy of the contact form (#15) without its validation.</summary>
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitPolicies.Contact)]
     [HttpPost("contact")]

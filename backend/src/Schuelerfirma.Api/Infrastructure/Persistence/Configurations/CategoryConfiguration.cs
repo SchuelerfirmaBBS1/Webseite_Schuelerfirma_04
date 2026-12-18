@@ -22,6 +22,10 @@ public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
             .UseCollation(Collations.CaseInsensitive)
             .IsRequired();
 
+        builder.Property(category => category.Description)
+            .HasMaxLength(Category.DescriptionMaxLength)
+            .IsRequired(false);
+
         builder.Property(category => category.IsVisible)
             .IsRequired();
 

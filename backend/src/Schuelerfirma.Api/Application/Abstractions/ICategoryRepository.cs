@@ -38,7 +38,9 @@ public interface ICategoryRepository
     /// <exception cref="DuplicateEntryException">The name is already taken (case-insensitive).</exception>
     Task AddAsync(Category category, CancellationToken cancellationToken = default);
 
-    /// <summary>Saves <see cref="Category.Name"/> and <see cref="Category.IsVisible"/>.</summary>
+    /// <summary>
+    /// Saves <see cref="Category.Name"/>, <see cref="Category.Description"/> and <see cref="Category.IsVisible"/>.
+    /// </summary>
     /// <exception cref="KeyNotFoundException">The category does not exist.</exception>
     /// <exception cref="DuplicateEntryException">The name is already taken by another category.</exception>
     Task UpdateAsync(Category category, CancellationToken cancellationToken = default);

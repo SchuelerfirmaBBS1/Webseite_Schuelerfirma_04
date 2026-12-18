@@ -830,7 +830,8 @@ function fakeSubmit() {
             <p>
               <code>BaseField</code> liefert Label, Hinweis und Fehler und verknüpft sie automatisch mit
               <code>BaseInput</code>, <code>BaseTextarea</code> oder <code>BaseSelect</code>.
-              <code>BaseCheckbox</code> für Einwilligungen.
+              <code>BaseCheckbox</code> für Einwilligungen, mit <code>error</code> für eine Meldung wie bei
+              <code>BaseField</code>.
             </p>
             <p>
               <code>BaseNotice</code> ist die Meldung für ein ganzes Formular (z. B. „Anmeldung zurzeit nicht

@@ -211,7 +211,7 @@ public class ProductsApiTests : IDisposable
         var json = await Anonymous().GetFromJsonAsync<JsonElement>("/api/public/categories");
 
         Assert.Equal(["Getränke", "Snacks"], json.EnumerateArray().Select(c => c.GetProperty("name").GetString()));
-        Assert.Equal(["id", "name"], json[0].EnumerateObject().Select(p => p.Name));
+        Assert.Equal(["id", "name", "description"], json[0].EnumerateObject().Select(p => p.Name));
     }
 
     [Fact]
@@ -323,6 +323,69 @@ public class ProductsApiTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal("Es gibt schon eine Kategorie mit diesem Namen.", (await JsonAsync(response)).GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task ACategoryDescription_IsStoredTrimmed_AndShownInTheAdminAreaAndToVisitors()
+    {
+        var admin = await AdminAsync();
+
+        var created = await admin.PostAsJsonAsync(
+            "/api/admin/categories", new { name = "Getränke", isVisible = true, description = "  Kalt & warm <b>  " });
+
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        Assert.Equal("Kalt & warm <b>", (await JsonAsync(created)).GetProperty("description").GetString());
+        var adminList = await admin.GetFromJsonAsync<JsonElement>("/api/admin/categories");
+        Assert.Equal("Kalt & warm <b>", adminList[0].GetProperty("description").GetString());
+        var publicList = await Anonymous().GetFromJsonAsync<JsonElement>("/api/public/categories");
+        Assert.Equal("Kalt & warm <b>", publicList[0].GetProperty("description").GetString());
+    }
+
+    [Fact]
+    public async Task ACategoryWithoutDescription_HasNullInTheRawJson()
+    {
+        var admin = await AdminAsync();
+        await CreateCategoryAsync(admin, "Getränke");
+
+        var json = await Anonymous().GetFromJsonAsync<JsonElement>("/api/public/categories");
+
+        Assert.Equal(JsonValueKind.Null, json[0].GetProperty("description").ValueKind);
+    }
+
+    [Fact]
+    public async Task UpdatingACategory_ReplacesTheDescription_AndLeavingItOutRemovesIt()
+    {
+        var admin = await AdminAsync();
+        var drinks = await CreateCategoryAsync(admin, "Getränke");
+
+        var changed = await admin.PutAsJsonAsync(
+            $"/api/admin/categories/{drinks}", new { name = "Getränke", isVisible = true, description = "Neu" });
+        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+        Assert.Equal("Neu", (await JsonAsync(changed)).GetProperty("description").GetString());
+
+        var removed = await admin.PutAsJsonAsync($"/api/admin/categories/{drinks}", new { name = "Getränke", isVisible = true });
+        Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
+        var publicList = await Anonymous().GetFromJsonAsync<JsonElement>("/api/public/categories");
+        Assert.Equal(JsonValueKind.Null, publicList[0].GetProperty("description").ValueKind);
+    }
+
+    [Fact]
+    public async Task ACategoryDescription_OfMaximumLength_WithSpacesAtTheEdges_IsAccepted_ButOneMoreIs400AtTheField()
+    {
+        var admin = await AdminAsync();
+        var text = new string('a', 1000);
+
+        var atLimit = await admin.PostAsJsonAsync(
+            "/api/admin/categories", new { name = "Getränke", isVisible = true, description = $"  {text}  " });
+        var tooLong = await admin.PostAsJsonAsync(
+            "/api/admin/categories", new { name = "Snacks", isVisible = true, description = text + "a" });
+
+        Assert.Equal(HttpStatusCode.Created, atLimit.StatusCode);
+        Assert.Equal(text, (await JsonAsync(atLimit)).GetProperty("description").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Equal(
+            "Die Beschreibung darf höchstens 1000 Zeichen lang sein.",
+            (await JsonAsync(tooLong)).GetProperty("errors").GetProperty("Description")[0].GetString());
     }
 
     [Fact]

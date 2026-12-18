@@ -74,7 +74,7 @@ Auf dem Server kommt der Connection-String aus der Umgebungsvariable `Connection
 
 ### Tests
 
-`dotnet test` startet für die Repository-Tests gegen MySQL einen eigenen, kurzlebigen MySQL-Container (Testcontainers). Dafür muss Docker oder Podman laufen; die Datenbank aus der `compose.yaml` wird nicht angefasst. Die übrigen Integrationstests laufen immer im Arbeitsspeicher, auch wenn ein Connection-String gesetzt ist. Mit rootless Podman:
+`dotnet test` startet für die Repository-Tests gegen MySQL einen eigenen, kurzlebigen MySQL-Container und für die Tests des SMTP-Versands (`SmtpEmailSenderTests`) zwei Mailpit-Container als Test-Mailserver, einen offenen und einen mit STARTTLS und Anmeldung (Testcontainers). Dafür muss Docker oder Podman laufen; die Datenbank aus der `compose.yaml` wird nicht angefasst. Die übrigen Integrationstests laufen immer im Arbeitsspeicher, auch wenn ein Connection-String gesetzt ist. Mit rootless Podman:
 
 ```bash
 systemctl --user enable --now podman.socket
@@ -116,6 +116,8 @@ Antwortet ein schreibender Endpunkt mit `400` „Sicherheitstoken fehlt oder ist
 
 Ausführliche Anleitung mit Testfällen und Fehlersuche: [documentation/API-Testoberflaeche.md](documentation/API-Testoberflaeche.md).
 
+Den Mailversand der Kontaktanfragen mit einem lokalen Test-Mailserver (Mailpit) testen: [documentation/Mailversand-testen.md](documentation/Mailversand-testen.md).
+
 ### Konfiguration
 
 | Schlüssel | Standard | Bedeutung |
@@ -139,6 +141,15 @@ Ausführliche Anleitung mit Testfällen und Fehlersuche: [documentation/API-Test
 | `Images:MaxDimension` | 2000 | Längste Kante eines gespeicherten Bilds in Pixeln; größere Bilder werden verkleinert |
 | `Images:MaxSourcePixels` | 40000000 | Höchstzahl Pixel (Breite × Höhe) eines hochgeladenen Bilds; schützt vor „Dekompressionsbomben“ |
 | `Images:MaxConcurrentProcessing` | 1 | Wie viele Bilder gleichzeitig verarbeitet werden (über alle Anfragen, 1–16). Ein dekodiertes Bild braucht etwa 4 Byte pro Pixel, bei 40 Megapixeln also rund 160 MB; weitere Bilder warten. |
+| `Smtp:Host` | – | Mailserver für die Benachrichtigungen über Kontaktanfragen. **Außerhalb von Development Pflicht**; ohne ihn werden die Mails in Development nur geloggt (Empfänger und Textlänge; Betreff, Text und Adresse des Besuchers nie). |
+| `Smtp:Port` / `Smtp:Security` | 587 / `StartTls` | Port und Verschlüsselung: `StartTls` (meist 587), `SslOnConnect` (meist 465) oder `None` (nur in Development für einen lokalen Test-Mailserver; außerhalb startet die API damit nicht, sonst gingen Passwort und Anfragen im Klartext über das Netz) |
+| `Smtp:Username` / `Smtp:Password` | – | Zugangsdaten des Mailservers; nur über user-secrets bzw. `Smtp__Username`/`Smtp__Password`, nie in `appsettings.json` |
+| `Smtp:From` / `Smtp:FromName` | – / „Webseite Schülerfirma“ | Fester Absender jeder Mail (eine Adresse der Schülerfirma, von der der Mailserver senden darf); Pflicht, sobald `Smtp:Host` gesetzt ist |
+| `Smtp:Timeout` | `00:00:30` | Zeitlimit für Verbindung und Versand |
+| `Email:Outbox:PollInterval` | `00:01:00` | Abstand, in dem der Versand auch ohne neue Anfrage nach fälligen Mails sieht (Wiederholungen, Mails von vor einem Neustart) |
+| `Email:Outbox:RetryDelay` | `00:01:00` | Wartezeit vor der ersten Wiederholung; jede weitere wartet viermal so lange (1, 4, 16, 64, 256 Minuten) |
+| `Email:Outbox:MaxAttempts` | 6 | Versuche pro Mail, danach gilt sie als fehlgeschlagen und wartet auf einen Admin (1–20) |
+| `Email:Outbox:BatchSize` | 20 | Mails pro Durchlauf; weitere fällige Mails folgen direkt danach |
 
 ### Login-API
 
@@ -175,7 +186,7 @@ Die API ist in drei Bereiche geteilt:
 ```
 
 - `*` steht für alle Berechtigungen, auch künftige. Eine Rolle ohne Eintrag hat keine Rechte.
-- Verfügbare Berechtigungen: `events.create`, `events.update`, `events.delete`, `images.upload`, `images.update`, `images.delete`, `products.read`, `products.manage`, `products.toggle-price-visibility`, `contact-requests.read`, `contact-requests.update`, `contact-requests.delete`, `settings.manage`, `users.manage`.
+- Verfügbare Berechtigungen: `events.create`, `events.update`, `events.delete`, `images.upload`, `images.update`, `images.delete`, `products.read`, `products.manage`, `products.toggle-price-visibility`, `contact-requests.read`, `contact-requests.update`, `contact-requests.delete`, `emails.manage`, `personal-data.erase`, `settings.manage`, `users.manage`.
 - Ein unbekannter Name (Tippfehler) verhindert den Start. Änderungen an `appsettings.json` gelten ohne Neustart; ist die geänderte Datei fehlerhaft, bleibt die bisherige Zuordnung aktiv und im Log steht ein Fehler.
 - Über Umgebungsvariablen wird jeder Listeneintrag einzeln überschrieben (`Authorization__RolePermissions__User__0=events.create`); Einträge mit höherem Index aus `appsettings.json` bleiben dabei bestehen.
 
@@ -198,7 +209,7 @@ Besucher sehen die Produkte ohne Anmeldung (Produktseite #23). Das Team pflegt P
 **Öffentlich** (anonym):
 
 - `GET /api/public/products` (optional `?categoryId=`) und `GET /api/public/products/{id}` → `id`, `categoryId`, `categoryName`, `name`, `description`, `price`, `images` (`url`, `description`, `isPrimary`, sortiert). Liste nach Name sortiert.
-- `GET /api/public/categories` → `id`, `name`, nur sichtbare Kategorien, nach Name sortiert.
+- `GET /api/public/categories` → `id`, `name`, `description` (ohne Beschreibung `null`), nur sichtbare Kategorien, nach Name sortiert.
 - `GET /api/public/products/{id}/images/{imageId}/file` → die Bilddatei (`url` in `images`), mit `Cache-Control: public, max-age=86400` (ein Tag: Ausblenden oder Löschen erreicht so spätestens nach einem Tag auch Besucher, die das Bild schon geladen haben). Nur für sichtbare Produkte; sonst, bei unbekannter ID oder bei einem Bild eines anderen Produkts `404`.
 - Regeln, alle serverseitig in der Repository-Abfrage: Es erscheinen nur aktive Produkte aus sichtbaren Kategorien. Ausgeblendete und unbekannte Produkte antworten gleich mit `404`. Bei ausgeblendetem Preis steht in der Antwort `"price": null`; der echte Preis verlässt den Server nicht. Interne Felder wie `isActive` oder `isPriceVisible` sind nicht enthalten.
 
@@ -214,9 +225,9 @@ Besucher sehen die Produkte ohne Anmeldung (Produktseite #23). Das Team pflegt P
 | `POST /api/admin/products/{id}/images` (Upload, siehe „Bilder“) → `201`, `PUT /api/admin/products/{id}/images/{imageId}` → `200`, `DELETE /api/admin/products/{id}/images/{imageId}` → `204` | `products.manage` |
 
 - Produkt anlegen: `{ "categoryId": 1, "name": "...", "description": "...", "price": 2.5, "isPriceVisible": true, "isActive": true }`. Ohne die beiden Schalter ist ein neues Produkt aktiv und zeigt seinen Preis. `PUT` ersetzt alle Felder; dort sind beide Schalter Pflicht.
-- Kategorie anlegen oder ändern: `{ "name": "...", "isVisible": true }`. Eine ausgeblendete Kategorie blendet auch alle ihre Produkte aus.
+- Kategorie anlegen oder ändern: `{ "name": "...", "isVisible": true, "description": "..." }`. Die Beschreibung ist optional; `PUT` ersetzt alle Felder, ohne `description` (oder mit leerem Text) wird sie entfernt. Antwort und `GET /api/admin/categories`: `categoryId`, `name`, `isVisible`, `description`. Eine ausgeblendete Kategorie blendet auch alle ihre Produkte aus.
 - Die Rolle User hat standardmäßig `products.read` und `products.toggle-price-visibility`: Sie darf also nur den Preis ein- und ausblenden, sonst nichts ändern.
-- Validierung: Name Pflicht (Produkt max. 200, Kategorie max. 100 Zeichen), Beschreibung max. 4000 Zeichen, Preis optional, 0 bis 99.999.999,99 mit höchstens zwei Nachkommastellen, Kategorie muss existieren. Texte sind reiner Text und werden unverändert gespeichert; das Frontend gibt sie als Text aus (nie `v-html`).
+- Validierung: Name Pflicht (Produkt max. 200, Kategorie max. 100 Zeichen), Beschreibung optional (Produkt max. 4000, Kategorie max. 1000 Zeichen; Leerzeichen am Rand werden entfernt und zählen nicht mit, eine leere Beschreibung wird als `null` gespeichert), Preis optional, 0 bis 99.999.999,99 mit höchstens zwei Nachkommastellen, Kategorie muss existieren. Texte sind reiner Text und werden unverändert gespeichert; das Frontend gibt sie als Text aus (nie `v-html`).
 - Fehler: `400` bei ungültigen Eingaben (Meldung am Feld, z. B. `CategoryId` bei unbekannter Kategorie), `404` bei unbekannter ID, `409` bei doppeltem Kategorienamen (Groß-/Kleinschreibung zählt nicht) und beim Löschen einer Kategorie, die noch Produkte enthält.
 - Bild ändern: `{ "description": "...", "sortOrder": 0, "isPrimary": true }` (alle Felder werden ersetzt; Beschreibung max. 500 Zeichen, reiner Text; Reihenfolge 0 bis 1.000.000). Wird ein Bild Hauptbild, verlieren die anderen Bilder des Produkts das Kennzeichen; es gibt höchstens eins. Ein Produkt kann auch kein Hauptbild haben (Hauptbild gelöscht oder mit `"isPrimary": false` abgewählt); das Frontend zeigt dann das erste Bild der Reihenfolge.
 - Löschen eines Produkts löscht auch seine Bilder samt Bilddaten. Jede Änderung wird mit dem handelnden Benutzer geloggt.
@@ -274,6 +285,68 @@ Bilder werden hochgeladen, geprüft, umgewandelt und **in der Datenbank** gespei
 - **Dateiname:** Der Name vom Client wird nur als Text für die Anzeige gespeichert (ohne Pfadanteile und Steuerzeichen, max. 255 Zeichen) und nie als Pfad verwendet.
 - **Bibliothek:** [SkiaSharp](https://github.com/mono/SkiaSharp) (MIT-Lizenz) mit `SkiaSharp.NativeAssets.Linux.NoDependencies`; die native Bibliothek kommt mit dem Paket, das Docker-Image braucht keine zusätzlichen Pakete. ImageSharp wurde bewusst nicht genommen: Es bricht Release-Builds ohne Lizenzschlüssel von Six Labors ab.
 
+### Kontaktformular und Kontaktanfragen
+
+Besucher schicken ohne Anmeldung eine Nachricht; das Team liest und bearbeitet die Anfragen im Verwaltungsbereich (#15). Einen öffentlichen Lese-Endpunkt gibt es nicht.
+
+**Absenden:** `POST /api/public/contact-requests` mit
+
+```json
+{ "firstName": "Erika", "lastName": "Mustermann", "email": "erika@example.org", "subject": "Frage zum Kiosk", "message": "Habt ihr morgen geöffnet?", "website": "" }
+```
+
+- Antwort `202` ohne Inhalt, auch keine ID. Zeitpunkt und Status (`New`) setzt der Server; Felder wie `createdAt` oder `status` im Body werden ignoriert.
+- Vorher `GET /api/auth/csrf` aufrufen (siehe „CSRF-Schutz“). Rate Limit `contact`: standardmäßig 10 Anfragen in 10 Minuten pro IP, danach `429`.
+- **Prüfung:** Alle Felder sind Pflicht. Leerzeichen am Anfang und Ende werden entfernt und zählen nicht zur Länge. Vor- und Nachname je höchstens 100 Zeichen, E-Mail-Adresse höchstens 254, Betreff höchstens 200, Nachricht höchstens 5000. Namen, Adresse und Betreff dürfen keine Zeilenumbrüche oder anderen Steuerzeichen enthalten (sie landen in Kopfzeilen der Mail), die Nachricht nur Zeilenumbrüche und Tabs. Die Adresse muss eine reine Adresse sein, die der Mailversand als `Reply-To` verwenden kann. Fehler → `400` mit allen Meldungen auf Deutsch am jeweiligen Feld (`errors.FirstName`, `errors.Email`, …), sodass das Formular sie direkt anzeigen kann.
+- **Honeypot:** Das Feld `website` ist im Formular für Menschen unsichtbar und bleibt leer. Ist es gefüllt, antwortet die API ebenfalls mit `202`, prüft und speichert aber nichts – ein Bot merkt keinen Unterschied.
+- Der Body darf höchstens 64 KiB groß sein (`413`).
+
+**Verwaltung:**
+
+| Endpunkt | Berechtigung |
+|---|---|
+| `GET /api/admin/contact-requests?status=&page=1&pageSize=20` → `{ "items": [...], "page": 1, "pageSize": 20, "totalCount": 42 }`, neueste zuerst. Einträge ohne Nachricht: `contactRequestId`, `firstName`, `lastName`, `email`, `subject`, `createdAt` (UTC), `status`. `status` optional (`New`, `InProgress`, `Done`), `pageSize` 1–100; sonst `400`. | `contact-requests.read` |
+| `GET /api/admin/contact-requests/{id}` → dieselben Felder plus `message`; `404` bei unbekannter Anfrage | `contact-requests.read` |
+| `PUT /api/admin/contact-requests/{id}/status` mit `{ "status": "InProgress" }` → `204`; `400` bei anderem Wert als `New`, `InProgress`, `Done` (genau so geschrieben), `404` bei unbekannter Anfrage | `contact-requests.update` |
+| `DELETE /api/admin/contact-requests/{id}` → `204` (Anfrage samt Versandstatus; eine noch wartende Mail geht nicht mehr raus); `404` bei unbekannter Anfrage | `contact-requests.delete` |
+
+Die Rolle User hat standardmäßig keine dieser Berechtigungen (`403`). Lesen, Statuswechsel und Löschen werden mit Benutzer und Anfrage-ID geloggt, nie mit Inhalten.
+
+**Hinweis fürs Admin-Panel (#11):** Namen, Adresse, Betreff und Nachricht stammen von Fremden. Sie werden nur als Text angezeigt, **nie mit `v-html`** – sonst läuft eingeschleuster Code im Browser eines angemeldeten Teammitglieds.
+
+**Offen:** Wie lange Anfragen aufbewahrt werden, wird mit der Datenschutzerklärung (#9) abgestimmt; bis dahin löscht das Team sie von Hand.
+
+### Kontaktanfragen: E-Mail-Versand, Einstellungen und Löschen von Besucherdaten
+
+Jede neue Kontaktanfrage geht als Mail an die Adresse der Schülerfirma, die im Admin-Panel eingestellt ist (#16).
+
+**Ablauf des Versands:**
+
+- Die Anfrage wird zusammen mit ihrem Versandstatus (`ContactRequestEmails`, Status `Pending`) in einer Transaktion gespeichert. Der Besucher bekommt sofort seine Antwort; auf den Mailserver wartet niemand.
+- Ein Hintergrunddienst verschickt fällige Mails. Er wird bei jeder neuen Anfrage geweckt und sieht zusätzlich regelmäßig nach (`Email:Outbox:*`). Der Versandstatus enthält **keine personenbezogenen Daten**: Der Mailtext wird erst beim Versand aus der gespeicherten Anfrage gebaut, und Empfänger ist die **zu diesem Zeitpunkt** eingestellte Kontaktadresse.
+- Die Mail ist reiner Text. Absender ist immer `Smtp:From`, die Adresse des Besuchers steht nur als `Reply-To`; eine Antwort im Mailprogramm geht also direkt an ihn. **Der Besucher bekommt keine Bestätigungsmail**, sonst könnte jeder über das Formular Mails an fremde Adressen auslösen.
+- Ist der Mailserver nicht erreichbar, wird es mit wachsenden Pausen erneut versucht. Nach `Email:Outbox:MaxAttempts` Versuchen wird die Mail `Failed` und bleibt mit der letzten Fehlermeldung gespeichert, bis ein Admin sie neu startet. Solange keine Kontaktadresse eingestellt ist, werden Mails sofort `Failed` („Keine Kontaktadresse eingestellt.“), und im Log steht eine Warnung. Sobald ein Admin die Adresse speichert, werden genau diese Mails automatisch neu eingereiht und verschickt; aus anderen Gründen gescheiterte Mails bleiben `Failed`.
+- Zustellung „mindestens einmal“: Eine Mail geht nie verloren, kann aber in seltenen Fällen doppelt ankommen, etwa wenn die Datenbank direkt nach dem Versand nicht erreichbar ist und der Versandstatus deshalb nicht gespeichert wird.
+- Die Logs enthalten nur die ID der Anfrage, nie Namen, Adressen oder Text des Besuchers.
+- Annahme: Die API läuft als **eine** Instanz. Zwei Instanzen könnten dieselbe Mail doppelt verschicken.
+
+**Verwaltung:**
+
+| Endpunkt | Berechtigung |
+|---|---|
+| `GET /api/admin/settings` → `{ "contactEmail": "..." }` (`null`, solange keine gesetzt ist) | `settings.manage` |
+| `PUT /api/admin/settings` mit `{ "contactEmail": "info@example.org" }` → `200`; Antwort `{ "contactEmail": "...", "requeuedEmails": 2 }` (Mails, die auf eine Adresse gewartet haben und jetzt rausgehen; für einen Hinweis im Admin-Panel). `400` bei ungültiger Adresse: nur die reine Adresse, ohne Anzeigenamen, und so, dass der Mailversand sie unverändert lesen kann (z. B. nicht `info.@example.org` oder `info@example.org.`). Jede Änderung wird mit Benutzer, alter und neuer Adresse geloggt. | `settings.manage` |
+| `GET /api/admin/contact-request-emails` (optional `?status=Pending\|Sent\|Failed`, genau so geschrieben; sonst `400`) → Versandstatus je Anfrage: `contactRequestId`, `status`, `attemptCount`, `nextAttemptAt` (nur bei `Pending`), `sentAt`, `failedAt`, `lastError`. Noch ohne Begrenzung; eine Paginierung nach dem Schema der Anfragenliste (`items`, `page`, `pageSize`, `totalCount`) steht noch aus. | `emails.manage` |
+| `POST /api/admin/contact-request-emails/retry-failed` → `200` mit `{ "requeued": 2 }`: alle fehlgeschlagenen Mails neu starten und Mails, die nach einem Fehlversuch auf den nächsten Versuch warten, sofort versuchen, z. B. nachdem Mailserver oder Kontaktadresse korrigiert wurden. Gezählt werden nur die Mails, die dieser Aufruf selbst neu eingereiht hat. | `emails.manage` |
+| `POST /api/admin/contact-requests/{id}/email` → `202`: die Mail einer Anfrage (erneut) senden, egal ob sie verschickt oder fehlgeschlagen ist (z. B. nicht angekommen oder im Postfach gelöscht); wartet sie nach einem Fehlversuch auf den nächsten Versuch, geht sie sofort raus; `404` bei unbekannter Anfrage, `409`, wenn sie gerade fällig ist und verschickt wird | `emails.manage` |
+| `POST /api/admin/personal-data/erase` mit `{ "email": "besucher@example.org" }` → `200` mit `{ "deletedContactRequests": 2 }`: Recht auf Löschung, siehe unten | `personal-data.erase` |
+
+Die Rolle User hat standardmäßig keine dieser Berechtigungen (`403`).
+
+**Recht auf Löschung:** `POST /api/admin/personal-data/erase` löscht alle Kontaktanfragen, die von dieser Adresse kamen (Groß-/Kleinschreibung egal), samt Versandstatus. Die Adresse steht im Body statt in der URL, damit sie nicht in Access-Logs landet, und auch das Log der API nennt nur die Anzahl, nie die Adresse. **Bereits zugestellte Mails** liegen im Postfach der Schülerfirma, außerhalb der Webseite: Sie müssen dort von Hand gelöscht werden (für die Datenschutzerklärung, #9). Wird gelöscht, während die Mail zu genau dieser Anfrage gerade verschickt wird, kann sie noch zugestellt werden; dann liegt sie ebenfalls im Postfach. Besucheradressen werden ohne führende und folgende Leerzeichen gespeichert, damit die Löschung sie findet.
+
+**Mailserver:** [MailKit](https://github.com/jstedfast/MailKit) (MIT-Lizenz), eine Verbindung pro Mail.
+
 ### CSRF-Schutz: Hinweise fürs Frontend
 
 Jede schreibende Anfrage (POST, PUT, PATCH, DELETE) braucht ein CSRF-Token – auch der Login und öffentliche Formulare wie das Kontaktformular. Ohne gültiges Token antwortet die API mit `400` und dem Titel „Sicherheitstoken fehlt oder ist ungültig“.
@@ -309,13 +382,15 @@ Auf dem Server laufen Reverse Proxy, Backend und Datenbank als Container. Die Da
 ```bash
 git clone <repo> && cd <repo>
 cp deploy/.env.example deploy/.env && chmod 600 deploy/.env
-nano deploy/.env                        # Domain, Datenbank-Passwörter, erster Admin
+nano deploy/.env                        # Domain, Datenbank-Passwörter, erster Admin, Mailserver
 scripts/check-exposed-ports.sh          # muss "OK" melden
 docker compose -f deploy/compose.yaml up -d --build
 docker compose -f deploy/compose.yaml ps        # migrate: "Exited (0)", alle anderen "Up"
 ```
 
 Die Secrets stehen nur in `deploy/.env` (in `.gitignore`); `deploy/.env.example` zeigt alle Variablen mit Platzhaltern. Datenbank-Passwörter mit `openssl rand -hex 24` erzeugen (kein `;`, das würde den Connection-String zerschneiden). Werte mit `$` in einfache Anführungszeichen setzen. Fehlt ein Pflichtwert, bricht `docker compose` mit einer Meldung ab.
+
+Der Mailserver für die Kontaktanfragen kommt aus `SMTP_HOST`, `SMTP_FROM` (beide Pflicht) und den übrigen `SMTP_*`-Werten. Die API verbindet sich über das Netz `edge` nach außen. `SMTP_SECURITY=None` ist auf dem Server nicht erlaubt, die API startet damit nicht. Nach dem ersten Login im Admin-Panel unter „Einstellungen“ die Kontaktadresse eintragen; bis dahin warten neue Anfragen als „fehlgeschlagen“ und gehen beim Speichern der Adresse automatisch raus.
 
 Der erste Admin kommt aus `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` und `BOOTSTRAP_ADMIN_PASSWORD` (Regeln wie unter „Ersten Admin einrichten“). Nach dem ersten Login und dem Passwortwechsel `BOOTSTRAP_ADMIN_PASSWORD` in `deploy/.env` leeren und `docker compose -f deploy/compose.yaml up -d` ausführen.
 
@@ -401,6 +476,7 @@ In `deploy/.env` anpassen:
 - `SITE_ADDRESS=localhost`
 - `MYSQL_PASSWORD` und `MYSQL_ROOT_PASSWORD`: je ein Wert aus `openssl rand -hex 24`
 - `BOOTSTRAP_ADMIN_PASSWORD`: Startpasswort des ersten Admins (mindestens 12 Zeichen mit Groß- und Kleinbuchstabe, Ziffer und Sonderzeichen; Werte mit `$` in einfache Anführungszeichen)
+- `SMTP_*`: Die Platzhalter reichen zum Starten. Mails an Kontaktanfragen scheitern dann und stehen im Admin-Panel als fehlgeschlagen; zum echten Testen die Daten eines erreichbaren Mailservers eintragen.
 
 **3. Ports umbiegen**
 
