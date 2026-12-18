@@ -243,9 +243,40 @@ Bilder werden hochgeladen, geprüft, umgewandelt und **in der Datenbank** gespei
 - **Dateiname:** Der Name vom Client wird nur als Text für die Anzeige gespeichert (ohne Pfadanteile und Steuerzeichen, max. 255 Zeichen) und nie als Pfad verwendet.
 - **Bibliothek:** [SkiaSharp](https://github.com/mono/SkiaSharp) (MIT-Lizenz) mit `SkiaSharp.NativeAssets.Linux.NoDependencies`; die native Bibliothek kommt mit dem Paket, das Docker-Image braucht keine zusätzlichen Pakete. ImageSharp wurde bewusst nicht genommen: Es bricht Release-Builds ohne Lizenzschlüssel von Six Labors ab.
 
+### Kontaktformular und Kontaktanfragen
+
+Besucher schicken ohne Anmeldung eine Nachricht; das Team liest und bearbeitet die Anfragen im Verwaltungsbereich (#15). Einen öffentlichen Lese-Endpunkt gibt es nicht.
+
+**Absenden:** `POST /api/public/contact-requests` mit
+
+```json
+{ "firstName": "Erika", "lastName": "Mustermann", "email": "erika@example.org", "subject": "Frage zum Kiosk", "message": "Habt ihr morgen geöffnet?", "website": "" }
+```
+
+- Antwort `202` ohne Inhalt, auch keine ID. Zeitpunkt und Status (`New`) setzt der Server; Felder wie `createdAt` oder `status` im Body werden ignoriert.
+- Vorher `GET /api/auth/csrf` aufrufen (siehe „CSRF-Schutz“). Rate Limit `contact`: standardmäßig 10 Anfragen in 10 Minuten pro IP, danach `429`.
+- **Prüfung:** Alle Felder sind Pflicht. Leerzeichen am Anfang und Ende werden entfernt und zählen nicht zur Länge. Vor- und Nachname je höchstens 100 Zeichen, E-Mail-Adresse höchstens 254, Betreff höchstens 200, Nachricht höchstens 5000. Namen, Adresse und Betreff dürfen keine Zeilenumbrüche oder anderen Steuerzeichen enthalten (sie landen in Kopfzeilen der Mail), die Nachricht nur Zeilenumbrüche und Tabs. Die Adresse muss eine reine Adresse sein, die der Mailversand als `Reply-To` verwenden kann. Fehler → `400` mit allen Meldungen auf Deutsch am jeweiligen Feld (`errors.FirstName`, `errors.Email`, …), sodass das Formular sie direkt anzeigen kann.
+- **Honeypot:** Das Feld `website` ist im Formular für Menschen unsichtbar und bleibt leer. Ist es gefüllt, antwortet die API ebenfalls mit `202`, prüft und speichert aber nichts – ein Bot merkt keinen Unterschied.
+- Der Body darf höchstens 64 KiB groß sein (`413`).
+
+**Verwaltung:**
+
+| Endpunkt | Berechtigung |
+|---|---|
+| `GET /api/admin/contact-requests?status=&page=1&pageSize=20` → `{ "items": [...], "page": 1, "pageSize": 20, "totalCount": 42 }`, neueste zuerst. Einträge ohne Nachricht: `contactRequestId`, `firstName`, `lastName`, `email`, `subject`, `createdAt` (UTC), `status`. `status` optional (`New`, `InProgress`, `Done`), `pageSize` 1–100; sonst `400`. | `contact-requests.read` |
+| `GET /api/admin/contact-requests/{id}` → dieselben Felder plus `message`; `404` bei unbekannter Anfrage | `contact-requests.read` |
+| `PUT /api/admin/contact-requests/{id}/status` mit `{ "status": "InProgress" }` → `204`; `400` bei anderem Wert als `New`, `InProgress`, `Done` (genau so geschrieben), `404` bei unbekannter Anfrage | `contact-requests.update` |
+| `DELETE /api/admin/contact-requests/{id}` → `204` (Anfrage samt Versandstatus; eine noch wartende Mail geht nicht mehr raus); `404` bei unbekannter Anfrage | `contact-requests.delete` |
+
+Die Rolle User hat standardmäßig keine dieser Berechtigungen (`403`). Lesen, Statuswechsel und Löschen werden mit Benutzer und Anfrage-ID geloggt, nie mit Inhalten.
+
+**Hinweis fürs Admin-Panel (#11):** Namen, Adresse, Betreff und Nachricht stammen von Fremden. Sie werden nur als Text angezeigt, **nie mit `v-html`** – sonst läuft eingeschleuster Code im Browser eines angemeldeten Teammitglieds.
+
+**Offen:** Wie lange Anfragen aufbewahrt werden, wird mit der Datenschutzerklärung (#9) abgestimmt; bis dahin löscht das Team sie von Hand.
+
 ### Kontaktanfragen: E-Mail-Versand, Einstellungen und Löschen von Besucherdaten
 
-Jede neue Kontaktanfrage geht als Mail an die Adresse der Schülerfirma, die im Admin-Panel eingestellt ist (#16). Den öffentlichen Endpunkt des Formulars und die Verwaltung der Anfragen bringt #15. Tabellen und Abläufe stehen hier schon bereit; der Endpunkt ruft nach der Prüfung der Eingaben `ContactRequestService.SubmitAsync` auf, bei gefülltem Honeypot-Feld nicht.
+Jede neue Kontaktanfrage geht als Mail an die Adresse der Schülerfirma, die im Admin-Panel eingestellt ist (#16).
 
 **Ablauf des Versands:**
 
@@ -263,7 +294,7 @@ Jede neue Kontaktanfrage geht als Mail an die Adresse der Schülerfirma, die im 
 |---|---|
 | `GET /api/admin/settings` → `{ "contactEmail": "..." }` (`null`, solange keine gesetzt ist) | `settings.manage` |
 | `PUT /api/admin/settings` mit `{ "contactEmail": "info@example.org" }` → `200`; Antwort `{ "contactEmail": "...", "requeuedEmails": 2 }` (Mails, die auf eine Adresse gewartet haben und jetzt rausgehen; für einen Hinweis im Admin-Panel). `400` bei ungültiger Adresse: nur die reine Adresse, ohne Anzeigenamen, und so, dass der Mailversand sie unverändert lesen kann (z. B. nicht `info.@example.org` oder `info@example.org.`). Jede Änderung wird mit Benutzer, alter und neuer Adresse geloggt. | `settings.manage` |
-| `GET /api/admin/contact-request-emails` (optional `?status=Pending\|Sent\|Failed`) → Versandstatus je Anfrage: `contactRequestId`, `status`, `attemptCount`, `nextAttemptAt` (nur bei `Pending`), `sentAt`, `failedAt`, `lastError`. Noch ohne Begrenzung; eine Paginierung kommt mit der Anfragenliste aus #15, damit beide Listen dasselbe Schema haben. | `emails.manage` |
+| `GET /api/admin/contact-request-emails` (optional `?status=Pending\|Sent\|Failed`) → Versandstatus je Anfrage: `contactRequestId`, `status`, `attemptCount`, `nextAttemptAt` (nur bei `Pending`), `sentAt`, `failedAt`, `lastError`. Noch ohne Begrenzung; eine Paginierung nach dem Schema der Anfragenliste (`items`, `page`, `pageSize`, `totalCount`) steht noch aus. | `emails.manage` |
 | `POST /api/admin/contact-request-emails/retry-failed` → `200` mit `{ "requeued": 2 }`: alle fehlgeschlagenen Mails neu starten, z. B. nachdem Mailserver oder Kontaktadresse korrigiert wurden | `emails.manage` |
 | `POST /api/admin/contact-requests/{id}/email` → `202`: die Mail einer Anfrage (erneut) senden, egal ob sie verschickt oder fehlgeschlagen ist (z. B. nicht angekommen oder im Postfach gelöscht); `404` bei unbekannter Anfrage, `409`, wenn sie schon auf den Versand wartet | `emails.manage` |
 | `POST /api/admin/personal-data/erase` mit `{ "email": "besucher@example.org" }` → `200` mit `{ "deletedContactRequests": 2 }`: Recht auf Löschung, siehe unten | `personal-data.erase` |
