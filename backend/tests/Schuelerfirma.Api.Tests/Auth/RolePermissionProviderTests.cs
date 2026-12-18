@@ -66,10 +66,12 @@ public class RolePermissionProviderTests
     [Fact]
     public void TheCatalog_ContainsTheAgreedPermissions_SortedAndUnique()
     {
-        Assert.Equal(14, Permissions.All.Count);
+        Assert.Equal(16, Permissions.All.Count);
         Assert.Equal(Permissions.All.Order(StringComparer.Ordinal), Permissions.All);
         Assert.Equal(Permissions.All.Count, Permissions.All.Distinct().Count());
         Assert.Contains(Permissions.UsersManage, Permissions.All);
+        Assert.Contains(Permissions.EmailsManage, Permissions.All);
+        Assert.Contains(Permissions.PersonalDataErase, Permissions.All);
         Assert.DoesNotContain(Permissions.Wildcard, Permissions.All);
     }
 

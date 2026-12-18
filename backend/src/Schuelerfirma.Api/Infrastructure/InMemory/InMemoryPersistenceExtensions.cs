@@ -25,6 +25,9 @@ public static class InMemoryPersistenceExtensions
         services.TryAddSingleton<IProductImageRepository, InMemoryProductImageRepository>();
         services.TryAddSingleton<IEventRepository, InMemoryEventRepository>();
         services.TryAddSingleton<IEventImageRepository, InMemoryEventImageRepository>();
+        services.TryAddSingleton<IContactRequestRepository, InMemoryContactRequestRepository>();
+        services.TryAddSingleton<IContactRequestEmailRepository, InMemoryContactRequestEmailRepository>();
+        services.TryAddSingleton<IApplicationSettingsRepository, InMemoryApplicationSettingsRepository>();
         return services;
     }
 }

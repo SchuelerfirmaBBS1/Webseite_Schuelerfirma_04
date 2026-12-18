@@ -75,6 +75,7 @@ import {
   Trash2,
   UserPlus,
   Users,
+  House,
   Store,
   Lightbulb,
   X,
@@ -175,10 +176,11 @@ const iconSet = [
   { icon: Sun, name: 'Sun', use: 'Heller Modus' },
   { icon: MoonStar, name: 'MoonStar', use: 'Dunkler Modus' },
   { icon: LayoutDashboard, name: 'LayoutDashboard', use: 'Admin: Übersicht' },
-  { icon: Package, name: 'Package', use: 'Admin: Produkte; Produktkarte ohne Foto (andere Kategorien)' },
+  { icon: Package, name: 'Package', use: 'Admin: Produkte; Produktkarte ohne Foto (andere Kategorien); untere Navigation: Produkte' },
   { icon: Inbox, name: 'Inbox', use: 'Admin: Kontaktanfragen' },
   { icon: Settings, name: 'Settings', use: 'Admin: Einstellungen' },
-  { icon: Users, name: 'Users', use: 'Admin: Benutzer; Startseite: eine Klasse (Team)' },
+  { icon: Users, name: 'Users', use: 'Admin: Benutzer; Startseite: eine Klasse (Team); untere Navigation: Über uns' },
+  { icon: House, name: 'House', use: 'Untere Navigation (Handy): Startseite' },
   { icon: Store, name: 'Store', use: 'Startseite: ein Unternehmen (Verkauf)' },
   { icon: Lightbulb, name: 'Lightbulb', use: 'Startseite: viele Ideen' },
   { icon: KeyRound, name: 'KeyRound', use: 'Admin: Passwort ändern' },
@@ -909,7 +911,8 @@ function fakeSubmit() {
             <p>
               <code>BaseField</code> liefert Label, Hinweis und Fehler und verknüpft sie automatisch mit
               <code>BaseInput</code>, <code>BaseTextarea</code> oder <code>BaseSelect</code>.
-              <code>BaseCheckbox</code> für Einwilligungen.
+              <code>BaseCheckbox</code> für Einwilligungen, mit <code>error</code> für eine Meldung wie bei
+              <code>BaseField</code>.
             </p>
             <p>
               <code>BaseNotice</code> ist die Meldung für ein ganzes Formular (z. B. „Anmeldung zurzeit nicht

@@ -44,7 +44,8 @@ public interface IEventImageRepository
     /// <summary>
     /// Saves <see cref="EventImage.SortOrder"/>, <see cref="EventImage.IsPrimary"/> and the
     /// <see cref="Image.Description"/> of <see cref="EventImage.Image"/> for the image identified by
-    /// <see cref="EventImage.EventId"/> and <see cref="EventImage.ImageId"/>.
+    /// <see cref="EventImage.EventId"/> and <see cref="EventImage.ImageId"/>. Runs one after the other with uploads
+    /// to the same event, so the event keeps at most one main image.
     /// </summary>
     /// <returns><c>false</c> if the event has no such image.</returns>
     Task<bool> UpdateAsync(EventImage assignment, CancellationToken cancellationToken = default);

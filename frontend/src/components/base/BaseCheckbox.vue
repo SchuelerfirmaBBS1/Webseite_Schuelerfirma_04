@@ -2,28 +2,45 @@
 import { useId } from 'vue'
 
 /** Checkbox with its label to the right, e.g. for a consent line. The label text goes in the default slot. */
-defineProps<{ required?: boolean; disabled?: boolean }>()
+defineProps<{
+  required?: boolean
+  disabled?: boolean
+  /** Validation message below the label (like BaseField error); marks the checkbox as invalid */
+  error?: string
+}>()
 
 const model = defineModel<boolean>({ default: false })
 const id = useId()
+const errorId = `${id}-error`
 </script>
 
 <template>
-  <div class="base-checkbox">
-    <input
-      :id="id"
-      v-model="model"
-      type="checkbox"
-      class="base-checkbox__input"
-      :required="required"
-      :disabled="disabled"
-    />
-    <label :for="id" class="base-checkbox__label"><slot /></label>
+  <div class="base-checkbox" :class="{ 'has-error': error }">
+    <div class="base-checkbox__row">
+      <input
+        :id="id"
+        v-model="model"
+        type="checkbox"
+        class="base-checkbox__input"
+        :required="required"
+        :disabled="disabled"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="error ? errorId : undefined"
+      />
+      <label :for="id" class="base-checkbox__label"><slot /></label>
+    </div>
+    <p v-if="error" :id="errorId" class="base-checkbox__error" role="alert">{{ error }}</p>
   </div>
 </template>
 
 <style scoped>
 .base-checkbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.base-checkbox__row {
   display: flex;
   align-items: flex-start;
   gap: var(--space-xs);
@@ -63,6 +80,10 @@ const id = useId()
   transform: translateY(-1px) rotate(-45deg) scale(1);
 }
 
+.has-error .base-checkbox__input:not(:checked) {
+  border-color: var(--color-error);
+}
+
 .base-checkbox__input:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -73,5 +94,9 @@ const id = useId()
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   cursor: pointer;
+}
+.base-checkbox__error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
 }
 </style>

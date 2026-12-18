@@ -48,9 +48,23 @@ public sealed record UpdateProductRequest(
 public sealed record PriceVisibilityRequest(
     [Required(ErrorMessage = "Bitte angeben, ob der Preis sichtbar ist.")] bool? IsPriceVisible);
 
-/// <summary>Body of <c>POST /api/admin/categories</c> and <c>PUT /api/admin/categories/{id}</c>.</summary>
+/// <summary>
+/// Body of <c>POST /api/admin/categories</c> and <c>PUT /api/admin/categories/{id}</c>; on <c>PUT</c> all fields are
+/// replaced. Texts are plain text, never HTML.
+/// </summary>
 /// <param name="Name">Unique name (case-insensitive), at most 100 characters; plain text.</param>
 /// <param name="IsVisible">Whether visitors see the category and its products.</param>
+/// <param name="Description">
+/// Optional description, at most 1000 characters after trimming; <c>null</c> or a blank text removes it.
+/// </param>
+/// <remarks>
+/// The length of the description is checked by <see cref="ProductCatalogService"/> after trimming, not here.
+/// </remarks>
 public sealed record SaveCategoryRequest(
     [Required(ErrorMessage = "Bitte einen Namen angeben."), StringLength(Category.NameMaxLength, ErrorMessage = "Der Name darf höchstens {1} Zeichen lang sein.")] string Name,
-    [Required(ErrorMessage = "Bitte angeben, ob die Kategorie sichtbar ist.")] bool? IsVisible);
+    [Required(ErrorMessage = "Bitte angeben, ob die Kategorie sichtbar ist.")] bool? IsVisible,
+    string? Description = null)
+{
+    /// <summary>The fields for <see cref="ProductCatalogService"/>.</summary>
+    public CategoryInput ToInput() => new(Name, Description, IsVisible!.Value);
+}

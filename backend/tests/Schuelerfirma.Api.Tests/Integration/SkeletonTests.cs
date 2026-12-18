@@ -110,6 +110,7 @@ public class SkeletonTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private WebApplicationFactory<Program> CreateProductionFactory() => factory.WithWebHostBuilder(builder =>
     {
         builder.UseEnvironment("Production");
+        builder.UseUnreachableMailServer();
         builder.ConfigureServices(services =>
         {
             // Production has no storage yet; these tests are about the HTTP pipeline, not about data.

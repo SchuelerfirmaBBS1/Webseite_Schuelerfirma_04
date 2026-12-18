@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Contact page (/kontakt, issue #6): the contact form and where to find us.
- * Sending only pretends to work until the backend has the public endpoint (CONTACT_ENDPOINT_READY in
- * src/api/contact.ts); the error handling for 400 and 429 is already in place for that.
+ * Sends to POST /api/public/contact-requests; the team reads the requests in the admin area
+ * (Kontaktanfragen) and gets a notification mail at the address set there. 400 and 429 are handled.
  */
 import { nextTick, reactive, ref, useTemplateRef } from 'vue'
 import { MapPin } from '@lucide/vue'
@@ -13,6 +13,7 @@ import {
   type ContactForm,
 } from '@/api/contact'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
 import BaseField from '@/components/base/BaseField.vue'
 import BaseHeading from '@/components/base/BaseHeading.vue'
 import BaseInfoCard from '@/components/base/BaseInfoCard.vue'
@@ -35,6 +36,9 @@ function emptyForm(): ContactForm {
 const form = reactive<ContactForm>(emptyForm())
 /** Honeypot: hidden from people, bots fill it in; sent along so the backend can drop those requests */
 const website = ref('')
+/** Privacy consent; required before sending, not sent to the backend */
+const consent = ref(false)
+const consentError = ref('')
 const errors = ref<ContactFieldErrors>({})
 const formError = ref('')
 const sending = ref(false)
@@ -65,7 +69,8 @@ async function focusFirstError() {
 async function submit() {
   formError.value = ''
   errors.value = validate()
-  if (Object.keys(errors.value).length > 0) {
+  consentError.value = consent.value ? '' : 'Bitte stimme der Speicherung deiner Angaben zu.'
+  if (Object.keys(errors.value).length > 0 || consentError.value) {
     await focusFirstError()
     return
   }
@@ -102,6 +107,8 @@ async function submit() {
 
 function writeAnother() {
   Object.assign(form, emptyForm())
+  consent.value = false
+  consentError.value = ''
   errors.value = {}
   sent.value = false
 }
@@ -110,34 +117,15 @@ function writeAnother() {
 <template>
   <main>
     <BaseSection as="header" tone="cream">
+      <!-- DOM order = phone order: heading, form, then address and map; from 64rem the form moves
+           to the right column next to heading and address (grid areas) -->
       <div class="contact">
-        <div class="contact__intro">
-          <BaseHeading :level="1" eyebrow="Kontakt" title="Schreib uns.">
-            <p>
-              Du hast eine Frage zu unseren Produkten, möchtest etwas bestellen oder uns an deinen Stand
-              einladen? Schick uns eine Nachricht, wir melden uns per E-Mail bei dir.
-            </p>
-          </BaseHeading>
-
-          <BaseInfoCard label="Hier findest du uns" :icon="MapPin" class="contact__address">
-            BBS I Lüneburg
-            <template #detail>
-              Spillbrunnenweg 1<br />21337 Lüneburg<br />
-              <BaseButton
-                variant="text"
-                size="sm"
-                :href="ROUTE_URL"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Route planen
-              </BaseButton>
-            </template>
-            <template #media>
-              <LocationMap class="contact__map" />
-            </template>
-          </BaseInfoCard>
-        </div>
+        <BaseHeading :level="1" eyebrow="Kontakt" title="Schreib uns." class="contact__heading">
+          <p>
+            Du hast eine Frage zu unseren Produkten, möchtest etwas bestellen oder uns an deinen Stand
+            einladen? Schick uns eine Nachricht, wir melden uns per E-Mail bei dir.
+          </p>
+        </BaseHeading>
 
         <div class="contact__card">
           <div v-if="sent" class="contact__sent">
@@ -207,10 +195,10 @@ function writeAnother() {
               />
             </div>
 
-            <p class="contact-form__privacy">
-              Mit dem Absenden speichern wir deine Angaben, um deine Anfrage zu beantworten. Mehr dazu in
-              unserer <RouterLink to="/datenschutz">Datenschutzerklärung</RouterLink>.
-            </p>
+            <BaseCheckbox v-model="consent" required :error="consentError" class="contact-form__privacy">
+              Ich bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage gespeichert werden.
+              Mehr dazu in unserer <RouterLink to="/datenschutz">Datenschutzerklärung</RouterLink>.
+            </BaseCheckbox>
 
             <BaseNotice v-if="formError" tone="error">{{ formError }}</BaseNotice>
 
@@ -219,13 +207,34 @@ function writeAnother() {
             </div>
           </form>
         </div>
+
+        <BaseInfoCard label="Hier findest du uns" :icon="MapPin" class="contact__address">
+          BBS I Lüneburg
+          <template #detail>
+            Spillbrunnenweg 1<br />21337 Lüneburg<br />
+            <BaseButton
+              variant="text"
+              size="sm"
+              :href="ROUTE_URL"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Route planen
+            </BaseButton>
+          </template>
+          <template #media>
+            <LocationMap class="contact__map" />
+          </template>
+        </BaseInfoCard>
       </div>
     </BaseSection>
   </main>
 </template>
 
 <style scoped>
-/* Intro and address above the form on phones, side by side from 64rem */
+/* Phones: heading, form, then address and map (DOM order). From 64rem heading and address
+   on the left, the form on the right over both rows; the second row takes the extra height,
+   so the address stays right below the heading */
 .contact {
   display: grid;
   gap: var(--space-lg);
@@ -234,19 +243,25 @@ function writeAnother() {
 @media (min-width: 64rem) {
   .contact {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'heading form'
+      'address form';
+    gap: var(--space-md) var(--space-lg);
     align-items: start;
   }
-}
 
-.contact__intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-md);
-}
+  .contact__heading {
+    grid-area: heading;
+  }
 
-.contact__address {
-  align-self: stretch;
+  .contact__card {
+    grid-area: form;
+  }
+
+  .contact__address {
+    grid-area: address;
+  }
 }
 
 .contact__map {
@@ -290,11 +305,6 @@ function writeAnother() {
   width: 1px;
   height: 1px;
   overflow: hidden;
-}
-
-.contact-form__privacy {
-  color: var(--color-ink);
-  font-size: var(--text-sm);
 }
 
 .contact-form__privacy a {

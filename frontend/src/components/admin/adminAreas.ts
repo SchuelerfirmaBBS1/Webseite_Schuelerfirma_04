@@ -39,6 +39,7 @@ export const adminAreas: AdminArea[] = [
     description: 'Nachrichten aus dem Kontaktformular lesen und bearbeiten.',
     icon: Inbox,
     permissions: ['contact-requests.read'],
+    to: { name: 'admin-contact-requests' },
   },
   {
     id: 'users',

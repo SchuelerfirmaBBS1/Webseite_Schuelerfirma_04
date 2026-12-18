@@ -26,6 +26,7 @@ public class AuthStartupTests : IDisposable
         using var production = factory.WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Production");
+            builder.UseUnreachableMailServer(); // so only the missing keys path can stop the start
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["DataProtection:KeysPath"] = "" }));
             builder.ConfigureServices(services => services.AddInMemoryPersistence());

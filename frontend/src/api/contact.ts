@@ -29,13 +29,6 @@ export type ContactResult =
   /** 429: too many requests from this address */
   | { ok: false; reason: 'rate-limited'; retryAfter: number | null }
 
-/**
- * PLACEHOLDER: the backend has no public contact endpoint yet (backend issue #15). Until then sending
- * only pretends to work and nothing reaches the team. Set to true once
- * POST /api/public/contact-requests exists on dev.
- */
-export const CONTACT_ENDPOINT_READY = false
-
 /** "FirstName" or "$.firstName" -> "firstName" */
 function fieldKey(key: string): string {
   const name = key.startsWith('$.') ? key.slice(2) : key
@@ -71,10 +64,7 @@ export async function submitContactRequest(form: ContactForm, website: string): 
   throw new Error(`Sending the contact form failed with status ${response.status}`)
 }
 
-/** Sends the form; while the endpoint is missing it succeeds without a request (see CONTACT_ENDPOINT_READY). */
+/** Sends the form to the team (POST /api/public/contact-requests); see submitContactRequest. */
 export async function sendContactRequest(form: ContactForm, website: string): Promise<ContactResult> {
-  if (!CONTACT_ENDPOINT_READY) {
-    return { ok: true }
-  }
   return submitContactRequest(form, website)
 }

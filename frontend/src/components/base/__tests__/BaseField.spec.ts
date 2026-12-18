@@ -90,4 +90,16 @@ describe('form controls v-model', () => {
     await input.setValue(true)
     expect(wrapper.props('modelValue')).toBe(true)
   })
+
+  it('BaseCheckbox shows an error and marks itself invalid', () => {
+    const wrapper = mount(BaseCheckbox, {
+      props: { error: 'Bitte zustimmen.' },
+      slots: { default: 'Einverstanden' },
+    })
+    const input = wrapper.get('input')
+    const error = wrapper.get('[role="alert"]')
+    expect(error.text()).toBe('Bitte zustimmen.')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.attributes('aria-describedby')).toBe(error.attributes('id'))
+  })
 })

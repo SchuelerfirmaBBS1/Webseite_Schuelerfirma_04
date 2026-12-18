@@ -28,7 +28,10 @@ public class ProductCatalogServiceTests
         new(productRepository, new InMemoryCategoryRepository(store), NullLogger<ProductCatalogService>.Instance);
 
     private async Task<Category> CategoryAsync(string name = "Getränke", bool isVisible = true) =>
-        (await service.CreateCategoryAsync(Actor, name, isVisible)).Value!;
+        (await service.CreateCategoryAsync(Actor, CategoryFields(name, isVisible))).Value!;
+
+    private static CategoryInput CategoryFields(string name, bool isVisible = true, string? description = null) =>
+        new(name, description, isVisible);
 
     private static ProductInput Input(int categoryId, string name = "Apfelsaft", decimal? price = 1.50m, string? description = "Naturtrüb") =>
         new(categoryId, name, description, price, IsPriceVisible: true, IsActive: true);
@@ -230,7 +233,7 @@ public class ProductCatalogServiceTests
     {
         await CategoryAsync("Getränke");
 
-        var result = await service.CreateCategoryAsync(Actor, " getränke ", true);
+        var result = await service.CreateCategoryAsync(Actor, CategoryFields(" getränke "));
 
         Assert.Equal(CatalogError.Conflict, result.Error);
         Assert.Equal(nameof(Category.Name), result.Field);
@@ -241,9 +244,84 @@ public class ProductCatalogServiceTests
     [InlineData("  ")]
     public async Task CreateCategory_WithBlankName_IsInvalid(string name)
     {
-        var result = await service.CreateCategoryAsync(Actor, name, true);
+        var result = await service.CreateCategoryAsync(Actor, CategoryFields(name));
 
         Assert.Equal(CatalogError.Invalid, result.Error);
+    }
+
+    [Fact]
+    public async Task CreateCategory_TrimsTheDescription()
+    {
+        var result = await service.CreateCategoryAsync(Actor, CategoryFields("Getränke", description: "  Kalt und warm  "));
+
+        Assert.Equal(CatalogError.None, result.Error);
+        Assert.Equal("Kalt und warm", result.Value!.Description);
+        Assert.Equal("Kalt und warm", (await service.GetCategoryAsync(result.Value.CategoryId))!.Description);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task CreateCategory_WithoutDescriptionText_StoresNull(string? description)
+    {
+        var result = await service.CreateCategoryAsync(Actor, CategoryFields("Getränke", description: description));
+
+        Assert.Equal(CatalogError.None, result.Error);
+        Assert.Null((await service.GetCategoryAsync(result.Value!.CategoryId))!.Description);
+    }
+
+    [Fact]
+    public async Task CreateCategory_DescriptionOfMaximumLength_WithSpacesAtTheEdges_IsAccepted()
+    {
+        var text = new string('a', Category.DescriptionMaxLength);
+
+        var result = await service.CreateCategoryAsync(Actor, CategoryFields("Getränke", description: $"  {text}  "));
+
+        Assert.Equal(CatalogError.None, result.Error);
+        Assert.Equal(text, result.Value!.Description);
+    }
+
+    [Fact]
+    public async Task CreateCategory_DescriptionLongerThanTheMaximum_IsInvalidAtTheDescriptionField()
+    {
+        var result = await service.CreateCategoryAsync(
+            Actor, CategoryFields("Getränke", description: new string('a', Category.DescriptionMaxLength + 1)));
+
+        Assert.Equal(CatalogError.Invalid, result.Error);
+        Assert.Equal(nameof(CategoryInput.Description), result.Field);
+        Assert.Empty(await service.GetCategoriesAsync());
+    }
+
+    [Fact]
+    public async Task UpdateCategory_ReplacesTheDescription_AndBlankRemovesIt()
+    {
+        var drinks = (await service.CreateCategoryAsync(Actor, CategoryFields("Getränke", description: "Alt"))).Value!;
+
+        var changed = await service.UpdateCategoryAsync(Actor, drinks.CategoryId, CategoryFields("Getränke", description: " Neu "));
+        Assert.Equal(CatalogError.None, changed.Error);
+        Assert.Equal("Neu", (await service.GetCategoryAsync(drinks.CategoryId))!.Description);
+
+        var removed = await service.UpdateCategoryAsync(Actor, drinks.CategoryId, CategoryFields("Getränke", description: "  "));
+        Assert.Equal(CatalogError.None, removed.Error);
+        Assert.Null((await service.GetCategoryAsync(drinks.CategoryId))!.Description);
+    }
+
+    [Fact]
+    public async Task UpdateCategory_DescriptionLimit_CountsAfterTrimming()
+    {
+        var drinks = (await service.CreateCategoryAsync(Actor, CategoryFields("Getränke", description: "Alt"))).Value!;
+        var text = new string('a', Category.DescriptionMaxLength);
+
+        var atLimit = await service.UpdateCategoryAsync(
+            Actor, drinks.CategoryId, CategoryFields("Getränke", description: $" {text} "));
+        var tooLong = await service.UpdateCategoryAsync(
+            Actor, drinks.CategoryId, CategoryFields("Getränke", description: text + "a"));
+
+        Assert.Equal(CatalogError.None, atLimit.Error);
+        Assert.Equal(CatalogError.Invalid, tooLong.Error);
+        Assert.Equal(nameof(CategoryInput.Description), tooLong.Field);
+        Assert.Equal(text, (await service.GetCategoryAsync(drinks.CategoryId))!.Description);
     }
 
     [Fact]
@@ -252,9 +330,9 @@ public class ProductCatalogServiceTests
         var drinks = await CategoryAsync("Getränke");
         await CategoryAsync("Snacks");
 
-        var renamed = await service.UpdateCategoryAsync(Actor, drinks.CategoryId, "Kaltgetränke", false);
-        var duplicate = await service.UpdateCategoryAsync(Actor, drinks.CategoryId, "SNACKS", true);
-        var unknown = await service.UpdateCategoryAsync(Actor, 9999, "X", true);
+        var renamed = await service.UpdateCategoryAsync(Actor, drinks.CategoryId, CategoryFields("Kaltgetränke", isVisible: false));
+        var duplicate = await service.UpdateCategoryAsync(Actor, drinks.CategoryId, CategoryFields("SNACKS"));
+        var unknown = await service.UpdateCategoryAsync(Actor, 9999, CategoryFields("X"));
 
         Assert.Equal(CatalogError.None, renamed.Error);
         Assert.False(renamed.Value!.IsVisible);

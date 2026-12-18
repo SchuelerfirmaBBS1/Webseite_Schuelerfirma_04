@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CONTACT_ENDPOINT_READY, sendContactRequest, submitContactRequest, type ContactForm } from '../contact'
+import { sendContactRequest, submitContactRequest, type ContactForm } from '../contact'
 
 const form: ContactForm = {
   firstName: 'Erika',
@@ -19,12 +19,11 @@ describe('api/contact', () => {
     document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
   })
 
-  it('does not call the backend while the endpoint is missing', async () => {
-    expect(CONTACT_ENDPOINT_READY).toBe(false)
-    const fetchMock = vi.fn()
+  it('sends the form to the backend', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 202 }))
     vi.stubGlobal('fetch', fetchMock)
     await expect(sendContactRequest(form, '')).resolves.toEqual({ ok: true })
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledWith('/api/public/contact-requests', expect.objectContaining({ method: 'POST' }))
   })
 
   it('posts the form with the honeypot field and the CSRF token', async () => {

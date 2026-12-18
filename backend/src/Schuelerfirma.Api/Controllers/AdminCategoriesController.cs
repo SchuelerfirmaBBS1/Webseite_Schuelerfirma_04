@@ -32,7 +32,7 @@ public class AdminCategoriesController(ProductCatalogService catalog) : AdminApi
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(SaveCategoryRequest request, CancellationToken cancellationToken)
     {
-        var result = await catalog.CreateCategoryAsync(ActingUserId, request.Name, request.IsVisible!.Value, cancellationToken);
+        var result = await catalog.CreateCategoryAsync(ActingUserId, request.ToInput(), cancellationToken);
         if (result.Error != CatalogError.None)
         {
             return this.ToActionResult(result);
@@ -42,7 +42,7 @@ public class AdminCategoriesController(ProductCatalogService catalog) : AdminApi
         return Created($"/api/admin/categories/{category.CategoryId}", category);
     }
 
-    /// <summary>Renames a category and shows or hides it (with its products).</summary>
+    /// <summary>Replaces name, description and visibility of a category (hiding it also hides its products).</summary>
     /// <response code="200">The changed category.</response>
     /// <response code="400">An input is invalid.</response>
     /// <response code="404">There is no such category.</response>
@@ -55,7 +55,7 @@ public class AdminCategoriesController(ProductCatalogService catalog) : AdminApi
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(int id, SaveCategoryRequest request, CancellationToken cancellationToken)
     {
-        var result = await catalog.UpdateCategoryAsync(ActingUserId, id, request.Name, request.IsVisible!.Value, cancellationToken);
+        var result = await catalog.UpdateCategoryAsync(ActingUserId, id, request.ToInput(), cancellationToken);
         return result.Error == CatalogError.None ? Ok(CategoryResponse.From(result.Value!)) : this.ToActionResult(result);
     }
 
